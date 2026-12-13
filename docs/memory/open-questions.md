@@ -70,9 +70,10 @@ c) The existing `/checkin` page on the author's Worker uses anon access; it alre
    and stays that way.
 
 ### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
-a) `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
+a) User pushed the branch from WSL (2026-12-13). From the cloud session `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
    (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
-b) `wrangler deploy` from the cloud → 401 on the asset upload: the network proxy replaces the upload
+b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev (checked: pages 200,
+   CSP active, no console errors, /tags redirects to sign-in). Cloud deploy fails: `wrangler deploy` → 401 on the asset upload: the network proxy replaces the upload
    session's own token with the saved Cloudflare token. Deploy from WSL (`pnpm run deploy:staff`) instead.
 c) The Cloudflare token saved on the Default cloud environment can reach BOTH accounts (the author's
    too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.

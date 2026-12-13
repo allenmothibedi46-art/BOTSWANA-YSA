@@ -65,3 +65,6 @@
 - User approved: apply migration, push, deploy. Migration applied + verified (D-016). Push blocked
   (no Claude GitHub App on the repo) and cloud deploy blocked (proxy vs asset upload token): Q-011.
   Handed the user a git bundle to pull in WSL and deploy from there.
+- User fetched the bundle in WSL, deployed the staff app (https://ysa-staff.jmoremong.workers.dev) and
+  pushed the branch. Live checks OK. Next: user signs in as organiser and checks 225 tags; size vs
+  badge holders; invite own account; then pass page + scanner (Tue 15 Dec).
