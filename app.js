@@ -9,17 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
      SUPABASE
      ========================================================= */
 
-  const SUPABASE_URL =
-    "https://aqgwttwucetkpzceuitx.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_FzGxAPog3ejVpKO-xxZx1w_3QQqNIDC";
-
-  const supabaseClient =
-    supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  // supabaseClient comes from supabase-client.js (configured in config.js).
 
 
   /* =========================================================
