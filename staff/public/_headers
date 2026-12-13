@@ -1,5 +1,0 @@
-/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://aqgwttwucetkpzceuitx.supabase.co; connect-src 'self' https://aqgwttwucetkpzceuitx.supabase.co wss://aqgwttwucetkpzceuitx.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
-  Referrer-Policy: no-referrer
-  X-Content-Type-Options: nosniff
-  Permissions-Policy: camera=(self), microphone=(), geolocation=()
