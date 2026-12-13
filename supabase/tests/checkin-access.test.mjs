@@ -1,4 +1,4 @@
-// Access tests for migration 20261213200000 (staff, pass tokens, check-in).
+// Access tests for migration 20261213181341 (staff, pass tokens, check-in).
 // Runs against the LOCAL Supabase stack only, with fake data. Never point it at the live project.
 //   pnpm exec supabase start   (or: pnpm exec supabase db reset)
 //   pnpm test:db

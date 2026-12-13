@@ -1,4 +1,4 @@
--- NOT YET APPLIED. Staff access, participant pass tokens and check-in (docs/plan/checkin-plan.md).
+-- Applied to the live project 2026-12-13 (approved by the user). Staff access, participant pass tokens and check-in (docs/plan/checkin-plan.md).
 --
 -- Who can do what after this migration:
 --   anon (public)  : register (unchanged); read ONE pass by its secret token (get_pass).

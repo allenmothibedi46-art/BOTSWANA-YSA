@@ -62,3 +62,6 @@
   Tested locally with fake data: 9/9 QR codes decode, long and ALL-CAPS names fit. Not deployed.
 - Next: user approves applying the migration + organiser roles; confirm tag size vs badge holders;
   deploy staff app to the user's Cloudflare account (needs approval); print by Tue 15 Dec.
+- User approved: apply migration, push, deploy. Migration applied + verified (D-016). Push blocked
+  (no Claude GitHub App on the repo) and cloud deploy blocked (proxy vs asset upload token): Q-011.
+  Handed the user a git bundle to pull in WSL and deploy from there.

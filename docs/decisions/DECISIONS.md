@@ -121,3 +121,11 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   (pinned, no CDN), CSP in `staff/public/_headers` allows scripts only from the site itself.
 - **Ruled out:** CDN with integrity hashes (still a third-party runtime dependency during check-in).
 - **Decided by:** agent.
+
+### D-016 · 2026-12-13 · Staff access applied to live (user-approved)
+- Migration applied with the Supabase connector; live recorded it as **20261213181341** (D-012 names
+  the draft file 20261213200000; the file was renamed to match). Baseline 20261001000000 recorded as
+  applied (history row only, D-013). The 3 existing accounts are organisers (user: all 3 are).
+- Verified on live: 225 rows, 225 distinct pass tokens; anon reads no registrations, no staff, no photos;
+  anon cannot call staff_find. Advisor warnings for the new functions are by design (each checks the role).
+- **Decided by:** user (approval), agent (execution).

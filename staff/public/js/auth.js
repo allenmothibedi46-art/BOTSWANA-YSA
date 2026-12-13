@@ -1,5 +1,5 @@
 // Sign-in state and role. The page only uses the role to decide what to show:
-// the database enforces the real rules (RLS and functions, migration 20261213200000).
+// the database enforces the real rules (RLS and functions, migration 20261213181341).
 import { db } from "./supabase.js";
 
 export async function currentStaff() {

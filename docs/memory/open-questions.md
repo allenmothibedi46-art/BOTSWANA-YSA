@@ -59,12 +59,20 @@ b) Mixed line endings (some files CRLF); normalize in a separate change.
 c) Lint/format tooling (Node is now installed).
 d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.
 
-### Q-010 · Applying migration 20261213200000 to live (needs user approval)
+### Q-010 · Staff access on live (applied 2026-12-13, D-016)
 a) User (2026-12-13): all 3 existing accounts are organisers (one is last year's conference email);
    also add an organiser account for the user. Volunteers may see phone numbers (user).
 b) User (2026-12-13): yes, record baseline 20261001000000 as applied on live.
-d) Still needed: explicit go-ahead to apply; the user's own account must be invited first
-   (Auth → Users → Invite), then given the organiser role.
+d) Applied. Still to do: the user invites their own account (Auth → Users → Invite) and tells the
+   agent the email, then it gets the organiser role.
 e) Tag size 100 × 140 mm fits A6 badge holders? Unknown: what holders/lanyards do the organisers have?
 c) The existing `/checkin` page on the author's Worker uses anon access; it already doesn't work (Q-008)
    and stays that way.
+
+### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
+a) `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
+   (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
+b) `wrangler deploy` from the cloud → 401 on the asset upload: the network proxy replaces the upload
+   session's own token with the saved Cloudflare token. Deploy from WSL (`pnpm run deploy:staff`) instead.
+c) The Cloudflare token saved on the Default cloud environment can reach BOTH accounts (the author's
+   too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.
