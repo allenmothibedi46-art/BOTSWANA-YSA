@@ -24,12 +24,14 @@ Keep the repo in the Linux filesystem (e.g. `~/dev`), not under `/mnt/c`, and op
    **publishable** key (Supabase dashboard → Project Settings → API Keys). `config.js` is git-ignored:
    never commit it, and never use the secret / service_role key.
 3. `pnpm dev` → http://localhost:8788 (registration) and http://localhost:8788/admin (organisers).
-   This uses Wrangler, so it behaves like Cloudflare Pages.
+   Also http://localhost:8788/checkin. This uses Wrangler, so it behaves like the live Worker.
 
 ## Commands
 - `pnpm dev`: local server for `public/`.
-- `pnpm deploy`: upload `public/` (including your local `config.js`) to Cloudflare Pages.
-  Needs `pnpm exec wrangler login` once. Ask before deploying: this is the live site.
+- `pnpm run deploy`: upload `public/` (including your local `config.js`) to the live Worker
+  `ysaconference` (see `wrangler.jsonc`). Needs `pnpm exec wrangler login` once, with access to the
+  author's Cloudflare account. Ask before deploying: this is the live site.
+  Live: https://ysaconference.botswanaysa2026pages.workers.dev
 - `pnpm db:advisors`: Supabase's security checks on the live project (read-only).
   Needs `pnpm exec supabase login` and `pnpm exec supabase link --project-ref aqgwttwucetkpzceuitx` once.
 - Read-only SQL: `pnpm exec supabase db query --remote --read-only "select ..."`.
@@ -38,6 +40,7 @@ Keep the repo in the Linux filesystem (e.g. `~/dev`), not under `/mnt/c`, and op
 - `public/`: everything served to browsers.
   - `index.html`, `app.js`, `styles.css`: public registration page.
   - `admin.html`: organiser dashboard (sign-in required).
+  - `checkin.html`: check-in page (from the live site; not working yet, see open questions).
   - `config.example.js` → `config.js`: Supabase settings. `supabase-client.js` creates the shared client.
 - `supabase/snapshots/`: the live schema and policies as read on 2026-12-13 (reference only).
 - `supabase/migrations/`: changes to the database, applied only after review.

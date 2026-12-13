@@ -33,3 +33,5 @@
 - Disabled public sign-ups (D-006), verified. Next: Cloudflare setup, then check-in design.
 - Installed the Cloudflare Claude Code plugin (skills + MCP); user skipped the optional cf CLI.
 - Live site = Worker `ysaconference` in the author's Cloudflare account, last changed 2026-10-13 (Q-003).
+- Compared the live site with the WhatsApp copy: they differ; live also has /checkin. Reset `public/`
+  to the live files (D-007), added `wrangler.jsonc` for the Worker. Check-in page issues in Q-008.

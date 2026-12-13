@@ -13,9 +13,9 @@ Registration site for the **Botswana YSA Conference 2026**, "Known by Name, Refi
 ## How it's built (as of 2026-12-13)
 - Static site, no build step, in `public/`: `index.html` (public registration), `admin.html`
   (organiser dashboard, inline script), `app.js`, `styles.css`.
-- Live site runs on **Cloudflare** (user has access). It was NOT deployed from this repo: the user
-  received the files on WhatsApp and uploaded them to GitHub (user stated). Deploys from here:
-  `pnpm deploy` (Wrangler, Cloudflare Pages direct upload).
+- Live site: Cloudflare **Worker** `ysaconference` (static assets) in the author's Cloudflare account,
+  https://ysaconference.botswanaysa2026pages.workers.dev (user gave the URL). On 2026-12-13 the repo's
+  `public/` was reset to the live files (the WhatsApp copy was older and different). Deploy: `pnpm run deploy`.
 - Supabase project "YSA CONFERENFERENCE" (ref `aqgwttwucetkpzceuitx`) in the org
   "YSA Conference Registration"; the user is a Developer there (user stated): table
   `registrations`, storage buckets incl. `profile-photos`; organisers sign in with email + password.
@@ -26,7 +26,8 @@ Registration site for the **Botswana YSA Conference 2026**, "Known by Name, Refi
 - The database schema and RLS policies are **not** in the repo.
 
 ## Goal now (user stated, 2026-12-13)
-Registration is closed; participants registered on the Cloudflare site. Main goal: build **check-in**
+Registration is closed (user stated), but 2 new rows arrived on 2026-12-13 (223 → 225), so the form
+still accepts entries. Participants registered on the Cloudflare site. Main goal: build **check-in**
 for the conference, plus general improvements. The user has several ideas to go through.
 
 ## Constraints

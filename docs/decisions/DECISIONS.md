@@ -48,3 +48,12 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   closes the hole now).
 - **How:** `supabase config push` from a one-setting config (diff showed exactly 1 change).
 - **Why:** With sign-ups on, anyone could read every registration. **Decided by:** user.
+
+### D-007 · 2026-12-13 · The repo follows the live site; deploy as a Worker with static assets
+- **Decision:** `public/` now holds the files served live (index.html, app.js, checkin.html; admin.html
+  and styles.css were identical), with the config change from D-002 re-applied. `wrangler.jsonc` targets
+  the Worker `ysaconference`; `pnpm dev` = `wrangler dev`, `pnpm run deploy` = `wrangler deploy`.
+- **Ruled out:** Keeping the WhatsApp copy (older: wrote the unused `reg_number`, sent QR data to
+  quickchart.io); `wrangler pages deploy` (the live site is a Worker, not Pages). Partly supersedes D-003.
+- **Why:** The live site is what participants used; deploying the WhatsApp copy would have broken it.
+- **Decided by:** agent (user gave the URL). Not deployed.

@@ -20,14 +20,8 @@ d) Anon can still INSERT registrations and upload files (7 overlapping policies)
 e) Minor: `rls_auto_enable()` callable over the API (drafted:
    `20261213190000_revoke_rls_auto_enable_execute.sql`, not applied); leaked-password protection off.
 
-### Q-003 · The live site on Cloudflare (partly answered 2026-12-13)
-Found via the Cloudflare connector: a **Worker** (not Pages) named `ysaconference` in the original
-author's account (Allenmothibedi46's), created 2026-10-07, **last modified 2026-10-13**. Code request
-returned empty → [assumption] static assets only, no Worker code. Still to settle:
-a) Its URL / custom domain, and whether its files match `public/` (last deploy predates the WhatsApp copy).
-b) Deploys: a Worker with static assets uses `wrangler deploy` + a `wrangler.jsonc`, not
-   `wrangler pages deploy` (current `pnpm deploy` script). Fix before the first deploy.
-c) Deploy into the author's account, or a new one under the user's account?
+_Q-003 resolved as D-007 (live site = Worker `ysaconference`; repo reset to the live files)._
+Still open: deploy into the author's Cloudflare account (current `wrangler.jsonc`) or the user's own?
 
 _Q-004 resolved as D-003._
 
@@ -38,6 +32,16 @@ a) UNIQUE constraint is on the unused `reg_number`, not `registration_number` (a
 b) 8 unused duplicate columns (see `supabase/snapshots/public-schema.sql`).
 c) 6 name+phone pairs appear more than once: probable double registrations, check before check-in.
 d) No UPDATE policy on `registrations`: check-in needs one.
+
+### Q-008 · The existing check-in page (`public/checkin.html`, from the live site) doesn't work yet
+a) No sign-in: it uses the anonymous key, which can't read or update registrations (good: no leak).
+b) Looks up the unused `reg_number` column; all 225 numbers are in `registration_number`.
+c) QR regex `/REGISTRATION:\s*(YSA-[A-Z0-9]+)/` stops at the second hyphen: reads `YSA-2026`, not
+   `YSA-2026-123456`.
+d) No UPDATE policy exists for `checked_in` / `checked_in_at`.
+e) Badge QR codes contain name, ward, stake (and phone on the success-page QR) in plain text.
+f) The form still accepts registrations: close it, or keep it open for late/walk-in registration?
+Use as a starting point when the user explains their check-in ideas.
 
 ### Q-007 · Housekeeping for later
 a) Pin the supabase-js CDN version (`@2` floats to any 2.x).

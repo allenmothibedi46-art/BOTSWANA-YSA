@@ -1,0 +1,12 @@
+{
+  // Live site: Worker "ysaconference" (static assets only, no Worker code) in the original
+  // author's Cloudflare account. https://ysaconference.botswanaysa2026pages.workers.dev
+  // Deploy with `pnpm run deploy` only after the user approves (CLAUDE.md §4).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ysaconference",
+  "account_id": "599a520630c6ee514e4521168aedd462",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev public --port 8788",
-    "deploy": "wrangler pages deploy public",
+    "dev": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
     "db:advisors": "supabase db advisors --remote --type security"
   },
   "devDependencies": {
