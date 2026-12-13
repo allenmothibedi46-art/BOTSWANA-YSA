@@ -6,11 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8788",
     "deploy": "wrangler deploy",
-    "db:advisors": "supabase db advisors --remote --type security",
-    "test:db": "node --test \"supabase/tests/*.test.mjs\"",
-    "dev:staff": "wrangler dev --config staff/wrangler.jsonc --port 8789",
-    "deploy:staff": "wrangler deploy --config staff/wrangler.jsonc",
-    "test": "node --test \"staff/tests/*.test.mjs\""
+    "db:advisors": "supabase db advisors --remote --type security"
   },
   "devDependencies": {
     "supabase": "^3.6.0",
