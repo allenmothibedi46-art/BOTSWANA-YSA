@@ -33,6 +33,14 @@ b) 8 unused duplicate columns (see `supabase/snapshots/public-schema.sql`).
 c) 6 name+phone pairs appear more than once: probable double registrations, check before check-in.
 d) No UPDATE policy on `registrations`: check-in needs one.
 
+### Q-009 · Check-in details still open (2026-12-13)
+a) Tag size and how many per A4 sheet (e.g. 4 × A6, or 8 × 90×55 mm)? Sort order (surname, or by stake)?
+b) Close the registration form? User (2026-12-13): it can probably close on Mon 14 Dec, but they don't
+   know whether it was left open deliberately: confirm with the organisers/author before closing.
+c) 6 probable duplicate registrations: organisers to decide which to keep before tags are printed.
+d) Who are the check-in volunteers (how many accounts to invite)? User doesn't know yet: build so an
+   organiser can invite volunteers themselves, no fixed number.
+
 ### Q-008 · The existing check-in page (`public/checkin.html`, from the live site) doesn't work yet
 a) No sign-in: it uses the anonymous key, which can't read or update registrations (good: no leak).
 b) Looks up the unused `reg_number` column; all 225 numbers are in `registration_number`.

@@ -35,3 +35,19 @@
 - Live site = Worker `ysaconference` in the author's Cloudflare account, last changed 2026-10-13 (Q-003).
 - Compared the live site with the WhatsApp copy: they differ; live also has /checkin. Reset `public/`
   to the live files (D-007), added `wrangler.jsonc` for the Worker. Check-in page issues in Q-008.
+
+### 2026-12-13 (late) · Check-in planning
+- User's check-in ideas: emailed QR passes (rooms later), Canva tags with automated data.
+- Decisions D-008 (scope), D-009 (new Worker in user's account for staff + pass pages), D-010 (Gmail SMTP
+  via Edge Function). Plan with dates in `docs/plan/checkin-plan.md`. Open details in Q-009.
+- Next: user confirms plan + answers Q-009a/b; then build staff access + tag print page first.
+- User: send from their own Gmail (D-011). Security rules for the build added to the plan.
+- **Handoff for the next session:** start with `docs/plan/checkin-plan.md` and Q-009 (tag size, close
+  registration, duplicates, volunteer count). First build step: migration for `staff` + `pass_token` +
+  check-in/pass functions, tested locally; then the tag print page (tags due Mon evening).
+- User is designing the tag in Canva now and moving the work to a cloud session.
+- **Cloud session setup:** (1) merge PR #2 or check out `docs/checkin-plan`; (2) `public/config.js` is
+  git-ignored: recreate it from `public/config.example.js` with the URL and publishable key (Supabase
+  connector `get_publishable_keys` for project aqgwttwucetkpzceuitx); (3) the Supabase CLI login is
+  local to WSL: use the Supabase connector, or `supabase login` again; (4) Docker: start `dockerd` in
+  the background for the local Supabase stack used to test RLS (as in permit-tracker).
