@@ -45,3 +45,9 @@
 - **Handoff for the next session:** start with `docs/plan/checkin-plan.md` and Q-009 (tag size, close
   registration, duplicates, volunteer count). First build step: migration for `staff` + `pass_token` +
   check-in/pass functions, tested locally; then the tag print page (tags due Mon evening).
+- User is designing the tag in Canva now and moving the work to a cloud session.
+- **Cloud session setup:** (1) merge PR #2 or check out `docs/checkin-plan`; (2) `public/config.js` is
+  git-ignored: recreate it from `public/config.example.js` with the URL and publishable key (Supabase
+  connector `get_publishable_keys` for project aqgwttwucetkpzceuitx); (3) the Supabase CLI login is
+  local to WSL: use the Supabase connector, or `supabase login` again; (4) Docker: start `dockerd` in
+  the background for the local Supabase stack used to test RLS (as in permit-tracker).
