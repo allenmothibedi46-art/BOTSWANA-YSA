@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>YSA Conference Check-In</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f3f5f7;
+      color: #17212b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #17212b;
+      color: white;
+      padding: 20px;
+    }
+
+    .header-inner {
+      max-width: 1000px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+      color: #17212b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 10px;
+      opacity: .7;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 30px 16px 60px;
+    }
+
+    .page-heading {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .page-heading p {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #68747e;
+      margin-bottom: 8px;
+    }
+
+    .page-heading h2 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .page-heading span {
+      color: #68747e;
+      font-size: 14px;
+    }
+
+    /* SCANNER */
+
+    .scanner-card {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 15px 40px rgba(0,0,0,.08);
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .scanner-help {
+      text-align: center;
+      margin-top: 16px;
+      color: #68747e;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* RESULT */
+
+    #result {
+      display: none;
+      margin: 25px auto 0;
+      max-width: 500px;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 15px 40px rgba(0,0,0,.08);
+    }
+
+    .status {
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .status.success {
+      background: #e9f8ef;
+      color: #18743a;
+    }
+
+    .status.warning {
+      background: #fff5df;
+      color: #8a5a00;
+    }
+
+    .status.error {
+      background: #fdecec;
+      color: #a52b2b;
+    }
+
+    .attendee {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e5e8eb;
+      margin-bottom: 20px;
+    }
+
+    .attendee-photo {
+      width: 95px;
+      height: 115px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #edf0f2;
+      flex-shrink: 0;
+    }
+
+    .attendee h3 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .reg-number {
+      font-size: 12px;
+      font-weight: bold;
+      color: #68747e;
+    }
+
+    .details {
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid #edf0f2;
+      padding-bottom: 8px;
+    }
+
+    .detail span:first-child {
+      color: #68747e;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .detail span:last-child {
+      text-align: right;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .checkin-button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 22px;
+      background: #17212b;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .checkin-button:hover {
+      opacity: .9;
+    }
+
+    .checkin-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .scan-again {
+      width: 100%;
+      border: 1px solid #17212b;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 10px;
+      background: white;
+      color: #17212b;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* STATS */
+
+    .stats {
+      max-width: 500px;
+      margin: 20px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,.05);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    .stat span {
+      font-size: 10px;
+      color: #68747e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 600px) {
+
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .page-heading h2 {
+        font-size: 25px;
+      }
+
+      .scanner-card {
+        padding: 15px;
+      }
+
+      .attendee {
+        align-items: flex-start;
+      }
+
+      .attendee-photo {
+        width: 80px;
+        height: 100px;
+      }
+
+      .attendee h3 {
+        font-size: 18px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="header-inner">
+
+    <div class="brand">
+
+      <div class="logo">
+        YSA
+      </div>
+
+      <div>
+        <h1>
+          BOTSWANA YSA
+        </h1>
+
+        <span>
+          CONFERENCE 2026 • CHECK-IN
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+</header>
+
+
+<main>
+
+  <div class="page-heading">
+
+    <p>
+      ORGANIZER CHECK-IN
+    </p>
+
+    <h2>
+      Scan Attendee QR Code
+    </h2>
+
+    <span>
+      Scan the QR code displayed on the attendee's conference badge.
+    </span>
+
+  </div>
+
+
+  <!-- SCANNER -->
+
+  <div
+    class="scanner-card"
+    id="scannerCard"
+  >
+
+    <div id="reader"></div>
+
+    <p class="scanner-help">
+      Allow camera access when your browser asks.
+      Position the attendee's QR code inside the scanner.
+    </p>
+
+  </div>
+
+
+  <!-- STATS -->
+
+  <div class="stats">
+
+    <div class="stat">
+
+      <strong id="totalCount">
+        —
+      </strong>
+
+      <span>
+        Registered
+      </span>
+
+    </div>
+
+    <div class="stat">
+
+      <strong id="checkedInCount">
+        —
+      </strong>
+
+      <span>
+        Checked In
+      </span>
+
+    </div>
+
+  </div>
+
+
+  <!-- RESULT -->
+
+  <div id="result">
+
+    <div class="result-card">
+
+      <div
+        id="status"
+        class="status"
+      ></div>
+
+
+      <div class="attendee">
+
+        <img
+          id="attendeePhoto"
+          class="attendee-photo"
+          alt="Attendee"
+        >
+
+        <div>
+
+          <h3 id="attendeeName">
+            —
+          </h3>
+
+          <div
+            id="attendeeReg"
+            class="reg-number"
+          >
+            —
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="details">
+
+        <div class="detail">
+
+          <span>
+            Ward / Branch
+          </span>
+
+          <span id="attendeeWard">
+            —
+          </span>
+
+        </div>
+
+
+        <div class="detail">
+
+          <span>
+            Stake / District
+          </span>
+
+          <span id="attendeeStake">
+            —
+          </span>
+
+        </div>
+
+
+        <div class="detail">
+
+          <span>
+            Phone
+          </span>
+
+          <span id="attendeePhone">
+            —
+          </span>
+
+        </div>
+
+
+        <div class="detail">
+
+          <span>
+            Payment
+          </span>
+
+          <span id="attendeePayment">
+            —
+          </span>
+
+        </div>
+
+
+        <div class="detail">
+
+          <span>
+            Check-In
+          </span>
+
+          <span id="attendeeCheckin">
+            —
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <button
+        id="checkinButton"
+        class="checkin-button"
+      >
+        CHECK IN ATTENDEE
+      </button>
+
+
+      <button
+        id="scanAgainButton"
+        class="scan-again"
+      >
+        SCAN ANOTHER ATTENDEE
+      </button>
+
+    </div>
+
+  </div>
+
+</main>
+
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="config.js"></script>
+<script src="supabase-client.js"></script>
+
+
+<!-- QR SCANNER -->
+
+<script
+  src="https://unpkg.com/html5-qrcode"
+></script>
+
+
+<script>
+
+  let scanner;
+
+  let currentRegistration = null;
+
+  let scannerRunning = false;
+
+
+  /*
+    ---------------------------------------------------------
+    LOAD STATS
+    ---------------------------------------------------------
+  */
+
+  async function loadStats() {
+
+    try {
+
+      const { count: total } =
+        await supabaseClient
+          .from("registrations")
+          .select("*", {
+            count: "exact",
+            head: true
+          });
+
+
+      const { count: checkedIn } =
+        await supabaseClient
+          .from("registrations")
+          .select("*", {
+            count: "exact",
+            head: true
+          })
+          .eq("checked_in", true);
+
+
+      document.getElementById("totalCount").textContent =
+        total ?? 0;
+
+      document.getElementById("checkedInCount").textContent =
+        checkedIn ?? 0;
+
+    } catch (error) {
+
+      console.error(
+        "Stats error:",
+        error
+      );
+
+    }
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    START SCANNER
+    ---------------------------------------------------------
+  */
+
+  async function startScanner() {
+
+    document.getElementById("result").style.display =
+      "none";
+
+    document.getElementById("scannerCard").style.display =
+      "block";
+
+
+    scanner =
+      new Html5Qrcode("reader");
+
+
+    try {
+
+      await scanner.start(
+
+        {
+          facingMode: "environment"
+        },
+
+        {
+          fps: 10,
+
+          qrbox: {
+            width: 250,
+            height: 250
+          }
+        },
+
+        handleScan,
+
+        function(errorMessage) {
+          // Normal scanner feedback.
+        }
+
+      );
+
+      scannerRunning = true;
+
+    } catch (error) {
+
+      console.error(
+        "Camera error:",
+        error
+      );
+
+      alert(
+        "Could not access the camera. Please allow camera access and try again."
+      );
+
+    }
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    QR SCANNED
+    ---------------------------------------------------------
+  */
+
+  async function handleScan(decodedText) {
+
+    if (!decodedText) {
+      return;
+    }
+
+
+    if (scannerRunning) {
+
+      try {
+
+        await scanner.stop();
+
+      } catch (error) {
+
+        console.log(error);
+
+      }
+
+      scannerRunning = false;
+
+    }
+
+
+    document.getElementById("scannerCard").style.display =
+      "none";
+
+
+    await findAttendee(decodedText);
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    FIND ATTENDEE
+    ---------------------------------------------------------
+  */
+
+  async function findAttendee(qrText) {
+
+    const status =
+      document.getElementById("status");
+
+    status.className =
+      "status";
+
+    status.textContent =
+      "Searching for attendee...";
+
+
+    document.getElementById("result").style.display =
+      "block";
+
+
+    /*
+      The QR generated by your existing app
+      contains:
+
+      YSA REGISTRATION
+      REGISTRATION: YSA-XXXXXX
+      NAME: ...
+      STAKE: ...
+      WARD: ...
+    */
+
+
+    const match =
+      qrText.match(
+        /REGISTRATION:\s*(YSA-[A-Z0-9]+)/i
+      );
+
+
+    if (!match) {
+
+      status.className =
+        "status error";
+
+      status.textContent =
+        "Invalid YSA QR code.";
+
+      return;
+
+    }
+
+
+    const registrationNumber =
+      match[1].trim();
+
+
+    const { data, error } =
+      await supabaseClient
+        .from("registrations")
+        .select("*")
+        .eq(
+          "reg_number",
+          registrationNumber
+        )
+        .maybeSingle();
+
+
+    if (error) {
+
+      console.error(error);
+
+      status.className =
+        "status error";
+
+      status.textContent =
+        "Could not search the registration.";
+
+      return;
+
+    }
+
+
+    if (!data) {
+
+      status.className =
+        "status error";
+
+      status.textContent =
+        "Attendee not found.";
+
+      return;
+
+    }
+
+
+    currentRegistration =
+      data;
+
+
+    displayAttendee(data);
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    DISPLAY ATTENDEE
+    ---------------------------------------------------------
+  */
+
+  function displayAttendee(data) {
+
+    document.getElementById(
+      "attendeeName"
+    ).textContent =
+      data.full_name || "Unknown";
+
+
+    document.getElementById(
+      "attendeeReg"
+    ).textContent =
+      data.reg_number || "—";
+
+
+    document.getElementById(
+      "attendeeWard"
+    ).textContent =
+      data.ward || "—";
+
+
+    document.getElementById(
+      "attendeeStake"
+    ).textContent =
+      data.stake || "—";
+
+
+    document.getElementById(
+      "attendeePhone"
+    ).textContent =
+      data.phone || "—";
+
+
+    document.getElementById(
+      "attendeePayment"
+    ).textContent =
+      data.payment_status || "—";
+
+
+    const photo =
+      document.getElementById(
+        "attendeePhoto"
+      );
+
+
+    photo.src =
+      getPhotoUrl(
+        data.profile_photo_path
+      );
+
+
+    const checkinButton =
+      document.getElementById(
+        "checkinButton"
+      );
+
+
+    const checkinText =
+      document.getElementById(
+        "attendeeCheckin"
+      );
+
+
+    const status =
+      document.getElementById(
+        "status"
+      );
+
+
+    if (data.checked_in) {
+
+      status.className =
+        "status warning";
+
+      status.textContent =
+        "⚠️ THIS ATTENDEE IS ALREADY CHECKED IN";
+
+
+      checkinButton.disabled =
+        true;
+
+      checkinButton.textContent =
+        "ALREADY CHECKED IN";
+
+
+      if (data.checked_in_at) {
+
+        checkinText.textContent =
+          new Date(
+            data.checked_in_at
+          ).toLocaleString();
+
+      } else {
+
+        checkinText.textContent =
+          "Already checked in";
+
+      }
+
+    } else {
+
+      status.className =
+        "status success";
+
+      status.textContent =
+        "✓ ATTENDEE FOUND";
+
+
+      checkinButton.disabled =
+        false;
+
+      checkinButton.textContent =
+        "CHECK IN ATTENDEE";
+
+
+      checkinText.textContent =
+        "Not checked in";
+
+    }
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    PROFILE PHOTO URL
+    ---------------------------------------------------------
+  */
+
+  function getPhotoUrl(path) {
+
+    if (!path) {
+
+      return "";
+
+    }
+
+
+    const { data } =
+      supabaseClient
+        .storage
+        .from("profile-photos")
+        .getPublicUrl(path);
+
+
+    return data.publicUrl;
+
+  }
+
+
+  /*
+    ---------------------------------------------------------
+    CHECK IN
+    ---------------------------------------------------------
+  */
+
+  document.getElementById(
+    "checkinButton"
+  ).addEventListener(
+    "click",
+    async function() {
+
+      if (!currentRegistration) {
+
+        return;
+
+      }
+
+
+      this.disabled =
+        true;
+
+      this.textContent =
+        "CHECKING IN...";
+
+
+      const { data, error } =
+        await supabaseClient
+          .from("registrations")
+          .update({
+            checked_in: true,
+            checked_in_at:
+              new Date().toISOString()
+          })
+          .eq(
+            "id",
+            currentRegistration.id
+          )
+          .select()
+          .single();
+
+
+      if (error) {
+
+        console.error(error);
+
+
+        this.disabled =
+          false;
+
+        this.textContent =
+          "CHECK IN ATTENDEE";
+
+
+        alert(
+          "Could not check in attendee: " +
+          error.message
+        );
+
+        return;
+
+      }
+
+
+      currentRegistration =
+        data;
+
+
+      displayAttendee(data);
+
+      loadStats();
+
+    }
+  );
+
+
+  /*
+    ---------------------------------------------------------
+    SCAN AGAIN
+    ---------------------------------------------------------
+  */
+
+  document.getElementById(
+    "scanAgainButton"
+  ).addEventListener(
+    "click",
+    async function() {
+
+      currentRegistration =
+        null;
+
+
+      document.getElementById(
+        "result"
+      ).style.display =
+        "none";
+
+
+      await startScanner();
+
+    }
+  );
+
+
+  /*
+    ---------------------------------------------------------
+    INITIALIZE
+    ---------------------------------------------------------
+  */
+
+  loadStats();
+
+  startScanner();
+
+</script>
+
+</body>
+</html>

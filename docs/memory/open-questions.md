@@ -1,0 +1,50 @@
+# Open questions
+
+Resolve in order of ID unless the user chooses otherwise. Once resolved, move the answer to
+`docs/decisions/DECISIONS.md`.
+
+_Q-001 resolved: the user is logged in to the Supabase CLI and the repo is linked (D-005). The Supabase
+connector here still only sees the user's personal org; the user is getting org admin access._
+
+### Q-002 · Data protection: findings 2026-12-13 (read-only checks)
+a) ~~Public sign-ups ON, so anyone could sign up and read all 223 registrations.~~ Fixed 2026-12-13:
+   sign-ups disabled (user-approved, verified: signup returns `signup_disabled`). Only 3 accounts ever
+   existed (2026-10-06/07). Still open: replace "any signed-in user can read" with an organiser /
+   volunteer allowlist when designing check-in roles. Add new organisers by invite (Auth → Users).
+b) ~~Anon can list and download all profile photos~~ Fixed 2026-12-13 (migration 20261213155212,
+   verified: anonymous list returns nothing).
+c) No organiser SELECT policy on `payment-proofs` / `bishop-endorsements` buckets: the admin page's
+   document links probably fail. [assumption, not tested in the browser]
+d) Anon can still INSERT registrations and upload files (7 overlapping policies). Registration is
+   closed: should these be removed?
+e) Minor: `rls_auto_enable()` callable over the API (drafted:
+   `20261213190000_revoke_rls_auto_enable_execute.sql`, not applied); leaked-password protection off.
+
+_Q-003 resolved as D-007 (live site = Worker `ysaconference`; repo reset to the live files)._
+Still open: deploy into the author's Cloudflare account (current `wrangler.jsonc`) or the user's own?
+
+_Q-004 resolved as D-003._
+
+### Q-005 · Which registration flow is real: the web app or the Google Form?
+
+### Q-006 · Data quality (2026-12-13)
+a) UNIQUE constraint is on the unused `reg_number`, not `registration_number` (all 223 currently distinct).
+b) 8 unused duplicate columns (see `supabase/snapshots/public-schema.sql`).
+c) 6 name+phone pairs appear more than once: probable double registrations, check before check-in.
+d) No UPDATE policy on `registrations`: check-in needs one.
+
+### Q-008 · The existing check-in page (`public/checkin.html`, from the live site) doesn't work yet
+a) No sign-in: it uses the anonymous key, which can't read or update registrations (good: no leak).
+b) Looks up the unused `reg_number` column; all 225 numbers are in `registration_number`.
+c) QR regex `/REGISTRATION:\s*(YSA-[A-Z0-9]+)/` stops at the second hyphen: reads `YSA-2026`, not
+   `YSA-2026-123456`.
+d) No UPDATE policy exists for `checked_in` / `checked_in_at`.
+e) Badge QR codes contain name, ward, stake (and phone on the success-page QR) in plain text.
+f) The form still accepts registrations: close it, or keep it open for late/walk-in registration?
+Use as a starting point when the user explains their check-in ideas.
+
+### Q-007 · Housekeeping for later
+a) Pin the supabase-js CDN version (`@2` floats to any 2.x).
+b) Mixed line endings (some files CRLF); normalize in a separate change.
+c) Lint/format tooling (Node is now installed).
+d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.

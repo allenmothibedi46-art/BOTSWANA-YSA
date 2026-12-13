@@ -1,0 +1,21 @@
+# Local configuration (holds the Supabase URL and key)
+config.js
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Tooling (if added later)
+node_modules/
+.vercel
+
+# Local tool state
+.wrangler/
+supabase/.temp/
+supabase/.branches/

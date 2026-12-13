@@ -9,17 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
      SUPABASE
      ========================================================= */
 
-  const SUPABASE_URL =
-    "https://aqgwttwucetkpzceuitx.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_FzGxAPog3ejVpKO-xxZx1w_3QQqNIDC";
-
-  const supabaseClient =
-    supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  // supabaseClient comes from supabase-client.js (configured in config.js).
 
 
   /* =========================================================
@@ -751,11 +741,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ""
           );
 
-console.log("REGISTRATION NUMBER:", registrationNumber);
+
           const registrationData = {
 
-            reg_number:
-  registrationNumber,
+            registration_number:
+              registrationNumber,
 
             full_name:
               fullName,
@@ -874,87 +864,37 @@ console.log("REGISTRATION NUMBER:", registrationNumber);
               registrationNumber;
           }
 
-/* =================================================
-   QR CODE
-   ================================================= */
 
-const qrText =
+          /* ---------------------------------------------
+             GENERATE SUCCESS QR
+             --------------------------------------------- */
+
+          const qrText =
 `BOTSWANA YSA CONFERENCE 2026
 Registration: ${registrationNumber}
 Name: ${fullName}
 Ward/Branch: ${ward}
-Stake/District: ${stake}`;
+Stake/District: ${stake}
+Phone: ${phone}`;
 
-function generateQR(element, size) {
 
-    if (!element) {
-        console.warn("QR element not found.");
-        return;
-    }
+          if (
+            successQr &&
+            typeof QRCode !== "undefined"
+          ) {
 
-    const qrUrl =
-        "https://quickchart.io/qr" +
-        "?text=" +
-        encodeURIComponent(qrText) +
-        "&size=" +
-        size +
-        "&margin=2" +
-        "&ecLevel=M";
-
-    const qrImage =
-        document.createElement("img");
-
-    qrImage.src = qrUrl;
-
-    qrImage.alt =
-        "YSA Registration QR Code";
-
-    qrImage.className =
-        "generated-qr-image";
-
-    qrImage.style.width =
-        size + "px";
-
-    qrImage.style.height =
-        size + "px";
-
-    qrImage.style.display =
-        "block";
-
-    qrImage.style.objectFit =
-        "contain";
-
-    element.style.display = "none";
-
-    if (element.parentNode) {
-
-        const existingImage =
-            element.parentNode.querySelector(
-                ".generated-qr-image"
+            await QRCode.toCanvas(
+              successQr,
+              qrText,
+              {
+                width: 180,
+                margin: 2,
+                errorCorrectionLevel: "M"
+              }
             );
-
-        if (existingImage) {
-            existingImage.remove();
-        }
-
-        element.parentNode.appendChild(
-            qrImage
-        );
-    }
-}
-
-/* Badge QR */
-generateQR(tagQr, 111);
-
-/* Success-page QR */
-generateQR(successQr, 140);
-
-console.log("QR CODE PROCESS COMPLETE.");
+          }
 
 
-/* -------------------------------------------------
-   SUCCESS PAGE QR
-   ----------
           /* ---------------------------------------------
              GENERATE CONFERENCE TAG
              --------------------------------------------- */

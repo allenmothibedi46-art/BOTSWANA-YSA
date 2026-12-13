@@ -1,0 +1,37 @@
+# Session log
+
+### 2026-12-13 · Repo standardization
+- Read the code. The "hardcoded keys" are Supabase publishable keys (public by design); moved them
+  to git-ignored `config.js` + shared `supabase-client.js` (D-002).
+- Fixed: stray ```` ```html ```` fence at the top/bottom of `admin.html`; leftover code rendered as
+  text at the bottom of `index.html`.
+- Moved the Apps Script to `scripts/google-forms/`; added `.gitignore`, `.editorconfig`, CLAUDE.md,
+  memory docs.
+- Couldn't inspect RLS: the Supabase project isn't in the user's account (Q-001, Q-002).
+- Next: user answers Q-002/Q-003 (with the original author), then feature list.
+
+### 2026-12-13 (later) · Tooling and Cloudflare layout
+- User: registration is closed, live site is on Cloudflare (not deployed from this repo), next goal
+  is check-in. User is a Developer in the "YSA Conference Registration" Supabase org.
+- Installed nvm + Node 26 LTS + pnpm 12 in WSL; Supabase CLI 3.6 and Wrangler 4.173 as devDependencies.
+- Moved site into `public/`; `pnpm dev` (Wrangler) serves it on :8788, all pages 200.
+- Decided: stay static on Cloudflare Pages (D-003); tooling (D-004).
+- Next: user logs in to Supabase CLI / reconnects connector and Wrangler; then pull schema, check
+  RLS (Q-002), then check-in ideas.
+
+### 2026-12-13 (evening) · Supabase review (read-only)
+- Linked CLI to aqgwttwucetkpzceuitx; remote switched to SSH. The GitHub repo is PUBLIC.
+- 223 registrations, 3 auth users, ~800 files in 3 private buckets; `checked_in` columns exist, 0 used.
+- Findings in Q-002 (sign-ups on = anyone can read all registrations) and Q-006.
+- Drafted migration to remove anon photo reads (not applied). Snapshots in `supabase/snapshots/`.
+- Next: user/org admin disables sign-ups; approve the migration; then check-in design.
+
+### 2026-12-13 (night) · First production change
+- User has Supabase org admin; the connector now sees the project.
+- Applied migration 20261213155212 (drop anon read on profile photos), user-approved. Verified.
+- Public sign-ups still ON. Next: user turns them off, then check-in design.
+- Disabled public sign-ups (D-006), verified. Next: Cloudflare setup, then check-in design.
+- Installed the Cloudflare Claude Code plugin (skills + MCP); user skipped the optional cf CLI.
+- Live site = Worker `ysaconference` in the author's Cloudflare account, last changed 2026-10-13 (Q-003).
+- Compared the live site with the WhatsApp copy: they differ; live also has /checkin. Reset `public/`
+  to the live files (D-007), added `wrangler.jsonc` for the Worker. Check-in page issues in Q-008.
