@@ -23,7 +23,7 @@ $("status").remove();
 const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name), unit: unitOf(r.stake) }));
 const key = {
   surname: (p) => [p.last, p.first],
-  unit: (p) => [unitRank(p.unit), tidyName(p.stake), p.last, p.first],
+  unit: (p) => [unitRank(p.unit), tidyName(p.branch_ward), p.last, p.first], // unit → ward → surname (user)
   number: (p) => [p.registration_number ?? ""],
 };
 const compare = (a, b) => {

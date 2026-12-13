@@ -79,4 +79,8 @@ c) The Cloudflare token saved on the Default cloud environment can reach BOTH ac
    too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.
 
 _Q-012 resolved as D-017 (flow, units, tag content, duplicates)._ Still open: the help line number
-(organisers type it on the tag page); who sorts the 24 "Check unit" tags.
+(user doesn't know; organisers type it on the tag page); who sorts the 24 "Check unit" tags.
+d) Working away from the computer [agent proposal, 2026-12-13]: (1) repo owner installs the Claude GitHub
+   App on the repo, or (2) the user forks the repo to their own GitHub account and installs the app
+   there; then cloud sessions push directly. Deploy without a computer: Cloudflare Workers Builds from
+   GitHub [assumption, not checked: config.js is git-ignored, so the build would need it another way].

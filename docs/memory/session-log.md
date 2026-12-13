@@ -70,3 +70,6 @@
   badge holders; invite own account; then pass page + scanner (Tue 15 Dec).
 - Check-in flow confirmed (tags handed out at check-in). Tag v2: unit band + help line, QR removed,
   grouped by unit (D-017). Next: deploy tag v2 from WSL; build pass page + scanner (dup warning).
+- User: sort within a unit by branch/ward, then surname (done). Help line unknown. User stopping for
+  the night; asked how to push when away from the computer: options in Q-011 (owner installs the Claude
+  GitHub App, or a fork in the user's account; Cloudflare deploy from GitHub to check).
