@@ -58,3 +58,7 @@
   tag (example image didn't arrive).
 - Wrote baseline migration (D-013) + staff/pass/check-in migration (D-012) + `supabase/tests/` (12 pass).
 - Not applied to live. Next: user answers Q-010 and re-sends the tag example; then apply, then tag page.
+- User sent a tag example (Canva demo). Built `staff/` app: sign-in page + tag print page (D-014, D-015).
+  Tested locally with fake data: 9/9 QR codes decode, long and ALL-CAPS names fit. Not deployed.
+- Next: user approves applying the migration + organiser roles; confirm tag size vs badge holders;
+  deploy staff app to the user's Cloudflare account (needs approval); print by Tue 15 Dec.

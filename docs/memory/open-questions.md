@@ -60,9 +60,11 @@ c) Lint/format tooling (Node is now installed).
 d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.
 
 ### Q-010 · Applying migration 20261213200000 to live (needs user approval)
-a) Which of the 3 existing accounts are organisers? They must be added to `staff` in the same step,
-   or the admin page shows no registrations once the migration is applied.
-b) Mark the baseline 20261001000000 as applied on live (`supabase migration repair`), or leave it
-   unrecorded? Recording keeps `supabase db push` safe later.
+a) User (2026-12-13): all 3 existing accounts are organisers (one is last year's conference email);
+   also add an organiser account for the user. Volunteers may see phone numbers (user).
+b) User (2026-12-13): yes, record baseline 20261001000000 as applied on live.
+d) Still needed: explicit go-ahead to apply; the user's own account must be invited first
+   (Auth → Users → Invite), then given the organiser role.
+e) Tag size 100 × 140 mm fits A6 badge holders? Unknown: what holders/lanyards do the organisers have?
 c) The existing `/checkin` page on the author's Worker uses anon access; it already doesn't work (Q-008)
    and stays that way.

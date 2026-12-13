@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Name tags</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tags.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/tags.js"></script>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>Name tags</strong>
+    <label>Sort
+      <select id="sort">
+        <option value="surname">Surname</option>
+        <option value="stake">Stake, then surname</option>
+        <option value="number">Registration number</option>
+      </select>
+    </label>
+    <input id="filter" type="search" placeholder="Only these: names or YSA numbers, comma-separated">
+    <span id="count" class="muted"></span>
+    <span class="spacer"></span>
+    <button id="print" type="button">Print / save as PDF</button>
+    <a href="./">Back</a>
+  </div>
+  <p class="help muted">Print on A4 at <strong>100% scale</strong> ("Actual size"), with <strong>background graphics on</strong>.
+    Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.</p>
+  <p id="status" class="help" role="status">Loading…</p>
+  <div id="sheets" class="sheets"></div>
+</body>
+</html>
