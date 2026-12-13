@@ -41,3 +41,7 @@
 - Decisions D-008 (scope), D-009 (new Worker in user's account for staff + pass pages), D-010 (Gmail SMTP
   via Edge Function). Plan with dates in `docs/plan/checkin-plan.md`. Open details in Q-009.
 - Next: user confirms plan + answers Q-009a/b; then build staff access + tag print page first.
+- User: send from their own Gmail (D-011). Security rules for the build added to the plan.
+- **Handoff for the next session:** start with `docs/plan/checkin-plan.md` and Q-009 (tag size, close
+  registration, duplicates, volunteer count). First build step: migration for `staff` + `pass_token` +
+  check-in/pass functions, tested locally; then the tag print page (tags due Mon evening).

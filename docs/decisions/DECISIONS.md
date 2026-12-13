@@ -81,3 +81,11 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   (https://developers.google.com/workspace/gmail/imap/imap-smtp), possibly lower for new accounts
   (https://support.google.com/mail/answer/22839), so send in 2 batches.
 - **Decided by:** user (Gmail), agent (mechanism). [agent proposal, confirm]
+
+### D-011 · 2026-12-13 · Send from the user's own Gmail (supersedes "dedicated Gmail account" in D-008)
+- **Decision:** Pass emails go out from the user's personal Gmail via SMTP + app password (needs 2-Step
+  Verification on the account). The user sets the app password as a Supabase secret themselves.
+- **Trade-offs accepted:** participants see the user's personal address and replies come to it; the
+  500/day limit is shared with the user's normal mail. Upside: an established account is less likely
+  to land in spam than a new one.
+- **Decided by:** user.
