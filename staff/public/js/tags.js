@@ -1,17 +1,16 @@
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
-import { qrSvg } from "./qr.js";
+import { unitOf, unitRank, CHECK } from "./units.js";
 
 const PER_SHEET = 4;
-const PASS_PREFIX = "YSA26:"; // QR content = prefix + pass token; no personal data in the code.
 const $ = (id) => document.getElementById(id);
 
 await requireRole("organiser");
 
 const { data, error } = await db
   .from("registrations")
-  .select("id, full_name, preferred_name, branch_ward, stake, registration_number, pass_token")
+  .select("id, full_name, preferred_name, branch_ward, stake, registration_number")
   .order("full_name")
   .range(0, 1999);
 if (error) {
@@ -21,10 +20,10 @@ if (error) {
 }
 $("status").remove();
 
-const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name) }));
+const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name), unit: unitOf(r.stake) }));
 const key = {
   surname: (p) => [p.last, p.first],
-  stake: (p) => [tidyName(p.stake), p.last, p.first],
+  unit: (p) => [unitRank(p.unit), tidyName(p.stake), p.last, p.first],
   number: (p) => [p.registration_number ?? ""],
 };
 const compare = (a, b) => {
@@ -42,12 +41,14 @@ function tag(p) {
   const name = el("h2", "name");
   name.append(el("span", "", p.first));
   if (p.last) name.append(el("span", "", p.last));
-  const unit = el("p", "unit", [tidyName(p.branch_ward), tidyName(p.stake)].filter(Boolean).join(" · "));
-  const qr = el("div", "qr");
-  qr.append(qrSvg(PASS_PREFIX + p.pass_token, { margin: 2 })); // white quiet zone helps scanning
-  t.append(top, bottom, el("p", "event", "YSA Conference 2026"), name, unit, qr,
-    el("p", "number", p.registration_number ?? ""),
-    el("p", "theme", "Known by Name, Refined for Purpose"));
+  // No QR on the tag: it is worn in public, and the pass page will show room numbers.
+  const ward = el("p", "ward", tidyName(p.branch_ward));
+  const unit = el("p", p.unit === CHECK ? "unit check" : "unit", p.unit === CHECK ? tidyName(p.stake) || CHECK : p.unit);
+  const help = $("helpline").value.trim();
+  t.append(top, bottom, el("p", "event", "YSA Conference 2026"),
+    el("p", "theme", "Known by Name, Refined for Purpose"), name, ward, unit,
+    el("p", "number", p.registration_number ?? ""));
+  if (help) t.append(el("p", "help-line", `Need help? Call ${help}`));
   return t;
 }
 
@@ -71,16 +72,31 @@ function render() {
     .sort((a, b) => compare(key[$("sort").value](a), key[$("sort").value](b)));
   const sheets = $("sheets");
   sheets.replaceChildren();
-  for (let i = 0; i < list.length; i += PER_SHEET) {
-    const sheet = el("section", "sheet");
-    for (const p of list.slice(i, i + PER_SHEET)) sheet.append(tag(p));
-    sheets.append(sheet);
+  // Group into piles: one per unit when sorting by unit with "new sheet per unit" on.
+  const byUnit = $("sort").value === "unit" && $("unit-break").checked;
+  const piles = [];
+  for (const p of list) {
+    const last = piles[piles.length - 1];
+    if (last && (!byUnit || last.unit === p.unit)) last.people.push(p);
+    else piles.push({ unit: p.unit, people: [p] });
   }
-  $("count").textContent = `${list.length} tags · ${Math.ceil(list.length / PER_SHEET)} sheets`;
+  let sheetCount = 0;
+  for (const pile of piles) {
+    for (let i = 0; i < pile.people.length; i += PER_SHEET) {
+      const sheet = el("section", "sheet");
+      for (const p of pile.people.slice(i, i + PER_SHEET)) sheet.append(tag(p));
+      sheets.append(sheet);
+      sheetCount++;
+    }
+  }
+  const checks = list.filter((p) => p.unit === CHECK).length;
+  $("count").textContent = `${list.length} tags · ${sheetCount} sheets` + (checks ? ` · ${checks} to check unit` : "");
   document.fonts.ready.then(() => fitNames(sheets));
 }
 
 $("sort").addEventListener("change", render);
 $("filter").addEventListener("input", render);
+$("helpline").addEventListener("input", render);
+$("unit-break").addEventListener("change", render);
 $("print").addEventListener("click", () => window.print());
 render();

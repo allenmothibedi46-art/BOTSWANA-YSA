@@ -78,13 +78,5 @@ b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev 
 c) The Cloudflare token saved on the Default cloud environment can reach BOTH accounts (the author's
    too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.
 
-### Q-012 · Check-in desk details (2026-12-13)
-User: flow = pass QR or name/phone search → check in → hand over the pre-printed tag. One queue,
-probably 2+ desks, tags likely kept by unit. Name + phone search (both).
-a) `stake` is free text: 51 spellings for ~5 units (Gaborone Stake ~95, Kanye District ~52,
-   Francistown District ~37, Botswana/Namibia Mission ~22, others ~8, unknown "District"/"Stake"/
-   "Southern" ~14). Need the official unit list from the organisers before mapping. [agent: don't guess]
-b) [agent proposal] Remove the QR from the tag: once rooms are on the pass page, a QR on a worn tag
-   would expose room numbers. Replace with unit (large) + help line/venue. User to choose.
-c) Duplicates: user said "no duplicates allowed", then "not sure". [agent proposal] volunteer sees
-   "possible duplicate, call an organiser"; only organisers can check that person in. Confirm.
+_Q-012 resolved as D-017 (flow, units, tag content, duplicates)._ Still open: the help line number
+(organisers type it on the tag page); who sorts the 24 "Check unit" tags.

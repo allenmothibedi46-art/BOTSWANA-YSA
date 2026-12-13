@@ -20,13 +20,16 @@
 .tag .event { position: absolute; top: 8mm; left: 7mm; font-size: 9pt; font-weight: 500; letter-spacing: 0.02em; }
 .tag .theme { position: absolute; top: 13mm; left: 7mm; max-width: 48mm;
   font-size: 6.5pt; line-height: 1.35; color: var(--muted); }
-.tag .name { position: relative; margin-top: 38mm; width: 100%; text-align: center; font-weight: 800; line-height: 0.98;
+.tag .name { position: relative; margin-top: 40mm; width: 100%; text-align: center; font-weight: 800; line-height: 0.98;
   letter-spacing: -0.035em; }
 .tag .name span { display: block; white-space: nowrap; font-size: 40pt; }
-.tag .unit { margin-top: 4mm; text-align: center; font-size: 10pt; font-weight: 500; line-height: 1.3; max-width: 100%; }
-.tag .qr { position: relative; margin-top: 4mm; width: 32mm; height: 32mm; background: #fff; }
-.tag .qr svg { display: block; width: 100%; height: 100%; }
-.tag .number { position: relative; margin-top: 0; background: #fff; padding: 0 1.5mm; font-size: 7.5pt; letter-spacing: 0.06em; color: var(--muted); }
+.tag .ward { margin-top: 5mm; text-align: center; font-size: 11pt; font-weight: 500; line-height: 1.3; max-width: 100%; }
+.tag .unit { position: relative; margin-top: 3mm; padding: 2.2mm 4mm; border-radius: 3mm; background: var(--blue); color: #fff;
+  text-align: center; font-size: 12pt; font-weight: 800; line-height: 1.2; max-width: 100%; }
+.tag .unit.check { background: #fff; color: #b00020; border: 0.5mm dashed #b00020; }
+.tag .number { position: relative; margin-top: 2.5mm; font-size: 7.5pt; letter-spacing: 0.06em; color: var(--muted); }
+.tag .help-line { position: absolute; bottom: 8mm; right: 7mm; max-width: 40mm; text-align: right;
+  font-size: 8pt; font-weight: 500; line-height: 1.3; }
 
 @page { size: A4 portrait; margin: 0; }
 @media print {
@@ -34,4 +37,5 @@
   .toolbar, .help { display: none; }
   .sheets { padding: 0; gap: 0; display: block; }
   .sheet { box-shadow: none; break-after: page; }
+  .tag .unit.check { color: var(--ink); border: 0.4mm solid var(--ink); } /* red flag is for the screen only */
 }

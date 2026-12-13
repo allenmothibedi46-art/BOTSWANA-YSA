@@ -9,7 +9,8 @@
     "db:advisors": "supabase db advisors --remote --type security",
     "test:db": "node --test \"supabase/tests/*.test.mjs\"",
     "dev:staff": "wrangler dev --config staff/wrangler.jsonc --port 8789",
-    "deploy:staff": "wrangler deploy --config staff/wrangler.jsonc"
+    "deploy:staff": "wrangler deploy --config staff/wrangler.jsonc",
+    "test": "node --test \"staff/tests/*.test.mjs\""
   },
   "devDependencies": {
     "supabase": "^3.6.0",

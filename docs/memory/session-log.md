@@ -68,3 +68,5 @@
 - User fetched the bundle in WSL, deployed the staff app (https://ysa-staff.jmoremong.workers.dev) and
   pushed the branch. Live checks OK. Next: user signs in as organiser and checks 225 tags; size vs
   badge holders; invite own account; then pass page + scanner (Tue 15 Dec).
+- Check-in flow confirmed (tags handed out at check-in). Tag v2: unit band + help line, QR removed,
+  grouped by unit (D-017). Next: deploy tag v2 from WSL; build pass page + scanner (dup warning).

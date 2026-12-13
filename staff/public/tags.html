@@ -16,11 +16,13 @@
     <strong>Name tags</strong>
     <label>Sort
       <select id="sort">
+        <option value="unit">Unit, then surname</option>
         <option value="surname">Surname</option>
-        <option value="stake">Stake, then surname</option>
         <option value="number">Registration number</option>
       </select>
     </label>
+    <label><input id="unit-break" type="checkbox" checked> New sheet per unit</label>
+    <label>Help line <input id="helpline" type="tel" placeholder="e.g. 71 234 567" size="12"></label>
     <input id="filter" type="search" placeholder="Only these: names or YSA numbers, comma-separated">
     <span id="count" class="muted"></span>
     <span class="spacer"></span>
@@ -28,7 +30,9 @@
     <a href="./">Back</a>
   </div>
   <p class="help muted">Print on A4 at <strong>100% scale</strong> ("Actual size"), with <strong>background graphics on</strong>.
-    Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.</p>
+    Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.
+    Unit comes from what people typed as their stake; unclear ones print last as <strong>Check unit</strong> for a person to sort.
+    The help line number is printed on every tag and is not saved.</p>
   <p id="status" class="help" role="status">Loading…</p>
   <div id="sheets" class="sheets"></div>
 </body>

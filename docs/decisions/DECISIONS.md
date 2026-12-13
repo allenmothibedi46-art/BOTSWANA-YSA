@@ -129,3 +129,15 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - Verified on live: 225 rows, 225 distinct pass tokens; anon reads no registrations, no staff, no photos;
   anon cannot call staff_find. Advisor warnings for the new functions are by design (each checks the role).
 - **Decided by:** user (approval), agent (execution).
+
+### D-017 · 2026-12-13 · Tags: no QR; unit + help line; grouped by unit
+- **Decision:** Remove the QR from the tag (a worn tag's QR would reveal the pass page, which will show
+  room numbers). Tag shows ward, the official unit in a blue band, registration number, and an
+  optional help line typed in at print time (not stored). Sort = unit, then surname; each unit starts
+  a new sheet. Units (user): Gaborone Botswana Stake; Francistown Botswana District; Kanye Botswana
+  District; Botswana/Namibia Mission. Matched by keyword on the **stake field only** (user's instruction);
+  the rest (24 on 2026-12-13) print last as "Check unit" for a person to sort. Mapping in the page only:
+  no data changed. Tests: `pnpm test`.
+- **Duplicates on check-in (user accepted default):** volunteer sees "possible duplicate, call an
+  organiser"; only organisers can check that person in. Organisers clear duplicates before the day.
+- **Decided by:** user (choices), agent (proposal and mechanism).
