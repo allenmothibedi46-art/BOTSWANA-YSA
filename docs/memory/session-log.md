@@ -73,3 +73,9 @@
 - User: sort within a unit by branch/ward, then surname (done). Help line unknown. User stopping for
   the night; asked how to push when away from the computer: options in Q-011 (owner installs the Claude
   GitHub App, or a fork in the user's account; Cloudflare deploy from GitHub to check).
+
+## 2026-12-13 (evening): accidental revert
+- On GitHub, PR #3 merged the staff app branch into main at 21:05; PR #4 reverted it at 21:07, and the
+  branch was deleted. The live DB and deployed staff app were not affected (repo files only).
+- User chose to restore. Branch `restore/staff-app` reverts the revert (`78b093f`); its files are
+  identical to the original branch tip `a330994`. Next: push and open a PR (needs the user's go-ahead).
