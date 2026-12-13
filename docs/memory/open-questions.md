@@ -35,9 +35,11 @@ d) No UPDATE policy on `registrations`: check-in needs one.
 
 ### Q-009 · Check-in details still open (2026-12-13)
 a) Tag size and how many per A4 sheet (e.g. 4 × A6, or 8 × 90×55 mm)? Sort order (surname, or by stake)?
+   User (2026-12-13): may not manage a Canva design; asked the agent to design the tag from an example
+   they liked. The attachment did not reach the session: user to re-send.
 b) Close the registration form? User (2026-12-13): it can probably close on Mon 14 Dec, but they don't
    know whether it was left open deliberately: confirm with the organisers/author before closing.
-c) 6 probable duplicate registrations: organisers to decide which to keep before tags are printed.
+c) ~~Duplicates~~ User (2026-12-13): clean up once the system is ready to use (after the staff app).
 d) Who are the check-in volunteers (how many accounts to invite)? User doesn't know yet: build so an
    organiser can invite volunteers themselves, no fixed number.
 
@@ -56,3 +58,29 @@ a) Pin the supabase-js CDN version (`@2` floats to any 2.x).
 b) Mixed line endings (some files CRLF); normalize in a separate change.
 c) Lint/format tooling (Node is now installed).
 d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.
+
+### Q-010 · Staff access on live (applied 2026-12-13, D-016)
+a) User (2026-12-13): all 3 existing accounts are organisers (one is last year's conference email);
+   also add an organiser account for the user. Volunteers may see phone numbers (user).
+b) User (2026-12-13): yes, record baseline 20261001000000 as applied on live.
+d) Applied. Still to do: the user invites their own account (Auth → Users → Invite) and tells the
+   agent the email, then it gets the organiser role.
+e) Tag size 100 × 140 mm fits A6 badge holders? Unknown: what holders/lanyards do the organisers have?
+c) The existing `/checkin` page on the author's Worker uses anon access; it already doesn't work (Q-008)
+   and stays that way.
+
+### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
+a) User pushed the branch from WSL (2026-12-13). From the cloud session `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
+   (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
+b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev (checked: pages 200,
+   CSP active, no console errors, /tags redirects to sign-in). Cloud deploy fails: `wrangler deploy` → 401 on the asset upload: the network proxy replaces the upload
+   session's own token with the saved Cloudflare token. Deploy from WSL (`pnpm run deploy:staff`) instead.
+c) The Cloudflare token saved on the Default cloud environment can reach BOTH accounts (the author's
+   too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.
+
+_Q-012 resolved as D-017 (flow, units, tag content, duplicates)._ Still open: the help line number
+(user doesn't know; organisers type it on the tag page); who sorts the 24 "Check unit" tags.
+d) Working away from the computer [agent proposal, 2026-12-13]: (1) repo owner installs the Claude GitHub
+   App on the repo, or (2) the user forks the repo to their own GitHub account and installs the app
+   there; then cloud sessions push directly. Deploy without a computer: Cloudflare Workers Builds from
+   GitHub [assumption, not checked: config.js is git-ignored, so the build would need it another way].
