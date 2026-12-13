@@ -89,3 +89,20 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   500/day limit is shared with the user's normal mail. Upside: an established account is less likely
   to land in spam than a new one.
 - **Decided by:** user.
+
+### D-012 · 2026-12-13 · Staff access model: `staff` table, two roles, check-in only through functions
+- **Decision:** `public.staff` (organiser / volunteer). Organisers read the `registrations` table (admin
+  page, tags); volunteers have **no table access** and use `staff_find` / `check_in` / `checkin_counts`,
+  which return only check-in fields (no DOB, email, payment, endorsement). Organisers can `undo_check_in`
+  and `set_staff_role`. Anon reads one pass via `get_pass(token)`. Replaces "any signed-in user reads
+  everything" (Q-002a) and adds organiser reads for payment proofs / endorsements (Q-002c).
+  Migration `20261213200000_staff_access_and_checkin.sql`, 12 access tests pass locally (`pnpm test:db`).
+- **Ruled out:** a volunteer SELECT policy on the table (RLS is per row, not per column: volunteers would
+  see DOB and payment data); a separate pass table (one column on `registrations` is simpler).
+- **Decided by:** user (roles, database first); agent (mechanism). Not applied to live yet.
+
+### D-013 · 2026-12-13 · Local test database built from a baseline migration
+- **Decision:** `20261001000000_baseline_live_schema.sql` recreates the pre-existing live schema so
+  `supabase start` works. It must never run on live; it should be marked applied there with
+  `supabase migration repair` (a write to the migration-history table only: needs user approval, Q-010).
+- **Decided by:** agent.

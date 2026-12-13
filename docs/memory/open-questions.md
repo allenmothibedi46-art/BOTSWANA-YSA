@@ -35,9 +35,11 @@ d) No UPDATE policy on `registrations`: check-in needs one.
 
 ### Q-009 · Check-in details still open (2026-12-13)
 a) Tag size and how many per A4 sheet (e.g. 4 × A6, or 8 × 90×55 mm)? Sort order (surname, or by stake)?
+   User (2026-12-13): may not manage a Canva design; asked the agent to design the tag from an example
+   they liked. The attachment did not reach the session: user to re-send.
 b) Close the registration form? User (2026-12-13): it can probably close on Mon 14 Dec, but they don't
    know whether it was left open deliberately: confirm with the organisers/author before closing.
-c) 6 probable duplicate registrations: organisers to decide which to keep before tags are printed.
+c) ~~Duplicates~~ User (2026-12-13): clean up once the system is ready to use (after the staff app).
 d) Who are the check-in volunteers (how many accounts to invite)? User doesn't know yet: build so an
    organiser can invite volunteers themselves, no fixed number.
 
@@ -56,3 +58,11 @@ a) Pin the supabase-js CDN version (`@2` floats to any 2.x).
 b) Mixed line endings (some files CRLF); normalize in a separate change.
 c) Lint/format tooling (Node is now installed).
 d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.
+
+### Q-010 · Applying migration 20261213200000 to live (needs user approval)
+a) Which of the 3 existing accounts are organisers? They must be added to `staff` in the same step,
+   or the admin page shows no registrations once the migration is applied.
+b) Mark the baseline 20261001000000 as applied on live (`supabase migration repair`), or leave it
+   unrecorded? Recording keeps `supabase db push` safe later.
+c) The existing `/checkin` page on the author's Worker uses anon access; it already doesn't work (Q-008)
+   and stays that way.
