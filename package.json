@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler pages dev public --port 8788",
     "deploy": "wrangler pages deploy public",
-    "db:pull": "supabase db pull"
+    "db:advisors": "supabase db advisors --remote --type security"
   },
   "devDependencies": {
     "supabase": "^3.6.0",

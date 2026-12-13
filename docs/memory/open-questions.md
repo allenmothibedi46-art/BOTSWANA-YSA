@@ -3,17 +3,23 @@
 Resolve in order of ID unless the user chooses otherwise. Once resolved, move the answer to
 `docs/decisions/DECISIONS.md`.
 
-### Q-001 · Supabase access for the agent
-The Supabase connector here only sees the user's personal org. Options: re-authorise the connector
-including "YSA Conference Registration" (may need an org Owner/Admin to approve, [I don't know]), or
-`pnpm exec supabase login` + `link` so the CLI can pull the schema into `supabase/migrations`.
+_Q-001 resolved: the user is logged in to the Supabase CLI and the repo is linked (D-005). The Supabase
+connector here still only sees the user's personal org; the user is getting org admin access._
 
-### Q-002 · Is the data actually protected? (most important, before the event)
-Check in the Supabase dashboard:
-a) `registrations`: anonymous users can INSERT only, never SELECT/UPDATE/DELETE.
-b) Organiser read access: limited to named organiser accounts, not "any authenticated user".
-   Are public sign-ups disabled in Auth settings? If not, anyone can create an account and read everything.
-c) Storage buckets (profile photos, endorsements, payment proofs) are private; anon can upload but not list/read.
+### Q-002 · Data protection: findings 2026-12-13 (read-only checks)
+a) **CRITICAL: public sign-ups are ON** (`/auth/v1/settings` → `disable_signup: false`), and the read
+   policy on `registrations` is "any signed-in user". Anyone can sign up, confirm an email, and read all
+   223 registrations. Only 3 accounts exist (all created 2026-10-06/07), so no sign of misuse.
+   Fix: org admin turns off "Allow new users to sign up" (Authentication → Sign In / Providers).
+   Longer term: an organiser allowlist in RLS (decide with check-in roles).
+b) Anon can list and download all profile photos (policy "Allow profile photo reads").
+   Fix drafted: `supabase/migrations/20261213190000_restrict_anon_access.sql` (not applied).
+c) No organiser SELECT policy on `payment-proofs` / `bishop-endorsements` buckets: the admin page's
+   document links probably fail. [assumption, not tested in the browser]
+d) Anon can still INSERT registrations and upload files (7 overlapping policies). Registration is
+   closed: should these be removed?
+e) Minor: `rls_auto_enable()` callable over the API (fix in the same draft); leaked-password
+   protection off.
 
 ### Q-003 · Which Cloudflare project serves the live site?
 Need the Pages project name (and whether it's Pages or Workers static assets) before `pnpm deploy`.
@@ -23,9 +29,11 @@ _Q-004 resolved as D-003._
 
 ### Q-005 · Which registration flow is real: the web app or the Google Form?
 
-### Q-006 · Registration numbers
-Generated in the browser with `Math.random()` (6 digits). Is there a UNIQUE constraint on
-`registration_number` in the database? Without one, duplicates are possible.
+### Q-006 · Data quality (2026-12-13)
+a) UNIQUE constraint is on the unused `reg_number`, not `registration_number` (all 223 currently distinct).
+b) 8 unused duplicate columns (see `supabase/snapshots/public-schema.sql`).
+c) 6 name+phone pairs appear more than once: probable double registrations, check before check-in.
+d) No UPDATE policy on `registrations`: check-in needs one.
 
 ### Q-007 · Housekeeping for later
 a) Pin the supabase-js CDN version (`@2` floats to any 2.x).

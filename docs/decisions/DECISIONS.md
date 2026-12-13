@@ -33,3 +33,11 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Ruled out:** Windows Node from WSL (was on PATH via `/mnt/c`; mixes line endings and paths);
   global CLI installs (versions drift between machines).
 - **Why:** Same setup on any machine after `pnpm install`. **Decided by:** agent.
+
+### D-005 · 2026-12-13 · Live database is read via read-only queries; changes go through reviewed migrations
+- **Decision:** Inspect production only with `supabase db query --read-only` (or the advisors).
+  Changes are written as files in `supabase/migrations`, and applied only after the user approves each one.
+  Snapshot of the current state lives in `supabase/snapshots/` (reference, not a migration).
+- **Ruled out:** `supabase db pull` (writes to the remote migration-history table); `pg_dump` via the
+  CLI (pooler rejected the temporary login, EAUTHQUERY).
+- **Why:** 223 real registrations, event in 4 days. **Decided by:** agent; user approves each change.

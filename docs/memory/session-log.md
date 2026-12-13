@@ -18,3 +18,10 @@
 - Decided: stay static on Cloudflare Pages (D-003); tooling (D-004).
 - Next: user logs in to Supabase CLI / reconnects connector and Wrangler; then pull schema, check
   RLS (Q-002), then check-in ideas.
+
+### 2026-12-13 (evening) · Supabase review (read-only)
+- Linked CLI to aqgwttwucetkpzceuitx; remote switched to SSH. The GitHub repo is PUBLIC.
+- 223 registrations, 3 auth users, ~800 files in 3 private buckets; `checked_in` columns exist, 0 used.
+- Findings in Q-002 (sign-ups on = anyone can read all registrations) and Q-006.
+- Drafted migration to remove anon photo reads (not applied). Snapshots in `supabase/snapshots/`.
+- Next: user/org admin disables sign-ups; approve the migration; then check-in design.

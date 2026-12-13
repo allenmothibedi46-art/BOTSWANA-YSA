@@ -30,15 +30,17 @@ Keep the repo in the Linux filesystem (e.g. `~/dev`), not under `/mnt/c`, and op
 - `pnpm dev`: local server for `public/`.
 - `pnpm deploy`: upload `public/` (including your local `config.js`) to Cloudflare Pages.
   Needs `pnpm exec wrangler login` once. Ask before deploying: this is the live site.
-- `pnpm db:pull`: save the live database schema as a migration in `supabase/migrations`.
-  Needs `pnpm exec supabase login` and `pnpm exec supabase link` once.
+- `pnpm db:advisors`: Supabase's security checks on the live project (read-only).
+  Needs `pnpm exec supabase login` and `pnpm exec supabase link --project-ref aqgwttwucetkpzceuitx` once.
+- Read-only SQL: `pnpm exec supabase db query --remote --read-only "select ..."`.
 
 ## Project layout
 - `public/`: everything served to browsers.
   - `index.html`, `app.js`, `styles.css`: public registration page.
   - `admin.html`: organiser dashboard (sign-in required).
   - `config.example.js` → `config.js`: Supabase settings. `supabase-client.js` creates the shared client.
-- `supabase/`: database schema and RLS policies (migrations).
+- `supabase/snapshots/`: the live schema and policies as read on 2026-12-13 (reference only).
+- `supabase/migrations/`: changes to the database, applied only after review.
 - `scripts/google-forms/`: Google Apps Script that creates an equivalent Google Form.
 - `docs/`: project memory, decisions and open questions. Contributors (and AI agents) start with `CLAUDE.md`.
 
