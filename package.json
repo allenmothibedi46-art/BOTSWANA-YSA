@@ -1,0 +1,15 @@
+{
+  "name": "botswana-ysa-conference",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --port 8788",
+    "deploy": "wrangler pages deploy public",
+    "db:pull": "supabase db pull"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0",
+    "wrangler": "^4.173.1"
+  }
+}

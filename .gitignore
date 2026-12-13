@@ -14,3 +14,8 @@ Thumbs.db
 # Tooling (if added later)
 node_modules/
 .vercel
+
+# Local tool state
+.wrangler/
+supabase/.temp/
+supabase/.branches/

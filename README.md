@@ -14,19 +14,31 @@
 - Print / Save as PDF option
 - Browser-local prototype storage
 
-## Setup
-1. Copy `config.example.js` to `config.js`.
-2. In `config.js`, fill in the Supabase project URL and **publishable** key
-   (Supabase dashboard → Project Settings → API Keys). `config.js` is git-ignored: never commit it,
-   and never use the secret / service_role key.
-3. Open `index.html` (registration) or `admin.html` (organisers) in your browser, or serve the folder,
-   e.g. `python3 -m http.server 8000` and open http://localhost:8000.
-4. The browser needs internet access: Supabase and the QR library load from jsDelivr.
+## Setup (Ubuntu / WSL)
+Prerequisites: Node via nvm (`nvm use` reads `.nvmrc`), pnpm, Docker (Docker Desktop with WSL integration).
+Keep the repo in the Linux filesystem (e.g. `~/dev`), not under `/mnt/c`, and open it with
+`code .` from WSL (VS Code WSL extension).
+
+1. `pnpm install` (installs the Supabase CLI and Wrangler for this project).
+2. Copy `public/config.example.js` to `public/config.js` and fill in the Supabase URL and
+   **publishable** key (Supabase dashboard → Project Settings → API Keys). `config.js` is git-ignored:
+   never commit it, and never use the secret / service_role key.
+3. `pnpm dev` → http://localhost:8788 (registration) and http://localhost:8788/admin (organisers).
+   This uses Wrangler, so it behaves like Cloudflare Pages.
+
+## Commands
+- `pnpm dev`: local server for `public/`.
+- `pnpm deploy`: upload `public/` (including your local `config.js`) to Cloudflare Pages.
+  Needs `pnpm exec wrangler login` once. Ask before deploying: this is the live site.
+- `pnpm db:pull`: save the live database schema as a migration in `supabase/migrations`.
+  Needs `pnpm exec supabase login` and `pnpm exec supabase link` once.
 
 ## Project layout
-- `index.html`, `app.js`, `styles.css`: public registration page.
-- `admin.html`: organiser dashboard (sign-in required).
-- `config.example.js` → `config.js`: Supabase settings. `supabase-client.js` creates the shared client.
+- `public/`: everything served to browsers.
+  - `index.html`, `app.js`, `styles.css`: public registration page.
+  - `admin.html`: organiser dashboard (sign-in required).
+  - `config.example.js` → `config.js`: Supabase settings. `supabase-client.js` creates the shared client.
+- `supabase/`: database schema and RLS policies (migrations).
 - `scripts/google-forms/`: Google Apps Script that creates an equivalent Google Form.
 - `docs/`: project memory, decisions and open questions. Contributors (and AI agents) start with `CLAUDE.md`.
 

@@ -9,3 +9,12 @@
   memory docs.
 - Couldn't inspect RLS: the Supabase project isn't in the user's account (Q-001, Q-002).
 - Next: user answers Q-002/Q-003 (with the original author), then feature list.
+
+### 2026-12-13 (later) · Tooling and Cloudflare layout
+- User: registration is closed, live site is on Cloudflare (not deployed from this repo), next goal
+  is check-in. User is a Developer in the "YSA Conference Registration" Supabase org.
+- Installed nvm + Node 26 LTS + pnpm 12 in WSL; Supabase CLI 3.6 and Wrangler 4.173 as devDependencies.
+- Moved site into `public/`; `pnpm dev` (Wrangler) serves it on :8788, all pages 200.
+- Decided: stay static on Cloudflare Pages (D-003); tooling (D-004).
+- Next: user logs in to Supabase CLI / reconnects connector and Wrangler; then pull schema, check
+  RLS (Q-002), then check-in ideas.

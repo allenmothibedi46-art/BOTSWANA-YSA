@@ -34,6 +34,10 @@ Mark the agent's assumptions `[assumption]` and proposals `[agent proposal]`, se
 - One branch + pull request per change. Never commit directly to `main`.
 - Every PR description has a **"What to check"** list: the 3–5 riskiest things for the user to
   verify themselves (data access, personal data, anything that could break live registration first).
+- Stack (D-003, D-004): static site in `public/`, Supabase, Cloudflare Pages. Run `source ~/.nvm/nvm.sh`
+  first in non-interactive shells; use `pnpm exec supabase` / `pnpm exec wrangler`, never Windows npm.
+- **Production safety:** only read-only SQL against the live Supabase project unless the user approves a
+  specific change; schema changes go through `supabase/migrations`. Never `pnpm deploy` without asking.
 - The GitHub repo belongs to the original author. Don't push or open PRs without the user's go-ahead.
 
 ## 5. Data sensitivity

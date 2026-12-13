@@ -19,3 +19,17 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   rotation needed for a publishable key [agent assessment, confidence high: Supabase API keys docs,
   https://supabase.com/docs/guides/api/api-keys].
 - **Decided by:** user (goal), agent (mechanism).
+
+### D-003 · 2026-12-13 · Stay a static site on Cloudflare Pages; no Next.js
+- **Decision:** Keep plain HTML/JS in `public/`; deploy with Wrangler (`pnpm deploy`). Check-in is
+  built as another page in the same site.
+- **Ruled out:** Moving to the permit-tracker stack (Next.js + Vercel) before the conference.
+- **Why:** User chose "whatever is easiest to set up and push given the time"; the live site is
+  already on Cloudflare. Revisit after 2026-12-21 if needed. Supersedes Q-004.
+- **Decided by:** user (criteria), agent (choice). Confidence: high for before the event.
+
+### D-004 · 2026-12-13 · Tooling: Node LTS via nvm, pnpm, project-local Supabase CLI and Wrangler
+- **Decision:** `.nvmrc` = `lts/*`; Supabase CLI and Wrangler are devDependencies (`pnpm exec ...`).
+- **Ruled out:** Windows Node from WSL (was on PATH via `/mnt/c`; mixes line endings and paths);
+  global CLI installs (versions drift between machines).
+- **Why:** Same setup on any machine after `pnpm install`. **Decided by:** agent.
