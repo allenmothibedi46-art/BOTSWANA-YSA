@@ -7,11 +7,10 @@ _Q-001 resolved: the user is logged in to the Supabase CLI and the repo is linke
 connector here still only sees the user's personal org; the user is getting org admin access._
 
 ### Q-002 · Data protection: findings 2026-12-13 (read-only checks)
-a) **CRITICAL: public sign-ups are ON** (`/auth/v1/settings` → `disable_signup: false`), and the read
-   policy on `registrations` is "any signed-in user". Anyone can sign up, confirm an email, and read all
-   223 registrations. Still ON after the user got admin access (checked 2026-12-13). Only 3 accounts exist (all created 2026-10-06/07), so no sign of misuse.
-   Fix: org admin turns off "Allow new users to sign up" (Authentication → Sign In / Providers).
-   Longer term: an organiser allowlist in RLS (decide with check-in roles).
+a) ~~Public sign-ups ON, so anyone could sign up and read all 223 registrations.~~ Fixed 2026-12-13:
+   sign-ups disabled (user-approved, verified: signup returns `signup_disabled`). Only 3 accounts ever
+   existed (2026-10-06/07). Still open: replace "any signed-in user can read" with an organiser /
+   volunteer allowlist when designing check-in roles. Add new organisers by invite (Auth → Users).
 b) ~~Anon can list and download all profile photos~~ Fixed 2026-12-13 (migration 20261213155212,
    verified: anonymous list returns nothing).
 c) No organiser SELECT policy on `payment-proofs` / `bishop-endorsements` buckets: the admin page's

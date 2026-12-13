@@ -41,3 +41,10 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Ruled out:** `supabase db pull` (writes to the remote migration-history table); `pg_dump` via the
   CLI (pooler rejected the temporary login, EAUTHQUERY).
 - **Why:** 223 real registrations, event in 4 days. **Decided by:** agent; user approves each change.
+
+### D-006 · 2026-12-13 · Public sign-ups disabled on the live project
+- **Decision:** `auth.enable_signup = false`. Organisers / volunteers are invited from the dashboard.
+- **Ruled out:** Leaving sign-ups on with tighter RLS only (RLS allowlist still planned, but the setting
+  closes the hole now).
+- **How:** `supabase config push` from a one-setting config (diff showed exactly 1 change).
+- **Why:** With sign-ups on, anyone could read every registration. **Decided by:** user.
