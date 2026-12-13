@@ -9,17 +9,17 @@ connector here still only sees the user's personal org; the user is getting org 
 ### Q-002 · Data protection: findings 2026-12-13 (read-only checks)
 a) **CRITICAL: public sign-ups are ON** (`/auth/v1/settings` → `disable_signup: false`), and the read
    policy on `registrations` is "any signed-in user". Anyone can sign up, confirm an email, and read all
-   223 registrations. Only 3 accounts exist (all created 2026-10-06/07), so no sign of misuse.
+   223 registrations. Still ON after the user got admin access (checked 2026-12-13). Only 3 accounts exist (all created 2026-10-06/07), so no sign of misuse.
    Fix: org admin turns off "Allow new users to sign up" (Authentication → Sign In / Providers).
    Longer term: an organiser allowlist in RLS (decide with check-in roles).
-b) Anon can list and download all profile photos (policy "Allow profile photo reads").
-   Fix drafted: `supabase/migrations/20261213190000_restrict_anon_access.sql` (not applied).
+b) ~~Anon can list and download all profile photos~~ Fixed 2026-12-13 (migration 20261213155212,
+   verified: anonymous list returns nothing).
 c) No organiser SELECT policy on `payment-proofs` / `bishop-endorsements` buckets: the admin page's
    document links probably fail. [assumption, not tested in the browser]
 d) Anon can still INSERT registrations and upload files (7 overlapping policies). Registration is
    closed: should these be removed?
-e) Minor: `rls_auto_enable()` callable over the API (fix in the same draft); leaked-password
-   protection off.
+e) Minor: `rls_auto_enable()` callable over the API (drafted:
+   `20261213190000_revoke_rls_auto_enable_execute.sql`, not applied); leaked-password protection off.
 
 ### Q-003 · Which Cloudflare project serves the live site?
 Need the Pages project name (and whether it's Pages or Workers static assets) before `pnpm deploy`.

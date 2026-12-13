@@ -25,3 +25,8 @@
 - Findings in Q-002 (sign-ups on = anyone can read all registrations) and Q-006.
 - Drafted migration to remove anon photo reads (not applied). Snapshots in `supabase/snapshots/`.
 - Next: user/org admin disables sign-ups; approve the migration; then check-in design.
+
+### 2026-12-13 (night) · First production change
+- User has Supabase org admin; the connector now sees the project.
+- Applied migration 20261213155212 (drop anon read on profile photos), user-approved. Verified.
+- Public sign-ups still ON. Next: user turns them off, then check-in design.

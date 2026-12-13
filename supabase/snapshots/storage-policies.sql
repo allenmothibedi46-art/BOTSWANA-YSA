@@ -10,4 +10,4 @@ CREATE POLICY "Allow public profile photo uploads" ON storage.objects AS PERMISS
 CREATE POLICY "Public payment proof uploads" ON storage.objects AS PERMISSIVE FOR INSERT TO anon WITH CHECK ((bucket_id = 'payment-proofs'::text));
 CREATE POLICY "Public profile photo uploads" ON storage.objects AS PERMISSIVE FOR INSERT TO anon WITH CHECK ((bucket_id = 'profile-photos'::text));
 CREATE POLICY "Allow organisers to view profile photos yndkpx_0" ON storage.objects AS PERMISSIVE FOR SELECT TO authenticated USING ((bucket_id = 'profile-photos'::text));
-CREATE POLICY "Allow profile photo reads" ON storage.objects AS PERMISSIVE FOR SELECT TO anon USING ((bucket_id = 'profile-photos'::text));
+-- 2026-12-13: "Allow profile photo reads" (anon SELECT on profile-photos) removed by migration 20261213155212.
