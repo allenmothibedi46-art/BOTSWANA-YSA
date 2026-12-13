@@ -57,3 +57,27 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   quickchart.io); `wrangler pages deploy` (the live site is a Worker, not Pages). Partly supersedes D-003.
 - **Why:** The live site is what participants used; deploying the WhatsApp copy would have broken it.
 - **Decided by:** agent (user gave the URL). Not deployed.
+
+### D-008 · 2026-12-13 · Check-in scope (user's answers)
+- Check-in is **once, on arrival**. Venue (Majestic 5 Hotel, Palapye) has wifi.
+- Check-in staff see emergency contacts, allergies and dietary needs; **not payment status**
+  (not reliably updated).
+- Tags: printed by **Tue 15 Dec**, **no photos**, designed on Canva's free plan.
+- Emails from a **dedicated Gmail account** (user will create it).
+- **Decided by:** user.
+
+### D-009 · 2026-12-13 · Staff app + pass pages on a new Worker in the user's Cloudflare account
+- **Decision:** Keep registration on the author's Worker untouched. Deploy staff pages (admin,
+  check-in, tag printing) and participant pass pages to a new Worker in the user's account.
+- **Ruled out:** Redeploying the whole site from the user's account (two live registration sites);
+  waiting for deploy permission on the author's Worker (requested, no answer; event in 4 days).
+  Keeping the same URL is impossible from another account (the workers.dev subdomain is per account).
+- **Decided by:** user (constraint, no two live versions), agent (split by purpose). [agent proposal, confirm]
+
+### D-010 · 2026-12-13 · Emails via Supabase Edge Function + Gmail SMTP
+- **Decision:** Edge Function sends through Gmail SMTP with an app password (Supabase secret).
+- **Ruled out:** Resend (no verified domain; only sends to the owner without one); Apps Script MailApp
+  (100 recipients/day on consumer accounts). Gmail SMTP: 500 messages/day for personal accounts
+  (https://developers.google.com/workspace/gmail/imap/imap-smtp), possibly lower for new accounts
+  (https://support.google.com/mail/answer/22839), so send in 2 batches.
+- **Decided by:** user (Gmail), agent (mechanism). [agent proposal, confirm]

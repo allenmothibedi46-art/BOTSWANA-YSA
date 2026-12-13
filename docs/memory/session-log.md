@@ -35,3 +35,9 @@
 - Live site = Worker `ysaconference` in the author's Cloudflare account, last changed 2026-10-13 (Q-003).
 - Compared the live site with the WhatsApp copy: they differ; live also has /checkin. Reset `public/`
   to the live files (D-007), added `wrangler.jsonc` for the Worker. Check-in page issues in Q-008.
+
+### 2026-12-13 (late) · Check-in planning
+- User's check-in ideas: emailed QR passes (rooms later), Canva tags with automated data.
+- Decisions D-008 (scope), D-009 (new Worker in user's account for staff + pass pages), D-010 (Gmail SMTP
+  via Edge Function). Plan with dates in `docs/plan/checkin-plan.md`. Open details in Q-009.
+- Next: user confirms plan + answers Q-009a/b; then build staff access + tag print page first.
