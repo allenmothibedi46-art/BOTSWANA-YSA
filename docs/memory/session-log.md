@@ -51,3 +51,25 @@
   connector `get_publishable_keys` for project aqgwttwucetkpzceuitx); (3) the Supabase CLI login is
   local to WSL: use the Supabase connector, or `supabase login` again; (4) Docker: start `dockerd` in
   the background for the local Supabase stack used to test RLS (as in permit-tracker).
+
+### 2026-12-13 (cloud session) · Staff access migration
+- Cloud env set up: `pnpm install`, `dockerd`, local Supabase stack, `public/config.js` recreated (git-ignored).
+- User: database first, then tags; roles OK; duplicates cleaned up later; asked the agent to design the
+  tag (example image didn't arrive).
+- Wrote baseline migration (D-013) + staff/pass/check-in migration (D-012) + `supabase/tests/` (12 pass).
+- Not applied to live. Next: user answers Q-010 and re-sends the tag example; then apply, then tag page.
+- User sent a tag example (Canva demo). Built `staff/` app: sign-in page + tag print page (D-014, D-015).
+  Tested locally with fake data: 9/9 QR codes decode, long and ALL-CAPS names fit. Not deployed.
+- Next: user approves applying the migration + organiser roles; confirm tag size vs badge holders;
+  deploy staff app to the user's Cloudflare account (needs approval); print by Tue 15 Dec.
+- User approved: apply migration, push, deploy. Migration applied + verified (D-016). Push blocked
+  (no Claude GitHub App on the repo) and cloud deploy blocked (proxy vs asset upload token): Q-011.
+  Handed the user a git bundle to pull in WSL and deploy from there.
+- User fetched the bundle in WSL, deployed the staff app (https://ysa-staff.jmoremong.workers.dev) and
+  pushed the branch. Live checks OK. Next: user signs in as organiser and checks 225 tags; size vs
+  badge holders; invite own account; then pass page + scanner (Tue 15 Dec).
+- Check-in flow confirmed (tags handed out at check-in). Tag v2: unit band + help line, QR removed,
+  grouped by unit (D-017). Next: deploy tag v2 from WSL; build pass page + scanner (dup warning).
+- User: sort within a unit by branch/ward, then surname (done). Help line unknown. User stopping for
+  the night; asked how to push when away from the computer: options in Q-011 (owner installs the Claude
+  GitHub App, or a fork in the user's account; Cloudflare deploy from GitHub to check).
