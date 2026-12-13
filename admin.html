@@ -1,0 +1,2290 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>YSA Convention — Organiser Dashboard</title>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- QR Code -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #1d2733;
+    }
+
+    header {
+      background: #172b4d;
+      color: white;
+      padding: 20px;
+    }
+
+    header .header-inner {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    header h1 {
+      font-size: 24px;
+    }
+
+    header p {
+      margin-top: 5px;
+      opacity: 0.85;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #172b4d;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* =========================
+       LOGIN
+    ========================= */
+
+    #loginSection {
+      max-width: 420px;
+      margin: 80px auto;
+      background: white;
+      padding: 35px;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    #loginSection h2 {
+      margin-bottom: 10px;
+    }
+
+    #loginSection p {
+      color: #667085;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    .login-btn {
+      width: 100%;
+      background: #172b4d;
+      color: white;
+    }
+
+    #loginMessage {
+      margin-top: 15px;
+      color: #b42318;
+    }
+
+    /* =========================
+       DASHBOARD
+    ========================= */
+
+    #dashboardSection {
+      display: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+
+    .stat-card span {
+      display: block;
+      color: #667085;
+      margin-bottom: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 30px;
+    }
+
+    .toolbar {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      margin: 0;
+      flex: 1;
+    }
+
+    .refresh-btn {
+      background: #172b4d;
+      color: white;
+    }
+
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1250px;
+    }
+
+    th,
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #eaecf0;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f9fafb;
+      font-size: 13px;
+      color: #475467;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .view-btn {
+      background: #172b4d;
+      color: white;
+      padding: 8px 13px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status-approved {
+      background: #dcfae6;
+      color: #067647;
+    }
+
+    .status-pending {
+      background: #fff4cc;
+      color: #946200;
+    }
+
+    .status-not-approved {
+      background: #fee4e2;
+      color: #b42318;
+    }
+
+    .status-uploaded {
+      background: #dcfae6;
+      color: #067647;
+    }
+
+    .status-missing {
+      background: #f2f4f7;
+      color: #667085;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: #667085;
+    }
+
+    /* =========================
+       MODAL
+    ========================= */
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: white;
+      max-width: 950px;
+      margin: 30px auto;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: #172b4d;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: white;
+      font-size: 25px;
+      padding: 0 5px;
+    }
+
+    .profile-top {
+      padding: 25px;
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      border-bottom: 1px solid #eaecf0;
+    }
+
+    .profile-photo {
+      width: 130px;
+      height: 130px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #eaecf0;
+      border: 3px solid #ddd;
+    }
+
+    .profile-top h2 {
+      margin-bottom: 8px;
+    }
+
+    .reg-number {
+      color: #667085;
+    }
+
+    .details {
+      padding: 25px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .detail-card {
+      border: 1px solid #eaecf0;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .detail-card h3 {
+      font-size: 14px;
+      color: #475467;
+      margin-bottom: 12px;
+    }
+
+    .detail-row {
+      margin-bottom: 12px;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      color: #667085;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .document-actions {
+      margin-top: 7px;
+    }
+
+    .document-btn {
+      background: #172b4d;
+      color: white;
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    .document-btn.disabled {
+      background: #d0d5dd;
+      color: #667085;
+      cursor: not-allowed;
+    }
+
+    .modal-actions {
+      padding: 20px 25px;
+      border-top: 1px solid #eaecf0;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-btn {
+      background: #172b4d;
+      color: white;
+    }
+
+    .print-btn {
+      background: #667085;
+      color: white;
+    }
+
+    /* =========================
+       BADGE
+    ========================= */
+
+    #badgeArea {
+      display: none;
+    }
+
+    .badge {
+      width: 360px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      text-align: center;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+    }
+
+    .badge-header {
+      background: #172b4d;
+      color: white;
+      padding: 20px;
+    }
+
+    .badge-header h2 {
+      font-size: 20px;
+    }
+
+    .badge-header p {
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    .badge-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 20px auto 10px;
+      border: 4px solid #172b4d;
+      display: block;
+      background: #eee;
+    }
+
+    .badge-name {
+      font-size: 24px;
+      font-weight: bold;
+      padding: 5px 15px;
+    }
+
+    .badge-reg {
+      color: #667085;
+      margin-bottom: 15px;
+    }
+
+    .badge-info {
+      padding: 0 25px 20px;
+      text-align: left;
+    }
+
+    .badge-info div {
+      padding: 7px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .badge-qr {
+      width: 150px;
+      height: 150px;
+      margin: 15px auto 25px;
+      display: block;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 700px) {
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .details {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-top {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+
+    }
+
+    /* =========================
+       PRINT
+    ========================= */
+
+    @media print {
+
+      body * {
+        visibility: hidden;
+      }
+
+      #badgeArea,
+      #badgeArea * {
+        visibility: visible;
+      }
+
+      #badgeArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+
+      .badge {
+        box-shadow: none;
+        margin: 0 auto;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================
+       LOGIN
+  ========================= -->
+
+  <section id="loginSection">
+
+    <h2>Organiser Login</h2>
+
+    <p>
+      Sign in to view YSA Convention registrations.
+    </p>
+
+    <input
+      type="email"
+      id="loginEmail"
+      placeholder="Email address"
+      autocomplete="email"
+    >
+
+    <input
+      type="password"
+      id="loginPassword"
+      placeholder="Password"
+      autocomplete="current-password"
+    >
+
+    <button
+      class="login-btn"
+      onclick="login()"
+    >
+      Login
+    </button>
+
+    <div id="loginMessage"></div>
+
+  </section>
+
+
+  <!-- =========================
+       DASHBOARD
+  ========================= -->
+
+  <section id="dashboardSection">
+
+    <header>
+
+      <div class="header-inner">
+
+        <div>
+          <h1>YSA Convention Dashboard</h1>
+          <p>Organiser Registration Management</p>
+        </div>
+
+        <button
+          class="logout-btn"
+          onclick="logout()"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <div class="container">
+
+      <!-- STATS -->
+
+      <div class="stats">
+
+        <div class="stat-card">
+          <span>Total Registrations</span>
+          <strong id="totalRegistrations">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Male</span>
+          <strong id="maleCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Female</span>
+          <strong id="femaleCount">0</strong>
+        </div>
+
+      </div>
+
+
+      <!-- SEARCH -->
+
+      <div class="toolbar">
+
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by name, registration number, phone, email, branch/ward, stake..."
+          oninput="filterRegistrations()"
+        >
+
+        <button
+          class="refresh-btn"
+          onclick="loadRegistrations()"
+        >
+          Refresh
+        </button>
+
+      </div>
+
+
+      <!-- TABLE -->
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Registration</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Branch/Ward</th>
+              <th>Stake</th>
+              <th>Shirt</th>
+              <th>Bishop</th>
+              <th>Payment</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="registrationsTableBody"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================
+       ATTENDEE MODAL
+  ========================= -->
+
+  <div
+    class="modal"
+    id="attendeeModal"
+  >
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h2>Attendee Profile</h2>
+
+        <button
+          class="close-btn"
+          onclick="closeAttendee()"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- PROFILE -->
+
+      <div class="profile-top">
+
+        <img
+          id="attendeePhoto"
+          class="profile-photo"
+          alt="Profile photo"
+        >
+
+        <div>
+
+          <h2 id="attendeeName">—</h2>
+
+          <div
+            class="reg-number"
+            id="attendeeReg"
+          >
+            —
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="details">
+
+        <!-- =========================
+             PERSONAL
+        ========================= -->
+
+        <div class="detail-card">
+
+          <h3>Personal Information</h3>
+
+          <div class="detail-row">
+            <span class="detail-label">Preferred Name</span>
+            <span class="detail-value" id="detailPreferredName">—</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Date of Birth</span>
+            <span class="detail-value" id="detailDob">—</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value" id="detailGender">—</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Phone</span>
+            <span class="detail-value" id="detailPhone">—</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Email</span>
+            <span class="detail-value" id="detailEmail">—</span>
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             CHURCH
+        ========================= -->
+
+        <div class="detail-card">
+
+          <h3>Church Information</h3>
+
+          <div class="detail-row">
+            <span class="detail-label">Branch/Ward</span>
+            <span
+              class="detail-value"
+              id="detailBranchWard"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Stake</span>
+            <span
+              class="detail-value"
+              id="detailStake"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Calling</span>
+            <span
+              class="detail-value"
+              id="detailCalling"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">YSA Status</span>
+            <span
+              class="detail-value"
+              id="detailYsa"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Bishop's Endorsement
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailBishopStatus"
+            >
+              —
+            </span>
+
+          </div>
+
+          <div class="document-actions">
+
+            <button
+              id="bishopDocumentBtn"
+              class="document-btn disabled"
+              disabled
+            >
+              📄 View Bishop's Endorsement
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             CONVENTION
+        ========================= -->
+
+        <div class="detail-card">
+
+          <h3>Convention Information</h3>
+
+          <div class="detail-row">
+            <span class="detail-label">Shirt Size</span>
+            <span
+              class="detail-value"
+              id="detailShirt"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Attending All Days</span>
+            <span
+              class="detail-value"
+              id="detailAllDays"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Dietary Requirements</span>
+            <span
+              class="detail-value"
+              id="detailDiet"
+            >
+              —
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Allergies</span>
+            <span
+              class="detail-value"
+              id="detailAllergy"
+            >
+              —
+            </span>
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             PAYMENT
+        ========================= -->
+
+        <div class="detail-card">
+
+          <h3>Payment Information</h3>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Payment Reference
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailPayment"
+            >
+              —
+            </span>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Proof of Payment
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailPaymentProof"
+            >
+              —
+            </span>
+
+          </div>
+
+          <div class="document-actions">
+
+            <button
+              id="paymentProofBtn"
+              class="document-btn disabled"
+              disabled
+            >
+              🧾 View Proof of Payment
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             EMERGENCY
+        ========================= -->
+
+        <div class="detail-card">
+
+          <h3>Emergency Contact</h3>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Name
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailEmergencyName"
+            >
+              —
+            </span>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Relationship
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailRelationship"
+            >
+              —
+            </span>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span class="detail-label">
+              Phone
+            </span>
+
+            <span
+              class="detail-value"
+              id="detailEmergencyPhone"
+            >
+              —
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ACTIONS -->
+
+      <div class="modal-actions">
+
+        <button
+          class="badge-btn"
+          onclick="generateBadge()"
+        >
+          🎟️ Generate Badge
+        </button>
+
+        <button
+          class="print-btn"
+          onclick="printBadge()"
+        >
+          🖨️ Print Badge
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       BADGE
+  ========================= -->
+
+  <div id="badgeArea">
+
+    <div class="badge">
+
+      <div class="badge-header">
+
+        <h2>YSA CONVENTION 2026</h2>
+
+        <p>
+          KNOWN BY NAME, REFINED FOR PURPOSE
+        </p>
+
+      </div>
+
+
+      <img
+        id="badgePhoto"
+        class="badge-photo"
+        alt="Attendee"
+      >
+
+
+      <div
+        class="badge-name"
+        id="badgeName"
+      >
+        —
+      </div>
+
+
+      <div
+        class="badge-reg"
+        id="badgeReg"
+      >
+        —
+      </div>
+
+
+      <div class="badge-info">
+
+        <div>
+          <strong>Branch/Ward:</strong>
+          <span id="badgeBranchWard">—</span>
+        </div>
+
+        <div>
+          <strong>Stake:</strong>
+          <span id="badgeStake">—</span>
+        </div>
+
+        <div>
+          <strong>Shirt:</strong>
+          <span id="badgeShirt">—</span>
+        </div>
+
+      </div>
+
+
+      <canvas
+        id="badgeQr"
+        class="badge-qr"
+      ></canvas>
+
+    </div>
+
+  </div>
+
+
+<script>
+
+  /* =====================================================
+     SUPABASE
+  ===================================================== */
+
+  const SUPABASE_URL =
+    "https://aqgwttwucetkpzceuitx.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_FzGxAPog3ejVpKO-xxZx1w_3QQqNIDC";
+
+  const supabaseClient =
+    supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+
+  let allRegistrations = [];
+
+  let selectedAttendee = null;
+
+
+  /* =====================================================
+     LOGIN
+  ===================================================== */
+
+  async function login() {
+
+    const email =
+      document
+        .getElementById("loginEmail")
+        .value
+        .trim();
+
+    const password =
+      document.getElementById("loginPassword").value;
+
+    const message =
+      document.getElementById("loginMessage");
+
+    message.textContent = "";
+
+    if (!email || !password) {
+
+      message.textContent =
+        "Please enter your email and password.";
+
+      return;
+    }
+
+
+    const {
+      error
+    } =
+      await supabaseClient.auth.signInWithPassword({
+
+        email: email,
+
+        password: password
+
+      });
+
+
+    if (error) {
+
+      console.error(error);
+
+      message.textContent =
+        error.message;
+
+      return;
+    }
+
+
+    showDashboard();
+
+  }
+
+
+  /* =====================================================
+     LOGOUT
+  ===================================================== */
+
+  async function logout() {
+
+    await supabaseClient.auth.signOut();
+
+    document
+      .getElementById("dashboardSection")
+      .style.display = "none";
+
+    document
+      .getElementById("loginSection")
+      .style.display = "block";
+
+  }
+
+
+  /* =====================================================
+     SESSION CHECK
+  ===================================================== */
+
+  async function checkSession() {
+
+    const {
+      data: {
+        session
+      }
+    } =
+      await supabaseClient.auth.getSession();
+
+
+    if (session) {
+
+      showDashboard();
+
+    } else {
+
+      document
+        .getElementById("loginSection")
+        .style.display = "block";
+
+      document
+        .getElementById("dashboardSection")
+        .style.display = "none";
+
+    }
+
+  }
+
+
+  /* =====================================================
+     SHOW DASHBOARD
+  ===================================================== */
+
+  function showDashboard() {
+
+    document
+      .getElementById("loginSection")
+      .style.display = "none";
+
+    document
+      .getElementById("dashboardSection")
+      .style.display = "block";
+
+    loadRegistrations();
+
+  }
+
+
+  /* =====================================================
+     LOAD REGISTRATIONS
+  ===================================================== */
+
+  async function loadRegistrations() {
+
+    const tbody =
+      document.getElementById(
+        "registrationsTableBody"
+      );
+
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10" class="empty">
+          Loading registrations...
+        </td>
+      </tr>
+    `;
+
+
+    const {
+      data,
+      error
+    } =
+      await supabaseClient
+        .from("registrations")
+        .select("*")
+        .order("created_at", {
+          ascending: false
+        });
+
+
+    if (error) {
+
+      console.error(error);
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="10" class="empty">
+            Error loading registrations:
+            ${escapeHtml(error.message)}
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+
+    allRegistrations =
+      data || [];
+
+
+    updateStats();
+
+    displayRegistrations(
+      allRegistrations
+    );
+
+  }
+
+
+  /* =====================================================
+     DISPLAY REGISTRATIONS
+  ===================================================== */
+
+  function displayRegistrations(
+    registrations
+  ) {
+
+    const tbody =
+      document.getElementById(
+        "registrationsTableBody"
+      );
+
+
+    if (!registrations.length) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="10" class="empty">
+            No registrations found.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+
+    tbody.innerHTML =
+      registrations
+        .map(person => {
+
+          const bishopStatus =
+            getBishopStatus(
+              person.bishop_endorsement_status
+            );
+
+
+          const paymentUploaded =
+            !!person.payment_proof_path;
+
+
+          return `
+
+            <tr>
+
+              <td>
+                ${escapeHtml(
+                  person.registration_number || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.full_name || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.phone || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.email || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.branch_ward || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.stake || "—"
+                )}
+              </td>
+
+              <td>
+                ${escapeHtml(
+                  person.shirt || "—"
+                )}
+              </td>
+
+              <td>
+                ${bishopStatus}
+              </td>
+
+              <td>
+                ${
+                  paymentUploaded
+                    ? `<span class="status status-uploaded">
+                         Uploaded
+                       </span>`
+                    : `<span class="status status-missing">
+                         Missing
+                       </span>`
+                }
+              </td>
+
+              <td>
+
+                <button
+                  class="view-btn"
+                  onclick="viewAttendeeByRegistration(
+                    '${escapeJs(
+                      person.registration_number || ""
+                    )}'
+                  )"
+                >
+                  View
+                </button>
+
+              </td>
+
+            </tr>
+
+          `;
+
+        })
+        .join("");
+
+  }
+
+
+  /* =====================================================
+     SEARCH
+  ===================================================== */
+
+  function filterRegistrations() {
+
+    const search =
+      document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+
+    if (!search) {
+
+      displayRegistrations(
+        allRegistrations
+      );
+
+      return;
+    }
+
+
+    const filtered =
+      allRegistrations.filter(
+        person => {
+
+          return Object.values(person)
+            .join(" ")
+            .toLowerCase()
+            .includes(search);
+
+        }
+      );
+
+
+    displayRegistrations(
+      filtered
+    );
+
+  }
+
+
+  /* =====================================================
+     STATS
+  ===================================================== */
+
+  function updateStats() {
+
+    document
+      .getElementById(
+        "totalRegistrations"
+      )
+      .textContent =
+        allRegistrations.length;
+
+
+    const male =
+      allRegistrations.filter(
+        person =>
+          String(
+            person.gender || ""
+          ).toLowerCase() === "male"
+      ).length;
+
+
+    const female =
+      allRegistrations.filter(
+        person =>
+          String(
+            person.gender || ""
+          ).toLowerCase() === "female"
+      ).length;
+
+
+    document
+      .getElementById("maleCount")
+      .textContent =
+        male;
+
+
+    document
+      .getElementById("femaleCount")
+      .textContent =
+        female;
+
+  }
+
+
+  /* =====================================================
+     VIEW ATTENDEE
+  ===================================================== */
+
+  async function viewAttendeeByRegistration(
+    registrationNumber
+  ) {
+
+    const person =
+      allRegistrations.find(
+        attendee =>
+          String(
+            attendee.registration_number || ""
+          ) === String(
+            registrationNumber
+          )
+      );
+
+
+    if (!person) {
+
+      alert(
+        "Attendee could not be found."
+      );
+
+      return;
+    }
+
+
+    selectedAttendee =
+      person;
+
+
+    /* PERSONAL */
+
+    setText(
+      "attendeeName",
+      person.full_name
+    );
+
+    setText(
+      "attendeeReg",
+      person.registration_number
+    );
+
+    setText(
+      "detailPreferredName",
+      person.preferred_name
+    );
+
+    setText(
+      "detailDob",
+      person.dob
+    );
+
+    setText(
+      "detailGender",
+      person.gender
+    );
+
+    setText(
+      "detailPhone",
+      person.phone
+    );
+
+    setText(
+      "detailEmail",
+      person.email
+    );
+
+
+    /* CHURCH */
+
+    setText(
+      "detailBranchWard",
+      person.branch_ward
+    );
+
+    setText(
+      "detailStake",
+      person.stake
+    );
+
+    setText(
+      "detailCalling",
+      person.calling
+    );
+
+    setText(
+      "detailYsa",
+      person.ysa
+    );
+
+
+    /* BISHOP */
+
+    setBishopStatus(
+      person.bishop_endorsement_status
+    );
+
+
+    /* CONVENTION */
+
+    setText(
+      "detailShirt",
+      person.shirt
+    );
+
+    setText(
+      "detailAllDays",
+      person.all_days
+    );
+
+    setText(
+      "detailDiet",
+      person.diet
+    );
+
+    setText(
+      "detailAllergy",
+      person.allergy
+    );
+
+
+    /* PAYMENT */
+
+    setText(
+      "detailPayment",
+      person.payment_ref
+    );
+
+
+    setText(
+      "detailPaymentProof",
+      person.payment_proof_path
+        ? "Uploaded"
+        : "Not uploaded"
+    );
+
+
+    /* EMERGENCY */
+
+    setText(
+      "detailEmergencyName",
+      person.emergency_name
+    );
+
+    setText(
+      "detailRelationship",
+      person.relationship
+    );
+
+    setText(
+      "detailEmergencyPhone",
+      person.emergency_phone
+    );
+
+
+    /* PROFILE PHOTO */
+
+    const photo =
+      document.getElementById(
+        "attendeePhoto"
+      );
+
+
+    photo.src = "";
+
+    photo.alt =
+      "No profile photo";
+
+
+    if (
+      person.profile_photo_path
+    ) {
+
+      const {
+        data,
+        error
+      } =
+        await supabaseClient
+          .storage
+          .from("profile-photos")
+          .createSignedUrl(
+            person.profile_photo_path,
+            3600
+          );
+
+
+      if (
+        !error &&
+        data &&
+        data.signedUrl
+      ) {
+
+        photo.src =
+          data.signedUrl;
+
+        photo.alt =
+          person.full_name ||
+          "Profile photo";
+
+      }
+
+    }
+
+
+    /* DOCUMENT BUTTONS */
+
+    setupDocumentButton(
+      "bishopDocumentBtn",
+      person.bishop_endorsement_path,
+      "bishop-endorsements"
+    );
+
+
+    setupDocumentButton(
+      "paymentProofBtn",
+      person.payment_proof_path,
+      "payment-proofs"
+    );
+
+
+    document
+      .getElementById(
+        "attendeeModal"
+      )
+      .style.display = "block";
+
+  }
+
+
+  /* =====================================================
+     SETUP PRIVATE DOCUMENT BUTTON
+  ===================================================== */
+
+  async function setupDocumentButton(
+    buttonId,
+    filePath,
+    bucketName
+  ) {
+
+    const button =
+      document.getElementById(
+        buttonId
+      );
+
+
+    button.disabled = true;
+
+    button.classList.add(
+      "disabled"
+    );
+
+    button.textContent =
+      bucketName === "bishop-endorsements"
+        ? "📄 No Endorsement Document"
+        : "🧾 No Payment Proof";
+
+
+    if (!filePath) {
+      return;
+    }
+
+
+    button.disabled = false;
+
+    button.classList.remove(
+      "disabled"
+    );
+
+
+    button.textContent =
+      bucketName === "bishop-endorsements"
+        ? "📄 View Bishop's Endorsement"
+        : "🧾 View Proof of Payment";
+
+
+    button.onclick =
+      async function() {
+
+        button.textContent =
+          "Opening...";
+
+
+        const {
+          data,
+          error
+        } =
+          await supabaseClient
+            .storage
+            .from(bucketName)
+            .createSignedUrl(
+              filePath,
+              3600
+            );
+
+
+        if (
+          error ||
+          !data ||
+          !data.signedUrl
+        ) {
+
+          console.error(error);
+
+          alert(
+            "Unable to open this document."
+          );
+
+
+          button.textContent =
+            bucketName === "bishop-endorsements"
+              ? "📄 View Bishop's Endorsement"
+              : "🧾 View Proof of Payment";
+
+          return;
+        }
+
+
+        window.open(
+          data.signedUrl,
+          "_blank"
+        );
+
+
+        button.textContent =
+          bucketName === "bishop-endorsements"
+            ? "📄 View Bishop's Endorsement"
+            : "🧾 View Proof of Payment";
+
+      };
+
+  }
+
+
+  /* =====================================================
+     BISHOP STATUS
+  ===================================================== */
+
+  function getBishopStatus(
+    status
+  ) {
+
+    const value =
+      String(
+        status || "Pending"
+      )
+      .trim()
+      .toLowerCase();
+
+
+    if (
+      value === "approved" ||
+      value === "approve"
+    ) {
+
+      return `
+        <span class="status status-approved">
+          Approved
+        </span>
+      `;
+
+    }
+
+
+    if (
+      value === "not approved" ||
+      value === "rejected" ||
+      value === "denied"
+    ) {
+
+      return `
+        <span class="status status-not-approved">
+          Not Approved
+        </span>
+      `;
+
+    }
+
+
+    return `
+      <span class="status status-pending">
+        Pending
+      </span>
+    `;
+
+  }
+
+
+  function setBishopStatus(
+    status
+  ) {
+
+    document
+      .getElementById(
+        "detailBishopStatus"
+      )
+      .innerHTML =
+        getBishopStatus(
+          status
+        );
+
+  }
+
+
+  /* =====================================================
+     GENERATE BADGE
+  ===================================================== */
+
+  async function generateBadge() {
+
+    if (!selectedAttendee) {
+
+      alert(
+        "Please select an attendee first."
+      );
+
+      return;
+    }
+
+
+    const person =
+      selectedAttendee;
+
+
+    setText(
+      "badgeName",
+      person.full_name
+    );
+
+    setText(
+      "badgeReg",
+      person.registration_number
+    );
+
+    setText(
+      "badgeBranchWard",
+      person.branch_ward
+    );
+
+    setText(
+      "badgeStake",
+      person.stake
+    );
+
+    setText(
+      "badgeShirt",
+      person.shirt
+    );
+
+
+    /* BADGE PHOTO */
+
+    const badgePhoto =
+      document.getElementById(
+        "badgePhoto"
+      );
+
+
+    badgePhoto.src = "";
+
+
+    if (
+      person.profile_photo_path
+    ) {
+
+      const {
+        data,
+        error
+      } =
+        await supabaseClient
+          .storage
+          .from("profile-photos")
+          .createSignedUrl(
+            person.profile_photo_path,
+            3600
+          );
+
+
+      if (
+        !error &&
+        data &&
+        data.signedUrl
+      ) {
+
+        badgePhoto.src =
+          data.signedUrl;
+
+      }
+
+    }
+
+
+    /* QR CODE */
+
+    const qrCanvas =
+      document.getElementById(
+        "badgeQr"
+      );
+
+
+    const qrText =
+      JSON.stringify({
+
+        registration:
+          person.registration_number,
+
+        name:
+          person.full_name,
+
+        branch_ward:
+          person.branch_ward,
+
+        stake:
+          person.stake
+
+      });
+
+
+    QRCode.toCanvas(
+
+      qrCanvas,
+
+      qrText,
+
+      {
+        width: 150,
+        margin: 2
+      },
+
+      function(error) {
+
+        if (error) {
+
+          console.error(
+            "QR Code error:",
+            error
+          );
+
+        }
+
+      }
+
+    );
+
+
+    document
+      .getElementById(
+        "badgeArea"
+      )
+      .style.display = "block";
+
+  }
+
+
+  /* =====================================================
+     PRINT BADGE
+  ===================================================== */
+
+  async function printBadge() {
+
+    await generateBadge();
+
+
+    setTimeout(
+      () => {
+
+        window.print();
+
+      },
+      700
+    );
+
+  }
+
+
+  /* =====================================================
+     CLOSE ATTENDEE
+  ===================================================== */
+
+  function closeAttendee() {
+
+    document
+      .getElementById(
+        "attendeeModal"
+      )
+      .style.display = "none";
+
+  }
+
+
+  /* =====================================================
+     CLOSE MODAL WHEN CLICKING OUTSIDE
+  ===================================================== */
+
+  window.addEventListener(
+    "click",
+    function(event) {
+
+      const modal =
+        document.getElementById(
+          "attendeeModal"
+        );
+
+
+      if (
+        event.target === modal
+      ) {
+
+        closeAttendee();
+
+      }
+
+    }
+  );
+
+
+  /* =====================================================
+     ESCAPE KEY
+  ===================================================== */
+
+  document.addEventListener(
+    "keydown",
+    function(event) {
+
+      if (
+        event.key === "Escape"
+      ) {
+
+        closeAttendee();
+
+      }
+
+    }
+  );
+
+
+  /* =====================================================
+     HELPERS
+  ===================================================== */
+
+  function setText(
+    id,
+    value
+  ) {
+
+    const element =
+      document.getElementById(id);
+
+
+    if (!element) {
+      return;
+    }
+
+
+    element.textContent =
+      value !== null &&
+      value !== undefined &&
+      value !== ""
+        ? value
+        : "—";
+
+  }
+
+
+  function escapeHtml(
+    value
+  ) {
+
+    if (
+      value === null ||
+      value === undefined
+    ) {
+
+      return "";
+
+    }
+
+
+    return String(value)
+
+      .replace(
+        /&/g,
+        "&amp;"
+      )
+
+      .replace(
+        /</g,
+        "&lt;"
+      )
+
+      .replace(
+        />/g,
+        "&gt;"
+      )
+
+      .replace(
+        /"/g,
+        "&quot;"
+      )
+
+      .replace(
+        /'/g,
+        "&#039;"
+      );
+
+  }
+
+
+  function escapeJs(
+    value
+  ) {
+
+    if (
+      value === null ||
+      value === undefined
+    ) {
+
+      return "";
+
+    }
+
+
+    return String(value)
+
+      .replace(
+        /\\/g,
+        "\\\\"
+      )
+
+      .replace(
+        /'/g,
+        "\\'"
+      )
+
+      .replace(
+        /"/g,
+        '\\"'
+      )
+
+      .replace(
+        /\r/g,
+        "\\r"
+      )
+
+      .replace(
+        /\n/g,
+        "\\n"
+      );
+
+  }
+
+
+  /* =====================================================
+     START APPLICATION
+  ===================================================== */
+
+  checkSession();
+
+</script>
+
+</body>
+</html>
+```

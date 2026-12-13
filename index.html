@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="Botswana YSA Conference 2026 registration portal"
+  >
+
+  <title>Botswana YSA Conference 2026</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* =========================================================
+       PROFESSIONAL YSA CONFERENCE BADGE
+       ========================================================= */
+
+    .tag-section {
+      padding: 50px 20px 80px;
+    }
+
+    .tag-wrap {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .conference-tag {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid #dfe4e8;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.14);
+      color: #17212b;
+    }
+
+    /* TOP BRAND AREA */
+    .tag-brand {
+      background: #17212b;
+      color: #ffffff;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .tag-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .church-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #17212b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    .tag-brand-text strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-brand-text span {
+      display: block;
+      margin-top: 5px;
+      font-size: 10px;
+      opacity: 0.78;
+      letter-spacing: 1.4px;
+    }
+
+    .tag-year {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    /* EVENT STRIP */
+    .tag-event-strip {
+      padding: 13px 24px;
+      background: #f3f6f7;
+      border-bottom: 1px solid #e2e7ea;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tag-event-strip div {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tag-event-strip span {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #68747e;
+      font-weight: 700;
+    }
+
+    .tag-event-strip strong {
+      font-size: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    /* PARTICIPANT LABEL */
+    .participant-label {
+      padding: 24px 24px 12px;
+    }
+
+    .participant-label span {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: #17212b;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    /* MAIN PERSON AREA */
+    .tag-person {
+      padding: 10px 24px 25px;
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .tag-photo-frame {
+      width: 145px;
+      height: 175px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #eef1f3;
+      border: 4px solid #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .tag-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tag-details {
+      min-width: 0;
+    }
+
+    .tag-name-label {
+      font-size: 9px;
+      color: #78838c;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      margin-bottom: 5px;
+    }
+
+    .tag-name {
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.05;
+      font-weight: 900;
+      margin: 0 0 18px;
+      word-break: break-word;
+    }
+
+    .tag-info {
+      display: grid;
+      gap: 11px;
+    }
+
+    .tag-info-row {
+      border-bottom: 1px solid #e8ecef;
+      padding-bottom: 8px;
+    }
+
+    .tag-info-row span {
+      display: block;
+      font-size: 8px;
+      color: #78838c;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      margin-bottom: 3px;
+    }
+
+    .tag-info-row strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    /* REGISTRATION NUMBER */
+    .tag-registration {
+      margin: 0 24px 22px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f3f6f7;
+      border: 1px solid #e1e6e9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .tag-registration span {
+      font-size: 9px;
+      font-weight: 800;
+      color: #68747e;
+      letter-spacing: 1.1px;
+    }
+
+    .tag-registration strong {
+      font-size: 15px;
+      letter-spacing: 1px;
+    }
+
+    /* QR AREA */
+    .tag-verify {
+      margin: 0 24px 24px;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid #e1e6e9;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #ffffff;
+    }
+
+    .tag-qr-container {
+      width: 125px;
+      height: 125px;
+      padding: 7px;
+      border: 1px solid #dfe4e8;
+      border-radius: 10px;
+      background: #ffffff;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tagQr {
+      width: 111px !important;
+      height: 111px !important;
+      display: block;
+    }
+
+    .tag-verify-text {
+      min-width: 0;
+    }
+
+    .tag-verify-text strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 7px;
+    }
+
+    .tag-verify-text p {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #69757e;
+    }
+
+    /* FOOTER */
+    .tag-footer {
+      background: #17212b;
+      color: #ffffff;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .tag-footer strong {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .tag-footer span {
+      font-size: 9px;
+      opacity: 0.72;
+      letter-spacing: 1px;
+      text-align: right;
+    }
+
+    /* ACTION BUTTONS */
+    .tag-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .tag-actions .btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    /* MOBILE BADGE */
+    @media (max-width: 520px) {
+
+      .tag-section {
+        padding: 30px 12px 60px;
+      }
+
+      .conference-tag {
+        border-radius: 18px;
+      }
+
+      .tag-brand {
+        padding: 18px;
+      }
+
+      .church-mark {
+        width: 44px;
+        height: 44px;
+        font-size: 15px;
+      }
+
+      .tag-brand-text strong {
+        font-size: 12px;
+      }
+
+      .tag-brand-text span {
+        font-size: 8px;
+      }
+
+      .tag-year {
+        font-size: 10px;
+      }
+
+      .tag-event-strip {
+        padding: 11px 18px;
+      }
+
+      .participant-label {
+        padding: 20px 18px 10px;
+      }
+
+      .tag-person {
+        padding: 10px 18px 22px;
+        grid-template-columns: 105px 1fr;
+        gap: 16px;
+      }
+
+      .tag-photo-frame {
+        width: 105px;
+        height: 135px;
+      }
+
+      .tag-name {
+        font-size: 21px;
+        margin-bottom: 13px;
+      }
+
+      .tag-info {
+        gap: 8px;
+      }
+
+      .tag-info-row {
+        padding-bottom: 6px;
+      }
+
+      .tag-info-row strong {
+        font-size: 10px;
+      }
+
+      .tag-registration {
+        margin: 0 18px 18px;
+      }
+
+      .tag-verify {
+        margin: 0 18px 18px;
+        padding: 14px;
+        gap: 14px;
+      }
+
+      .tag-qr-container {
+        width: 100px;
+        height: 100px;
+      }
+
+      #tagQr {
+        width: 86px !important;
+        height: 86px !important;
+      }
+
+      .tag-verify-text strong {
+        font-size: 13px;
+      }
+
+      .tag-verify-text p {
+        font-size: 9px;
+      }
+
+      .tag-footer {
+        padding: 15px 18px;
+      }
+
+      .tag-footer strong {
+        font-size: 9px;
+      }
+
+      .tag-footer span {
+        font-size: 7px;
+      }
+
+      .tag-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* PRINT VERSION */
+    @media print {
+
+      body * {
+        visibility: hidden !important;
+      }
+
+      #tag,
+      #tag * {
+        visibility: visible !important;
+      }
+
+      #tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .tag-wrap {
+        max-width: 560px;
+        margin: 0 auto;
+      }
+
+      .conference-tag {
+        box-shadow: none !important;
+        border: 1px solid #cccccc;
+      }
+
+      .tag-actions {
+        display: none !important;
+      }
+
+      @page {
+        size: auto;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark">YSA</div>
+
+      <div>
+        <strong>BOTSWANA YSA</strong>
+        <span>CONFERENCE 2026</span>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#register">Register</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">
+          BOTSWANA YSA CONFERENCE 2026
+        </p>
+
+        <h1>
+          KNOWN BY NAME,<br>
+          <span>REFINED FOR PURPOSE</span>
+        </h1>
+
+        <p class="tagline">
+          He knows you. He refines you. He prepares you.
+        </p>
+
+        <div class="event-details">
+          <div>
+            <b>18–21</b>
+            <small>DECEMBER 2026</small>
+          </div>
+
+          <div>
+            <b>PALAPYE</b>
+            <small>VENUE</small>
+          </div>
+
+          <div>
+            <b>P250</b>
+            <small>REGISTRATION</small>
+          </div>
+        </div>
+
+        <a class="btn primary" href="#register">
+          REGISTER NOW
+        </a>
+      </div>
+
+      <div class="hero-art">
+        <img
+          src="assets/conference-flyer.jpg"
+          alt="Botswana YSA Conference 2026 flyer"
+        >
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="section-heading">
+        <p class="eyebrow">
+          YOUR CONFERENCE
+        </p>
+
+        <h2>
+          Connect. Learn. Serve. Grow.
+        </h2>
+
+        <p>
+          Join other young single adults for an inspiring conference
+          focused on identity, purpose and spiritual growth.
+        </p>
+      </div>
+
+      <div class="cards">
+
+        <article>
+          <span>01</span>
+
+          <h3>Inspiration</h3>
+
+          <p>
+            Meaningful sessions and messages designed to strengthen
+            faith and purpose.
+          </p>
+        </article>
+
+        <article>
+          <span>02</span>
+
+          <h3>Connection</h3>
+
+          <p>
+            Meet, build friendships and participate in activities
+            with other YSAs.
+          </p>
+        </article>
+
+        <article>
+          <span>03</span>
+
+          <h3>Service</h3>
+
+          <p>
+            Opportunities to serve and make a positive difference
+            together.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- REGISTRATION -->
+    <section
+      id="register"
+      class="section registration-section"
+    >
+
+      <div class="section-heading">
+
+        <p class="eyebrow">
+          REGISTRATION
+        </p>
+
+        <h2>
+          Register for the Conference
+        </h2>
+
+        <p>
+          Your participant profile will be used to create
+          your conference identification badge.
+        </p>
+
+      </div>
+
+      <form
+        id="registrationForm"
+        class="form-card"
+      >
+
+        <div class="form-progress">
+          <span class="active">1 Personal</span>
+          <span>2 Church</span>
+          <span>3 Attendance</span>
+          <span>4 Payment</span>
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="form-section">
+
+          <h3>
+            Personal Information
+          </h3>
+
+          <div class="grid two">
+
+            <label>
+              Full Name *
+              <input
+                id="fullName"
+                required
+                type="text"
+                placeholder="Enter your full name"
+              >
+            </label>
+
+            <label>
+              Preferred Name
+              <input
+                id="preferredName"
+                type="text"
+                placeholder="What should we call you?"
+              >
+            </label>
+
+            <label>
+              Date of Birth *
+              <input
+                id="dob"
+                required
+                type="date"
+              >
+            </label>
+
+            <label>
+              Gender *
+              <select id="gender" required>
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </label>
+
+            <label>
+              Phone Number *
+              <input
+                id="phone"
+                required
+                type="tel"
+                placeholder="+267 ..."
+              >
+            </label>
+
+            <label>
+              Email Address *
+              <input
+                id="email"
+                required
+                type="email"
+                placeholder="you@example.com"
+              >
+            </label>
+
+            <label>
+              T-Shirt Size
+              <select id="shirt">
+                <option value="">Select</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+                <option value="XXL">XXL</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+          </div>
+
+          <!-- PROFILE PHOTO -->
+          <div class="photo-upload">
+
+            <div>
+              <h4>
+                Profile Picture
+              </h4>
+
+              <p>
+                Upload a clear photo for your conference badge.
+              </p>
+            </div>
+
+            <label class="upload-box">
+
+              <input
+                id="profilePhoto"
+                type="file"
+                accept="image/*"
+              >
+
+              <span id="uploadText">
+                ＋ Choose Photo
+              </span>
+
+            </label>
+
+            <img
+              id="photoPreview"
+              class="photo-preview hidden"
+              alt="Profile preview"
+            >
+
+          </div>
+
+        </div>
+
+        <!-- CHURCH -->
+        <div class="form-section">
+
+          <h3>
+            Church Information
+          </h3>
+
+          <div class="grid two">
+
+            <label>
+              Ward / Branch *
+              <input
+                id="ward"
+                required
+                type="text"
+                placeholder="Ward or Branch"
+              >
+            </label>
+
+            <label>
+              Stake / District *
+              <input
+                id="stake"
+                required
+                type="text"
+                placeholder="Stake or District"
+              >
+            </label>
+
+            <label>
+              Calling / Ministry Assignment
+              <input
+                id="calling"
+                type="text"
+                placeholder="Optional"
+              >
+            </label>
+
+          </div>
+
+          <div class="verification-box">
+
+            <h4>
+              Bishop's Endorsement
+            </h4>
+
+            <label>
+              Have you completed your endorsement with your Bishop? *
+
+              <select
+                id="bishopEndorsement"
+                required
+              >
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+
+            <div class="file-upload-section">
+
+              <label>
+                Upload Endorsement *
+
+                <input
+                  id="endorsementFile"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  required
+                >
+              </label>
+
+              <small>
+                Accepted formats: PDF, JPG, JPEG or PNG.
+              </small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div class="form-section">
+
+          <h3>
+            Conference Attendance
+          </h3>
+
+          <label>
+            Will you attend all four days? *
+
+            <select
+              id="allDays"
+              required
+            >
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="Not sure yet">Not sure yet</option>
+            </select>
+
+          </label>
+
+          <fieldset>
+
+            <legend>
+              Which activities interest you?
+            </legend>
+
+            <div class="checks">
+
+              <label>
+                <input type="checkbox" name="activity" value="Sports">
+                Sports
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Music/Choir">
+                Music / Choir
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Talent">
+                Talent activities
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Gospel discussions">
+                Gospel discussions
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Service">
+                Service activities
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Creative">
+                Creative activities
+              </label>
+
+              <label>
+                <input type="checkbox" name="activity" value="Leadership">
+                Leadership / Personal development
+              </label>
+
+            </div>
+
+          </fieldset>
+
+        </div>
+
+        <!-- FOOD -->
+        <div class="form-section">
+
+          <h3>
+            Food & Emergency Contact
+          </h3>
+
+          <div class="grid two">
+
+            <label>
+              Dietary Requirements
+
+              <select id="diet">
+                <option value="None">None</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Other">Other</option>
+              </select>
+
+            </label>
+
+            <label>
+              Food Allergies / Important Information
+
+              <input
+                id="allergy"
+                type="text"
+                placeholder="Optional"
+              >
+
+            </label>
+
+            <label>
+              Emergency Contact Name *
+
+              <input
+                id="emergencyName"
+                required
+                type="text"
+              >
+
+            </label>
+
+            <label>
+              Relationship *
+
+              <input
+                id="relationship"
+                required
+                type="text"
+                placeholder="e.g. Parent, sibling"
+              >
+
+            </label>
+
+            <label>
+              Emergency Contact Phone *
+
+              <input
+                id="emergencyPhone"
+                required
+                type="tel"
+              >
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="form-section payment-box">
+
+          <h3>
+            Registration Payment
+          </h3>
+
+          <div class="fee">
+
+            <span>
+              Conference Registration
+            </span>
+
+            <strong>
+              P250
+            </strong>
+
+          </div>
+
+          <p>
+            Please complete your registration payment before submitting
+            your proof of payment.
+          </p>
+
+          <label>
+            Have you paid your registration fee? *
+
+            <select
+              id="paymentStatus"
+              required
+            >
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+
+          </label>
+
+          <div class="file-upload-section">
+
+            <label>
+              Upload Proof of Payment *
+
+              <input
+                id="proofOfPayment"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                required
+              >
+
+            </label>
+
+            <small>
+              Accepted formats: PDF, JPG, JPEG or PNG.
+            </small>
+
+          </div>
+
+          <label>
+            Payment Reference
+
+            <input
+              id="paymentRef"
+              type="text"
+              placeholder="Enter payment reference if available"
+            >
+
+          </label>
+
+          <label class="consent">
+
+            <input
+              id="consent"
+              required
+              type="checkbox"
+            >
+
+            <span>
+              I confirm that the information provided is accurate
+              and I intend to attend the Botswana YSA Conference 2026.
+            </span>
+
+          </label>
+
+        </div>
+
+        <button
+          class="btn primary full"
+          type="submit"
+        >
+          SUBMIT REGISTRATION
+        </button>
+
+        <p
+          id="formMessage"
+          class="demo-note"
+        ></p>
+
+      </form>
+
+    </section>
+
+    <!-- SUCCESS -->
+    <section
+      id="success"
+      class="section success-section hidden"
+    >
+
+      <div class="success-card">
+
+        <div class="success-icon">
+          ✓
+        </div>
+
+        <p class="eyebrow">
+          REGISTRATION COMPLETE
+        </p>
+
+        <h2>
+          Welcome to the Conference!
+        </h2>
+
+        <p>
+          Your registration has been created.
+        </p>
+
+        <div
+          class="registration-number"
+          id="successNumber"
+        ></div>
+
+        <canvas id="successQr"></canvas>
+
+        <p>
+          Keep your registration number and conference tag safe for check-in.
+        </p>
+
+        <div class="button-row">
+
+          <button
+            class="btn primary"
+            id="viewTagBtn"
+            type="button"
+          >
+            VIEW MY CONFERENCE TAG
+          </button>
+
+          <button
+            class="btn secondary"
+            id="printTagBtn"
+            type="button"
+          >
+            PRINT TAG
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         PROFESSIONAL CONFERENCE BADGE
+         ===================================================== -->
+
+    <section
+      id="tag"
+      class="section tag-section hidden"
+    >
+
+      <div class="tag-wrap">
+
+        <div
+          class="conference-tag"
+          id="conferenceTag"
+        >
+
+          <!-- BRAND HEADER -->
+          <div class="tag-brand">
+
+            <div class="tag-brand-left">
+
+              <div class="church-mark">
+                YSA
+              </div>
+
+              <div class="tag-brand-text">
+
+                <strong>
+                  THE CHURCH OF JESUS CHRIST
+                </strong>
+
+                <span>
+                  OF LATTER-DAY SAINTS • YOUNG SINGLE ADULTS
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="tag-year">
+              2026
+            </div>
+
+          </div>
+
+          <!-- EVENT DETAILS -->
+          <div class="tag-event-strip">
+
+            <div>
+              <span>Event</span>
+              <strong>BOTSWANA YSA CONFERENCE</strong>
+            </div>
+
+            <div>
+              <span>Dates</span>
+              <strong>18–21 DECEMBER</strong>
+            </div>
+
+            <div>
+              <span>Location</span>
+              <strong>PALAPYE</strong>
+            </div>
+
+          </div>
+
+          <!-- PARTICIPANT -->
+          <div class="participant-label">
+
+            <span>
+              OFFICIAL PARTICIPANT
+            </span>
+
+          </div>
+
+          <!-- PERSON -->
+          <div class="tag-person">
+
+            <div class="tag-photo-frame">
+
+              <img
+                id="tagPhoto"
+                class="tag-photo"
+                alt="Participant photo"
+              >
+
+            </div>
+
+            <div class="tag-details">
+
+              <div class="tag-name-label">
+                PARTICIPANT NAME
+              </div>
+
+              <h2
+                id="tagName"
+                class="tag-name"
+              ></h2>
+
+              <div class="tag-info">
+
+                <div class="tag-info-row">
+
+                  <span>
+                    WARD / BRANCH
+                  </span>
+
+                  <strong id="tagWard"></strong>
+
+                </div>
+
+                <div class="tag-info-row">
+
+                  <span>
+                    STAKE / DISTRICT
+                  </span>
+
+                  <strong id="tagStake"></strong>
+
+                </div>
+
+                <div class="tag-info-row">
+
+                  <span>
+                    T-SHIRT SIZE
+                  </span>
+
+                  <strong id="tagShirt"></strong>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- REGISTRATION NUMBER -->
+          <div class="tag-registration">
+
+            <span>
+              REGISTRATION NUMBER
+            </span>
+
+            <strong id="tagReg"></strong>
+
+          </div>
+
+          <!-- QR VERIFICATION -->
+          <div class="tag-verify">
+
+            <div class="tag-qr-container">
+
+              <canvas id="tagQr"></canvas>
+
+            </div>
+
+            <div class="tag-verify-text">
+
+              <strong>
+                SCAN TO VERIFY
+              </strong>
+
+              <p>
+                This QR code identifies the registered participant
+                and can be used by conference organizers during
+                check-in and attendance verification.
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- FOOTER -->
+          <div class="tag-footer">
+
+            <strong>
+              KNOWN BY NAME, REFINED FOR PURPOSE
+            </strong>
+
+            <span>
+              YSA CONFERENCE 2026
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="tag-actions">
+
+          <button
+            class="btn primary"
+            id="printTagBtn2"
+            type="button"
+          >
+            🖨 PRINT / SAVE AS PDF
+          </button>
+
+          <a
+            class="btn secondary"
+            href="#home"
+          >
+            BACK TO HOME
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+
+    <strong>
+      BOTSWANA YSA CONFERENCE 2026
+    </strong>
+
+    <span>
+      KNOWN BY NAME, REFINED FOR PURPOSE
+    </span>
+
+  </footer>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+
+    const SUPABASE_URL =
+      "https://aqgwttwucetkpzceuitx.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_FzGxAPog3ejVpKO-xxZx1w_3QQqNIDC";
+
+    const supabaseClient =
+      supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+  
+</script>
+
+      supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+  </script>
+
+  <!-- APP JAVASCRIPT -->
+  <script src="app.js"></script>
+
+</body>
+</html>
+
