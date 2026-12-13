@@ -20,9 +20,14 @@ d) Anon can still INSERT registrations and upload files (7 overlapping policies)
 e) Minor: `rls_auto_enable()` callable over the API (drafted:
    `20261213190000_revoke_rls_auto_enable_execute.sql`, not applied); leaked-password protection off.
 
-### Q-003 · Which Cloudflare project serves the live site?
-Need the Pages project name (and whether it's Pages or Workers static assets) before `pnpm deploy`.
-Check the live site's files match `public/` (it came via WhatsApp, may differ).
+### Q-003 · The live site on Cloudflare (partly answered 2026-12-13)
+Found via the Cloudflare connector: a **Worker** (not Pages) named `ysaconference` in the original
+author's account (Allenmothibedi46's), created 2026-10-07, **last modified 2026-10-13**. Code request
+returned empty → [assumption] static assets only, no Worker code. Still to settle:
+a) Its URL / custom domain, and whether its files match `public/` (last deploy predates the WhatsApp copy).
+b) Deploys: a Worker with static assets uses `wrangler deploy` + a `wrangler.jsonc`, not
+   `wrangler pages deploy` (current `pnpm deploy` script). Fix before the first deploy.
+c) Deploy into the author's account, or a new one under the user's account?
 
 _Q-004 resolved as D-003._
 

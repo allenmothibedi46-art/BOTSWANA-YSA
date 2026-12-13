@@ -31,3 +31,5 @@
 - Applied migration 20261213155212 (drop anon read on profile photos), user-approved. Verified.
 - Public sign-ups still ON. Next: user turns them off, then check-in design.
 - Disabled public sign-ups (D-006), verified. Next: Cloudflare setup, then check-in design.
+- Installed the Cloudflare Claude Code plugin (skills + MCP); user skipped the optional cf CLI.
+- Live site = Worker `ysaconference` in the author's Cloudflare account, last changed 2026-10-13 (Q-003).
