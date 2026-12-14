@@ -136,3 +136,8 @@
   not confirmed). Organiser sets the gender on the person page, then adds them on Room pairs.
 - Test email: can't be sent by the agent (send-passes needs a signed-in organiser). The user sends it from
   the Emails page. None of the 3 staff accounts uses the user's Hotmail address (Q-010d still open).
+- User's test email OK: sender "YSA Conference 2026", inbox (not spam), wording fine, fake pass link
+  shows "not found" as expected.
+- Pre-send check (read-only): of 230 verified, 209 will get an email; 20 have no email (probably the people
+  added by organisers [assumption]) and 1 has a badly formatted address. The batch skips these 21. 8 addresses
+  are shared by more than one person (each person gets their own email).
