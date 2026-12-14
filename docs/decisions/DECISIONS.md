@@ -190,3 +190,10 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 ### D-023 · 2026-12-14 · Pass emails sent from the conference Gmail (supersedes D-011)
 - A conference Gmail account sends the pass emails; its owner will send the app password (to be stored as a
   Supabase secret, never in the repo or chat). **Decided by:** user.
+
+### D-024 · 2026-12-14 · Photos on name tags (supersedes "no photos" in D-008)
+- User: the form asked for a badge photo, so tags include it. Round photo above the name; people without a
+  photo (32 of 227) get their initials in the circle. Clouds made smaller to fit. Photos load with
+  short-lived signed links (organisers only). 7 photos are iPhone HEIC: Chrome/Edge can't show them, the page
+  lists those people (Safari on a Mac/iPhone can). ~130 MB to load: print on wifi.
+- **Decided by:** user (photos), agent (layout, fallbacks).

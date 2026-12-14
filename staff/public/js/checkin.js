@@ -10,6 +10,8 @@ import { startScanner } from "./camera.js";
 const $ = (id) => document.getElementById(id);
 const staff = await requireRole("organiser", "volunteer");
 const isOrganiser = staff.role === "organiser";
+// A photo the browser can't show (e.g. iPhone HEIC in Chrome) is hidden instead of a broken image.
+$("photo").addEventListener("error", () => $("photo").classList.add("hidden"));
 $("who").textContent = `${staff.email} (${staff.role})`;
 $("signout").addEventListener("click", signOut);
 

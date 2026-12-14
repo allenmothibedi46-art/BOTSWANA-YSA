@@ -10,7 +10,7 @@ await requireRole("organiser");
 
 const { data, error } = await db
   .from("registrations")
-  .select("id, full_name, preferred_name, branch_ward, stake, registration_number")
+  .select("id, full_name, preferred_name, branch_ward, stake, registration_number, profile_photo_path")
   .order("full_name")
   .range(0, 1999);
 if (error) {
@@ -18,9 +18,49 @@ if (error) {
   $("status").classList.add("error");
   throw error;
 }
-$("status").remove();
+$("status").textContent = "Loading photos…";
 
 const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name), unit: unitOf(r.stake) }));
+
+// Photos (user, 2026-12-14: the form asked for a badge photo). Short-lived signed links, organisers only
+// (storage policy organiser/staff read). iPhone HEIC files don't display in Chrome/Edge: they get the
+// initials circle and are listed so someone can deal with them before printing.
+const photoUrl = new Map();
+const photoState = new Map(); // path -> "ok" | "failed"
+const paths = people.map((p) => p.profile_photo_path).filter(Boolean);
+for (let i = 0; i < paths.length; i += 100) {
+  const { data: urls, error: e } = await db.storage.from("profile-photos").createSignedUrls(paths.slice(i, i + 100), 4 * 3600);
+  if (e) { $("status").textContent = `Could not load photos: ${e.message}`; $("status").classList.add("error"); break; }
+  for (const u of urls) if (u.signedUrl) photoUrl.set(u.path, u.signedUrl);
+}
+function photoStatus() {
+  const ok = [...photoState.values()].filter((v) => v === "ok").length;
+  const failed = people.filter((p) => photoState.get(p.profile_photo_path) === "failed");
+  const none = people.filter((p) => !p.profile_photo_path).length;
+  const pending = paths.length - ok - failed.length;
+  $("status").textContent = (pending > 0 ? `Loading photos: ${ok} of ${paths.length}… wait before printing. ` : `Photos: ${ok} shown. `)
+    + `${none} people sent no photo (initials instead).`
+    + (failed.length ? ` ${failed.length} photo(s) can't be shown in this browser (often iPhone HEIC; try Safari): `
+      + failed.map((p) => `${tidyName(p.full_name)} (${p.registration_number ?? "?"})`).join(", ") + "." : "");
+  $("status").classList.toggle("warn", pending > 0 || failed.length > 0);
+}
+
+function photo(p) {
+  const box = el("div", "photo");
+  const initials = el("span", "initials", `${p.first[0] ?? ""}${p.last[0] ?? ""}`.toUpperCase());
+  box.append(initials);
+  const url = photoUrl.get(p.profile_photo_path);
+  if (url) {
+    const img = el("img");
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("load", () => { photoState.set(p.profile_photo_path, "ok"); box.classList.add("has-photo"); photoStatus(); });
+    img.addEventListener("error", () => { photoState.set(p.profile_photo_path, "failed"); img.remove(); photoStatus(); });
+    img.src = url;
+    box.append(img);
+  }
+  return box;
+}
 const key = {
   surname: (p) => [p.last, p.first],
   unit: (p) => [unitRank(p.unit), p.unit, tidyName(p.branch_ward), p.last, p.first], // unit → ward → surname (user)
@@ -45,7 +85,7 @@ function tag(p) {
   const ward = el("p", "ward", tidyName(p.branch_ward));
   const unit = el("p", p.unit === BLANK ? "unit blank" : "unit", p.unit);
   t.append(top, bottom, el("p", "event", "YSA Conference 2026"),
-    el("p", "theme", "Known by Name, Refined for Purpose"), name, ward, unit,
+    el("p", "theme", "Known by Name, Refined for Purpose"), photo(p), name, ward, unit,
     el("p", "number", p.registration_number ?? ""));
   return t;
 }
@@ -53,7 +93,7 @@ function tag(p) {
 // Shrink each name line until it fits the tag width.
 function fitNames(root) {
   for (const span of root.querySelectorAll(".name span")) {
-    let size = 40;
+    let size = 36;
     span.style.fontSize = `${size}pt`;
     while (span.scrollWidth > span.parentElement.clientWidth && size > 14) {
       size -= 1;
@@ -98,5 +138,10 @@ function render() {
 $("sort").addEventListener("change", render);
 $("filter").addEventListener("input", render);
 $("unit-break").addEventListener("change", render);
-$("print").addEventListener("click", () => window.print());
+$("print").addEventListener("click", () => {
+  const pending = paths.length - photoState.size;
+  if (pending > 0 && !confirm(`${pending} photos are still loading and would print as initials. Print anyway?`)) return;
+  window.print();
+});
 render();
+photoStatus();
