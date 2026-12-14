@@ -45,7 +45,7 @@ for (const [i, [full_name, preferred_name, registration_number]] of people.entri
     full_name, preferred_name, registration_number, phone: `+267 71 000 00${i}`, dob: "2000-01-01",
     email: `p${i}@example.test`, payment_reference: "FAKE", branch_ward: "Test Ward", stake: "Gaborone Stake",
     allergy: i === 0 ? "Peanuts" : "None", diet: "None", emergency_name: "Test Parent", emergency_phone: "+267 72 000 000",
-    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null } });
+    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null, verified: true } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
 }
 // fake photo
@@ -204,6 +204,31 @@ o.once("dialog", (d) => d.accept());
 await o.click("#undo");
 await o.waitForFunction(() => document.getElementById("counter").textContent === "2 / 4 checked in");
 await o.screenshot({ path: path.join(OUT, "checkin-organiser.png"), fullPage: true });
+
+// ---- 4b. not on the verified list: volunteer can't check in; organiser verifies and checks in ----
+const late = await call("/rest/v1/registrations", { key: SERVICE, method: "POST", prefer: "return=minimal", body: {
+  full_name: "Test Unverified Person", registration_number: "YSA-2026-000009", phone: "+267 71 000 009", dob: "2000-01-01",
+  email: "late@example.test", branch_ward: "Test Ward", stake: "Gaborone Stake" } });
+assert.equal(late.status, 201);
+await v.click("#next");
+await v.fill("#q", "unverified");
+await v.waitForSelector(".result .not-verified");
+await v.locator(".result").first().click();
+await v.waitForSelector("#person:not(.hidden)");
+assert.equal(await v.textContent("#state"), "Not verified");
+assert.ok(await v.isHidden("#checkin"), "volunteer: no check-in for unverified");
+assert.ok(await v.isHidden("#verify"), "volunteer: cannot verify");
+await o.click("#next");
+await o.fill("#q", "unverified");
+await o.waitForSelector(".result .not-verified");
+await o.locator(".result").first().click();
+await o.waitForSelector("#verify:not(.hidden)");
+assert.ok(await o.isHidden("#checkin"));
+o.once("dialog", (d) => d.accept());
+await o.click("#verify");
+await o.waitForFunction(() => /Hand over/.test(document.getElementById("action-msg").textContent));
+await o.waitForFunction(() => document.getElementById("counter").textContent === "3 / 5 checked in");
+await o.screenshot({ path: path.join(OUT, "checkin-verify.png"), fullPage: true });
 
 // ---- 5. not signed in -> sent to sign-in ----
 const anon = await newPage();

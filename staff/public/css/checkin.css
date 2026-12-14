@@ -33,3 +33,6 @@ h1 { margin: 0; font-size: 26px; line-height: 1.15; }
 .big { display: block; margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: #e3f4e5; font-size: 18px; }
 #action-msg.error { display: block; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #fff4d6; color: #7a4b00; font-weight: 500; }
 #action-msg:empty { display: none; }
+.state.stop { background: #fde7e9; color: #7a0012; }
+.badge.not-verified { background: #fde7e9; color: #7a0012; }
+#verify { flex: 1; padding: 16px; font-size: 18px; }

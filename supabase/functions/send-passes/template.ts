@@ -1,4 +1,4 @@
-// Pass email wording. DRAFT: the user reviews the wording before anything is sent (2026-12-14).
+// Pass email wording. Approved by the user 2026-12-14, with a line confirming attendance (sent to verified people only).
 // Facts used: event name, theme, 17–21 Dec 2026, Palapye (project-context.md); venue Majestic 5 Hotel
 // (user, D-008). Nothing else about the event is stated here: arrival times etc. are for the user to add.
 
@@ -11,7 +11,7 @@ export function subject(p: Person) {
 export function text(p: Person) {
   return `Dumela ${p.firstName},
 
-Thank you for registering for the Botswana YSA Conference 2026, "Known by Name, Refined for Purpose", 17–21 December at Majestic 5 Hotel, Palapye.
+Thank you for registering for the Botswana YSA Conference 2026, "Known by Name, Refined for Purpose", 17–21 December at Majestic 5 Hotel, Palapye. Your place at the conference is confirmed.
 
 This is your personal conference pass:
 ${p.passUrl}
@@ -39,7 +39,7 @@ export function html(p: Person) {
 <p style="margin:0;color:#1e4fc2;font-weight:bold">Botswana YSA Conference 2026</p>
 <p style="margin:2px 0 20px;color:#5b5b5b;font-size:14px">Known by Name, Refined for Purpose · 17–21 December · Majestic 5 Hotel, Palapye</p>
 <p style="margin:0 0 14px">Dumela ${f.first},</p>
-<p style="margin:0 0 20px">Thank you for registering. This is your personal conference pass:</p>
+<p style="margin:0 0 20px">Thank you for registering. Your place at the conference is confirmed. This is your personal conference pass:</p>
 <p style="margin:0 0 20px"><a href="${f.url}" style="display:inline-block;background:#1e4fc2;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:8px">Open my pass</a></p>
 <p style="margin:0 0 20px">At check-in, open the link and show the QR code on your phone. No phone or no data? Just give your name at the desk.</p>
 <p style="margin:0 0 4px;font-size:14px">Name: <strong>${f.full}</strong></p>

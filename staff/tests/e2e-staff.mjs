@@ -46,7 +46,7 @@ for (const [i, [full_name, preferred_name, registration_number]] of people.entri
     full_name, preferred_name, registration_number, phone: `+267 71 000 00${i}`, dob: "2000-01-01",
     email: `p${i}@example.test`, payment_reference: "FAKE", branch_ward: "Test Ward", stake: "Gaborone Stake",
     allergy: i === 0 ? "Peanuts" : "None", diet: "None", emergency_name: "Test Parent", emergency_phone: "+267 72 000 000",
-    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null } });
+    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null, verified: true } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
 }
 // fake photo

@@ -11,6 +11,7 @@ await requireRole("organiser");
 const { data, error } = await db
   .from("registrations")
   .select("id, full_name, preferred_name, branch_ward, stake, registration_number, profile_photo_path")
+  .eq("verified", true) // only verified attendees get a tag (user, 2026-12-14)
   .order("full_name")
   .range(0, 1999);
 if (error) {

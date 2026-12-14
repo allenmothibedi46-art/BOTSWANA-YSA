@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Room pairs</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/rooms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/rooms.js"></script>
+</head>
+<body>
+  <main>
+    <div class="screen-only">
+      <p><a href="./">← Back</a></p>
+      <section class="card">
+        <h1>Room pairs</h1>
+        <p class="muted small">Verified attendees only. Women share with women, men with men. Pairs are random but try
+          to put together people from different wards and stakes who are close in age. Fill in room numbers by hand
+          on the printout at the hotel.</p>
+        <p id="status" class="small" role="status">Loading…</p>
+        <div class="row">
+          <button id="make" type="button" class="hidden">Make pairs</button>
+          <button id="print" type="button" class="secondary hidden">Print</button>
+        </div>
+      </section>
+      <div id="picked" class="picked hidden" role="status">
+        <span id="picked-text"></span>
+        <button id="alone" type="button" class="secondary">Own room</button>
+        <button id="cancel" type="button" class="secondary">Cancel</button>
+      </div>
+    </div>
+    <section id="women" class="group"></section>
+    <section id="men" class="group"></section>
+    <section id="unknown" class="group screen-only"></section>
+  </main>
+</body>
+</html>

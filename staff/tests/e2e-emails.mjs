@@ -48,7 +48,7 @@ for (const [i, [full_name, preferred_name, registration_number]] of people.entri
     full_name, preferred_name, registration_number, phone: `+267 71 000 00${i}`, dob: "2000-01-01",
     email: `p${i}@example.test`, payment_reference: "FAKE", branch_ward: "Test Ward", stake: "Gaborone Stake",
     allergy: i === 0 ? "Peanuts" : "None", diet: "None", emergency_name: "Test Parent", emergency_phone: "+267 72 000 000",
-    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null } });
+    relationship: "Mother", profile_photo_path: i === 0 ? "test/kagiso.png" : null, verified: i !== 2 } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
 }
 // fake photo
@@ -102,7 +102,7 @@ const mails = async () => (await (await fetch(`${MAIL}/api/v1/messages?limit=50`
 const o = await newPage({ width: 900, height: 1100 });
 await signIn(o, "organiser@example.test");
 await o.goto(`${BASE}/emails`);
-await o.waitForFunction(() => /0 sent · 4 not sent yet/.test(document.getElementById("counts").textContent));
+await o.waitForFunction(() => /0 sent · 3 not sent yet/.test(document.getElementById("counts").textContent));
 await o.click("#test button[type=submit]");
 await o.waitForFunction(() => /Sent\. Check/.test(document.getElementById("test-msg").textContent), null, { timeout: 30000 });
 let m = await mails();
@@ -113,13 +113,13 @@ assert.equal(await o.textContent("#counts").then((t) => /0 sent/.test(t)), true,
 
 o.once("dialog", (d) => d.accept());
 await o.click("#send-btn");
-await o.waitForFunction(() => /Done: 4 sent/.test(document.getElementById("send-msg").textContent), null, { timeout: 60000 });
-await o.waitForFunction(() => /4 sent · 0 not sent yet/.test(document.getElementById("counts").textContent));
+await o.waitForFunction(() => /Done: 3 sent/.test(document.getElementById("send-msg").textContent), null, { timeout: 60000 });
+await o.waitForFunction(() => /3 sent · 0 not sent yet/.test(document.getElementById("counts").textContent));
 await o.screenshot({ path: path.join(OUT, "emails-page.png"), fullPage: true });
 m = await mails();
-assert.equal(m.length, 5);
+assert.equal(m.length, 4, "the unverified person gets no email");
 const toList = m.map((x) => x.To[0].Address).sort();
-assert.deepEqual(toList, ["organiser@example.test", "p0@example.test", "p1@example.test", "p2@example.test", "p3@example.test"]);
+assert.deepEqual(toList, ["organiser@example.test", "p0@example.test", "p1@example.test", "p3@example.test"]);
 // the email to Lesedi links to Lesedi's pass, and the link opens the pass page
 const lesediMail = m.find((x) => x.To[0].Address === "p3@example.test");
 assert.match(lesediMail.Subject, /Lesedi Phiri/);
@@ -131,6 +131,7 @@ const kagsMail = m.find((x) => x.To[0].Address === "p0@example.test");
 const kags = await (await fetch(`${MAIL}/api/v1/message/${kagsMail.ID}`)).json();
 assert.match(kags.Text, /^Dumela Kags,/, "preferred name used");
 assert.match(kagsMail.Subject, /Kagiso Molefe/, "ALL-CAPS name tidied");
+assert.match(kags.Text, /Your place at the conference is confirmed\./);
 fs.writeFileSync(path.join(OUT, "email.html"), full.HTML);
 fs.writeFileSync(path.join(OUT, "email.txt"), full.Text);
 const pass = await newPage();
@@ -149,7 +150,7 @@ const direct = await fetch(`${API}/functions/v1/send-passes`, { method: "POST", 
   Authorization: `Bearer ${(await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email: "organiser@example.test", password: PW } })).data.access_token}`,
   "Content-Type": "application/json" }, body: JSON.stringify({ mode: "batch", size: 25 }) });
 assert.deepEqual(await direct.json(), { ok: true, sent: 0, failed: 0, done: true });
-assert.equal((await mails()).length, 5, "still 5 emails");
+assert.equal((await mails()).length, 4, "still 4 emails");
 
 // volunteers and visitors can't send
 const volTok = (await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email: "volunteer@example.test", password: PW } })).data.access_token;
@@ -160,7 +161,7 @@ for (const [who, token] of [["volunteer", volTok], ["visitor", ANON]]) {
 }
 const claim = await call("/rest/v1/rpc/claim_pass_emails", { method: "POST", token: volTok, body: { batch: 5 } });
 assert.ok(claim.status >= 400, "volunteer cannot claim");
-assert.equal((await mails()).length, 5);
+assert.equal((await mails()).length, 4);
 
 console.log("problems:", problems.length ? problems : "none");
 await browser.close(); server.close();

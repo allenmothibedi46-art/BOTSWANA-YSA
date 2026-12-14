@@ -12,7 +12,7 @@ async function counts() {
   const { data, error } = await db.rpc("pass_email_counts");
   if (error) { setMsg("counts", `Could not load counts: ${error.message}`, "error"); return null; }
   setMsg("counts", `${data.sent} sent · ${data.not_sent} not sent yet` + (data.failed ? ` (${data.failed} failed earlier, will be retried)` : "")
-    + ` · ${data.with_email} registrations with an email address`);
+    + ` · ${data.with_email} verified attendees with an email address`);
   return data;
 }
 

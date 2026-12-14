@@ -107,20 +107,6 @@ Build a way for organisers to add volunteers/organisers. Supabase's built-in ema
 members, so invites by email need custom SMTP [assumption, check docs]; alternative: organiser sets a temporary
 password. User's own organiser account (Q-010d) still open.
 
-### Q-016 · Pass email sender changes (user, 2026-12-14)
-User will send from their OWN email: the conference Gmail owner can't produce an app password. Changes D-023.
-Open: which address/provider? jmoremong@hotmail.com is Outlook.com: its SMTP uses port 587 (blocked in Supabase
-Edge Functions) and Microsoft requires modern auth (OAuth) for third-party mail apps [assumption, medium:
-check Microsoft's notice]. A Gmail address with an app password works with the function as built.
-Also: no confirmation email was ever sent at registration (checked 2026-12-14), so this is people's first email.
-
-### Q-017 · Verified attendees (user, 2026-12-14)
-User has a new list of people confirmed to attend. Pass emails go ONLY to them. Organisers must be able to change
-someone's verification status quickly (staff site). Open: list format and how to match it (registration number?
-name? email?); do tags, check-in and room pairs also use only verified people?
-
-### Q-018 · Room pairs (user, 2026-12-14)
-No room data from the hotel. Pair people (male with male, female with female); print the pairs with a blank
-room column so rooms are filled in by hand at the hotel. Data: gender filled for all 227 (126 F, 101 M).
-Open: pairing rule (same unit? age? random? requests?), odd numbers (one room of 3 or a single?),
-only verified people?, organisers able to swap pairs before printing?
+_Q-016, Q-017, Q-018 resolved as D-025, D-026, D-027 (2026-12-14)._ Still open:
+- Q-017a: the verified list (PDF + messages) to be given to the agent for name matching.
+- Q-018a: confirm the pairing reading in D-027 (different ward/stake, age within 3 years).

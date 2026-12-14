@@ -197,3 +197,23 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   short-lived signed links (organisers only). 7 photos are iPhone HEIC: Chrome/Edge can't show them, the page
   lists those people (Safari on a Mac/iPhone can). ~130 MB to load: print on wifi.
 - **Decided by:** user (photos), agent (layout, fallbacks).
+
+### D-025 · 2026-12-14 · Pass emails from the user's own Gmail; wording approved (supersedes D-023's sender)
+- The conference Gmail owner can't produce an app password; the user's own Gmail sends instead (address kept
+  in the Supabase secret GMAIL_USER, not in the repo). Sender name stays "YSA Conference 2026".
+- Wording approved, plus a line "Your place at the conference is confirmed." (emails go to verified people
+  only). Ruled out: Outlook/Hotmail (port 587 blocked in Edge Functions). **Decided by:** user.
+
+### D-026 · 2026-12-14 · Verified attendees
+- Organisers keep a "verified" switch per registration (Verified attendees page; also "Verify and check in" on
+  the check-in card, organisers only). Only verified people get the pass email, a name tag, a room pair and
+  check-in; the desk still finds unverified people and tells volunteers to call an organiser.
+- First list: a PDF + text messages from the user, full names only; matched by name by the agent, unmatched
+  names reported back. Anyone missed is handled on the day. **Decided by:** user (rules), agent (design).
+
+### D-027 · 2026-12-14 · Room pairs printed, room numbers written in by hand
+- No hotel room data. Verified women with women, men with men; one person may be alone (odd count).
+  Organisers can swap people, move someone into a room with space, or give someone their own room, then print.
+- Pairing rule (user): random, but people more likely not to know each other and to get along.
+  [agent proposal, user to confirm] read as: avoid same ward (strong) and same stake/district (weaker), prefer
+  age within 3 years; random order breaks ties. **Decided by:** user (rules), agent (scoring).

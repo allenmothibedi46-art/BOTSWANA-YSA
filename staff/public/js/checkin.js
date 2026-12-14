@@ -48,6 +48,7 @@ function showResults(data) {
     b.append(el("strong", "", tidyName(c.full_name)), el("span", "muted", ` ${c.registration_number ?? ""}`),
       el("span", "unit", unitText(c)));
     if (c.checked_in) b.append(el("span", "badge", "checked in"));
+    else if (!c.verified) b.append(el("span", "badge not-verified", "not verified"));
     b.addEventListener("click", () => open(c, { fromScan: false }));
     const li = el("li");
     li.append(b);
@@ -149,7 +150,7 @@ async function open(card, { fromScan }) {
   $("diet").textContent = orDash(card.diet);
   $("emergency").textContent = [card.emergency_name, card.relationship && `(${card.relationship})`, card.emergency_phone]
     .filter((s) => String(s ?? "").trim()).join(" ") || "—";
-  setMsg("action-msg", fromScan && !card.checked_in ? "Checking in…" : "", "muted");
+  setMsg("action-msg", fromScan && !card.checked_in && card.verified ? "Checking in…" : "", "muted");
   $("photo").classList.add("hidden");
   $("photo").removeAttribute("src");
   $("dup").classList.add("hidden");
@@ -178,6 +179,9 @@ async function open(card, { fromScan }) {
   if (card.checked_in) {
     setMsg("action-msg", `Already checked in ${when(card.checked_in_at)}. Is this their own pass?`, "error");
     navigator.vibrate?.([80, 80, 80]);
+  } else if (!card.verified) {
+    setMsg("action-msg", notVerifiedText(), "error");
+    navigator.vibrate?.([80, 80, 80]);
   } else if (duplicates.length) {
     setMsg("action-msg", "Not checked in: possible duplicate (see below).", "error");
     navigator.vibrate?.([80, 80, 80]);
@@ -186,11 +190,17 @@ async function open(card, { fromScan }) {
   }
 }
 
+// Only verified attendees can be checked in (user, 2026-12-14). Organisers can verify on the spot.
+const notVerifiedText = () => isOrganiser
+  ? "Not on the verified list. If they are confirmed, tap \"Verify and check in\"."
+  : "Not on the verified list: do not check in. Call an organiser.";
+
 function render({ waiting = false } = {}) {
   const c = current;
   const st = $("state");
-  st.textContent = c.checked_in ? `Checked in ${when(c.checked_in_at)}` : "Not checked in yet";
-  st.className = `state ${c.checked_in ? "done" : ""}`;
+  const blocked = !c.checked_in && !c.verified;
+  st.textContent = c.checked_in ? `Checked in ${when(c.checked_in_at)}` : blocked ? "Not verified" : "Not checked in yet";
+  st.className = `state ${c.checked_in ? "done" : blocked ? "stop" : ""}`;
 
   const dupBlocks = duplicates.length > 0 && !c.checked_in;
   $("dup").classList.toggle("hidden", duplicates.length === 0);
@@ -201,8 +211,9 @@ function render({ waiting = false } = {}) {
     `${d.registration_number ?? "?"} · ${tidyName(d.full_name)} · ${orDash(d.phone)}${d.checked_in ? ` · checked in ${when(d.checked_in_at)}` : ""}`)));
 
   const btn = $("checkin");
-  btn.classList.toggle("hidden", waiting || c.checked_in || (dupBlocks && !isOrganiser));
+  btn.classList.toggle("hidden", waiting || c.checked_in || blocked || (dupBlocks && !isOrganiser));
   btn.textContent = dupBlocks ? "Check in anyway" : "Check in";
+  $("verify").classList.toggle("hidden", waiting || !blocked || !isOrganiser);
   btn.disabled = false;
   $("undo").classList.toggle("hidden", !(isOrganiser && c.checked_in));
 }
@@ -218,6 +229,7 @@ async function checkIn() {
     render();
     setMsg("action-msg", error.hint === "possible_duplicate"
       ? "Possible duplicate: an organiser must check this person in."
+      : error.hint === "not_verified" ? notVerifiedText()
       : `Check-in failed: ${error.message}. Try again.`, "error");
     return;
   }
@@ -233,6 +245,18 @@ async function checkIn() {
   refreshCount();
 }
 $("checkin").addEventListener("click", checkIn);
+
+$("verify").addEventListener("click", async () => {
+  if (!confirm(`Add ${tidyName(current.full_name)} to the verified list and check them in?`)) return;
+  const id = current.id;
+  $("verify").disabled = true;
+  const { error } = await db.rpc("set_verified", { registration_id: id, value: true });
+  $("verify").disabled = false;
+  if (current?.id !== id) return;
+  if (error) { setMsg("action-msg", `Could not verify: ${error.message}`, "error"); return; }
+  current = { ...current, verified: true };
+  checkIn();
+});
 
 $("undo").addEventListener("click", async () => {
   if (!confirm(`Undo the check-in for ${tidyName(current.full_name)}?`)) return;

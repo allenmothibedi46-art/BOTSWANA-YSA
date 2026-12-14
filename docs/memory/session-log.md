@@ -105,3 +105,7 @@
 - DB tests 17/17 after backup table switched to JSON; pass-email work committed (not live).
 - New backlog from the user: send from own email (Q-016), verified-attendee list + organiser toggle (Q-017),
   room pairs printout (Q-018). Email wording shown to the user for review.
+- Built (local only, not live): verified switch (migration 20261214215000, Verified attendees page, check-in
+  card), pass emails/tags/check-in limited to verified people, room pairs (migration 20261214230000, Room
+  pairs page with swap/move/print, pairing.js). Tests: unit 19, DB 22, 4 browser tests all pass.
+- Next: user sends the verified list; then approvals for live (migrations, merge, functions, secrets).
