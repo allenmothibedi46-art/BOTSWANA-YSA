@@ -70,6 +70,8 @@ c) The existing `/checkin` page on the author's Worker uses anon access; it alre
    and stays that way.
 
 ### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
+_2026-12-14: push fixed. Cloud sessions now use the user's fork `juniormore/BOTSWANA-YSA` and can push.
+Still open: b) cloud deploy, c) the two-account Cloudflare token on the Default environment._
 a) User pushed the branch from WSL (2026-12-13). From the cloud session `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
    (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
 b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev (checked: pages 200,

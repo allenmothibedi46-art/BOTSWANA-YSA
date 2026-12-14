@@ -79,3 +79,12 @@
   branch was deleted. The live DB and deployed staff app were not affected (repo files only).
 - User chose to restore. Branch `restore/staff-app` reverts the revert (`78b093f`); its files are
   identical to the original branch tip `a330994`. Next: push and open a PR (needs the user's go-ahead).
+
+## 2026-12-14 (cloud session) · Cloud environment set up
+- Repo is now the user's fork `juniormore/BOTSWANA-YSA` (parent: allenmothibedi46-art); GitHub push
+  access from the cloud session works (dry-run OK). Resolves the push part of Q-011a/d.
+- Set up by hand: `pnpm install --frozen-lockfile`, `dockerd` in the background, `pnpm exec supabase start`
+  (all 4 migrations apply locally), `public/config.js` + `staff/public/config.js` from the examples with
+  the live URL + publishable key (git-ignored). Tests: `pnpm test` 5/5, `pnpm test:db` 12/12.
+- User chose: keep the Default environment, no saved setup script (redo the steps above each session).
+- Note: after a worker restart, Docker stops; rerun `dockerd` and `supabase start`.
