@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Pass emails</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/emails.js"></script>
+</head>
+<body>
+  <main>
+    <p><a href="./">← Back</a></p>
+    <section class="card">
+      <h1>Pass emails</h1>
+      <p id="counts" class="small" role="status">Loading…</p>
+      <p class="muted small">Each registration gets one email with its own pass link, from the conference Gmail.
+        Nobody is emailed twice. Gmail allows about 500 emails a day for the whole account (fewer for new
+        accounts), so send in parts.</p>
+    </section>
+    <section class="card">
+      <h2>1. Send a test to yourself</h2>
+      <form id="test">
+        <label>Your email <input id="test-to" type="email" required></label>
+        <button type="submit" class="secondary">Send test email</button>
+        <p class="muted small">Uses a made-up participant; no real data.</p>
+        <p id="test-msg" class="small" role="status"></p>
+      </form>
+    </section>
+    <section class="card">
+      <h2>2. Send to participants</h2>
+      <form id="send">
+        <label>How many now
+          <select id="how-many">
+            <option value="10">10 (a small first check)</option>
+            <option value="100">100</option>
+            <option value="250">Up to 250</option>
+          </select>
+        </label>
+        <button id="send-btn" type="submit">Send</button>
+        <button id="stop" class="secondary hidden" type="button">Stop after this batch</button>
+        <p id="send-msg" class="small" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

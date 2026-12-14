@@ -49,7 +49,8 @@ test("merges: keeps the later record and photo, fills empty fields, backs up the
   const backup = JSON.parse(sql("SELECT json_agg(b ORDER BY registration_number) FROM private.removed_registrations b"));
   assert.deepEqual(backup.map((b) => b.registration_number), ["YSA-2026-000001", "YSA-2026-000003"]);
   assert.equal(backup[0].merged_into, ama.id);
-  assert.equal(backup[0].payment_proof_path, "p/old.pdf", "earlier documents kept in the backup");
+  assert.equal(backup[0].data.payment_proof_path, "p/old.pdf", "earlier documents kept in the backup");
+  assert.equal(backup[0].data.allergy, "Peanuts", "the whole earlier row is kept");
 });
 
 test("running it again finds nothing and changes nothing", () => {

@@ -44,8 +44,8 @@ BEGIN
             AND d.%1$I IS NOT NULL AND btrim(d.%1$I::text) <> ''''', col)
       USING g.keep_id, g.drop_id;
     END LOOP;
-    INSERT INTO private.removed_registrations
-      SELECT d.*, now(), g.keep_id, 'duplicate: merged into the later registration'
+    INSERT INTO private.removed_registrations (id, registration_number, merged_into, reason, data)
+      SELECT d.id, d.registration_number, g.keep_id, 'duplicate: merged into the later registration', to_jsonb(d)
         FROM public.registrations d WHERE d.id = g.drop_id;
     DELETE FROM public.registrations WHERE id = g.drop_id;
   END LOOP;
