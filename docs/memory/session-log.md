@@ -148,3 +148,21 @@
   list rows, empty-form flash on Edit details. Tests: unit 19/19, browser 4/4 (local stack, fake data).
 - Next: user reviews screenshots; if happy, deploys from WSL (`pnpm run deploy:staff` from this branch)
   and checks on a real phone (iPhone too) before Thursday.
+- User deployed the redesign from WSL: live staff site matches branch commit 0f285b8 (checked file by file).
+  In WSL `origin` is the author's repo, so `git fetch origin <branch>` failed; fetch the fork by URL instead.
+- Saved this session's tools into the repo: `staff/tools/gen-pages.mjs` (page shells) and
+  `staff/tests/screenshots.mjs` (screenshots + phone overflow check). Cleaned up `open-questions.md`.
+
+### HANDOVER (2026-12-14 night) · read this first
+- **Live:** 241 people, 230 verified, 209 pass emails sent (0 failed), 0 checked in, 229 in room pairs
+  (missing: YSA-2026-A014, no gender), 11 verified with gender not confirmed, 3 staff accounts.
+  Registration closed. Redesigned staff app live. Conference Thu 17 – Mon 21 Dec.
+- **Branch:** `claude/pensive-davinci-ntxoco` holds the redesign + docs; NOT merged into the fork's `main`
+  (PR needs the user's go-ahead, Q-019b).
+- **Next:** user's real-phone checks (Q-019a, iPhone camera!), user's verdict on the look, A014's gender
+  (Q-017a), then on Thu: check-in support. Open items in `open-questions.md`.
+- **Cloud session setup** (not saved in the environment): `pnpm install --frozen-lockfile`; run `dockerd` in
+  the background; `pnpm exec supabase start`; recreate git-ignored `public/config.js` and
+  `staff/public/config.js` from the examples (live URL + publishable key via the Supabase connector).
+  Function tests need `pnpm exec supabase functions serve --env-file <file>` (see `staff/tests/e2e-emails.mjs`).
+  Tests: `pnpm test` (19), `pnpm test:db`, `node staff/tests/e2e-{checkin,rooms,staff,emails}.mjs`.

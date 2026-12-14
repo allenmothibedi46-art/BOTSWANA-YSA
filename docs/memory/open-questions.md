@@ -3,112 +3,60 @@
 Resolve in order of ID unless the user chooses otherwise. Once resolved, move the answer to
 `docs/decisions/DECISIONS.md`.
 
-_Q-001 resolved: the user is logged in to the Supabase CLI and the repo is linked (D-005). The Supabase
-connector here still only sees the user's personal org; the user is getting org admin access._
+_Cleaned up 2026-12-14 (night). Resolved earlier and recorded elsewhere: Q-001 (D-005), Q-002a/b/d (D-006,
+migration 20261213155212, D-021), Q-003 (D-007), Q-004 (D-003), Q-008 (replaced by the staff app, D-012/D-018),
+Q-009a/c (D-014, D-017, D-020, D-024), Q-009b (D-021: registration closed), Q-011a push (fork works),
+Q-011b deploy (from WSL), Q-012 (D-017), Q-013a (D-022), Q-014 (6 pairs merged, session log 2026-12-14),
+Q-015 (staff accounts page + create-staff function, live), Q-016–Q-018 (D-025–D-028), pass emails (209 sent)._
 
-### Q-002 · Data protection: findings 2026-12-13 (read-only checks)
-a) ~~Public sign-ups ON, so anyone could sign up and read all 223 registrations.~~ Fixed 2026-12-13:
-   sign-ups disabled (user-approved, verified: signup returns `signup_disabled`). Only 3 accounts ever
-   existed (2026-10-06/07). Still open: replace "any signed-in user can read" with an organiser /
-   volunteer allowlist when designing check-in roles. Add new organisers by invite (Auth → Users).
-b) ~~Anon can list and download all profile photos~~ Fixed 2026-12-13 (migration 20261213155212,
-   verified: anonymous list returns nothing).
-c) No organiser SELECT policy on `payment-proofs` / `bishop-endorsements` buckets: the admin page's
-   document links probably fail. [assumption, not tested in the browser]
-d) Anon can still INSERT registrations and upload files (7 overlapping policies). Registration is
-   closed: should these be removed?
-e) Minor: `rls_auto_enable()` callable over the API (drafted:
-   `20261213190000_revoke_rls_auto_enable_execute.sql`, not applied); leaked-password protection off.
+## Before / during the conference (17–21 Dec)
 
-_Q-003 resolved as D-007 (live site = Worker `ysaconference`; repo reset to the live files)._
-Still open: deploy into the author's Cloudflare account (current `wrangler.jsonc`) or the user's own?
+### Q-019 · Redesign follow-up (D-029, live since 2026-12-14 night)
+a) User to check on real phones: a real pass link, check-in desk (scan + search + check in), sign out/in.
+   **iPhone camera never tested** (only Android + headless Chromium).
+b) The redesign is on branch `claude/pensive-davinci-ntxoco` of the fork, deployed from WSL, **not on `main`**.
+   Open a PR into the fork's `main` when the user says so (user's go-ahead needed).
+c) User's opinion of the new look not given yet.
 
-_Q-004 resolved as D-003._
+### Q-017 · People added from the verified list
+a) YSA-2026-A014 has no gender, so no room pair (229 of 230 in pairs). Organiser sets gender on the person page,
+   then adds them on Room pairs. 11 verified people still have gender not confirmed.
+b) No photos for the 20 added people (tags show initials). Capture at the desk? [agent question]
+c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano" (PDF): used the user's.
 
-### Q-005 · Which registration flow is real: the web app or the Google Form?
+### Q-018a · Confirm the room-pairing reading in D-027 (different ward/stake, age within 3 years).
 
-### Q-006 · Data quality (2026-12-13)
-a) UNIQUE constraint is on the unused `reg_number`, not `registration_number` (all 223 currently distinct).
+### Q-010d · The user has no organiser account of their own
+The 3 staff accounts are the original organisers; none uses the user's address. Add via Staff accounts page.
+
+### Q-013c · Check-in search is not whitespace-tolerant
+A name stored with a double space is not found by "first last" (one name works). Fix in `staff_find` if it matters.
+
+### Q-020 · Pass emails: 21 verified people got no email
+20 have no email address (probably people added from the list [assumption]), 1 has a badly formatted address.
+The desk finds them by name. Bounces from the 209 sent arrive in the user's Gmail.
+
+### Q-012 (rest) · Who sorts the "Check unit" tags; tag size vs badge holders (Q-010e): someone else decides.
+
+## Security / housekeeping (after the event unless urgent)
+
+### Q-002 · Remaining findings
+c) Organiser read on `payment-proofs` / `bishop-endorsements` buckets: covered by D-012 [assumption: not
+   re-tested in the browser].
+e) `rls_auto_enable()` callable over the API (draft `20261213190000_revoke_rls_auto_enable_execute.sql`, not
+   applied); leaked-password protection off.
+
+### Q-011c · The Cloudflare token saved on the Default cloud environment reaches BOTH accounts (the author's too)
+Replace with one scoped to the user's account, or delete it (deploys happen from WSL).
+Cloud deploy still fails (proxy vs asset-upload token): deploy from WSL.
+
+### Q-005 · Which registration flow is real: the web app or the Google Form? (Low priority: registration closed.)
+
+### Q-006 · Data quality
+a) UNIQUE constraint is on the unused `reg_number`, not `registration_number`.
 b) 8 unused duplicate columns (see `supabase/snapshots/public-schema.sql`).
-c) 6 name+phone pairs appear more than once: probable double registrations, check before check-in.
-d) No UPDATE policy on `registrations`: check-in needs one.
 
-### Q-009 · Check-in details still open (2026-12-13)
-a) Tag size and how many per A4 sheet (e.g. 4 × A6, or 8 × 90×55 mm)? Sort order (surname, or by stake)?
-   User (2026-12-13): may not manage a Canva design; asked the agent to design the tag from an example
-   they liked. The attachment did not reach the session: user to re-send.
-b) Close the registration form? User (2026-12-13): it can probably close on Mon 14 Dec, but they don't
-   know whether it was left open deliberately: confirm with the organisers/author before closing.
-c) ~~Duplicates~~ User (2026-12-13): clean up once the system is ready to use (after the staff app).
-d) Who are the check-in volunteers (how many accounts to invite)? User doesn't know yet: build so an
-   organiser can invite volunteers themselves, no fixed number.
-
-### Q-008 · The existing check-in page (`public/checkin.html`, from the live site) doesn't work yet
-a) No sign-in: it uses the anonymous key, which can't read or update registrations (good: no leak).
-b) Looks up the unused `reg_number` column; all 225 numbers are in `registration_number`.
-c) QR regex `/REGISTRATION:\s*(YSA-[A-Z0-9]+)/` stops at the second hyphen: reads `YSA-2026`, not
-   `YSA-2026-123456`.
-d) No UPDATE policy exists for `checked_in` / `checked_in_at`.
-e) Badge QR codes contain name, ward, stake (and phone on the success-page QR) in plain text.
-f) The form still accepts registrations: close it, or keep it open for late/walk-in registration?
-Use as a starting point when the user explains their check-in ideas.
-
-### Q-007 · Housekeeping for later
-a) Pin the supabase-js CDN version (`@2` floats to any 2.x).
-b) Mixed line endings (some files CRLF); normalize in a separate change.
-c) Lint/format tooling (Node is now installed).
-d) `admin.html` is ~2,200 lines with inline CSS/JS; split into `admin.js` / `admin.css`.
-
-### Q-010 · Staff access on live (applied 2026-12-13, D-016)
-a) User (2026-12-13): all 3 existing accounts are organisers (one is last year's conference email);
-   also add an organiser account for the user. Volunteers may see phone numbers (user).
-b) User (2026-12-13): yes, record baseline 20261001000000 as applied on live.
-d) Applied. Still to do: the user invites their own account (Auth → Users → Invite) and tells the
-   agent the email, then it gets the organiser role.
-e) Tag size 100 × 140 mm fits A6 badge holders? Unknown: what holders/lanyards do the organisers have?
-c) The existing `/checkin` page on the author's Worker uses anon access; it already doesn't work (Q-008)
-   and stays that way.
-
-### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
-_2026-12-14: push fixed. Cloud sessions now use the user's fork `juniormore/BOTSWANA-YSA` and can push.
-Still open: b) cloud deploy, c) the two-account Cloudflare token on the Default environment._
-a) User pushed the branch from WSL (2026-12-13). From the cloud session `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
-   (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
-b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev (checked: pages 200,
-   CSP active, no console errors, /tags redirects to sign-in). Cloud deploy fails: `wrangler deploy` → 401 on the asset upload: the network proxy replaces the upload
-   session's own token with the saved Cloudflare token. Deploy from WSL (`pnpm run deploy:staff`) instead.
-c) The Cloudflare token saved on the Default cloud environment can reach BOTH accounts (the author's
-   too): replace it with one scoped to the user's account only, or delete it if deploys move to WSL.
-
-_Q-012 resolved as D-017 (flow, units, tag content, duplicates)._ Still open: the help line number
-(user doesn't know; organisers type it on the tag page); who sorts the 24 "Check unit" tags.
-d) Working away from the computer [agent proposal, 2026-12-13]: (1) repo owner installs the Claude GitHub
-   App on the repo, or (2) the user forks the repo to their own GitHub account and installs the app
-   there; then cloud sessions push directly. Deploy without a computer: Cloudflare Workers Builds from
-   GitHub [assumption, not checked: config.js is git-ignored, so the build would need it another way].
-
-### Q-013 · Pass + check-in pages (2026-12-14)
-a) Approve applying `20261214090000_checkin_duplicate_guard.sql` to live? (D-018). Before applying:
-   rerun the read-only duplicate count; the 6 known pairs would block volunteers until organisers clean up.
-b) Real-phone test needed: camera on iPhone Safari (jsQR path) and Android Chrome; tested only in headless
-   Chromium with a fake camera.
-c) Search is not whitespace-tolerant: a name stored with a double space is not found by "first last"
-   (searching one name works). Fix in `staff_find` later if it matters.
-d) Participants get the pass link only once emails are built (plan item 5). Until then, the desk searches by name.
-
-### Q-014 · Duplicates (2026-12-14, read-only check)
-All 6 pairs have the same name, phone and email: the same person registered twice. In every pair BOTH records
-have a payment proof and an endorsement. Open: did these people pay twice (refund?) or re-upload the same proof?
-Proposal [agent]: keep the earliest record, move the other to a backup table (reversible), before tags print
-and before pass emails go out. Needs user approval per pair.
-
-### Q-015 · Staff accounts page
-Build a way for organisers to add volunteers/organisers. Supabase's built-in email only sends to project team
-members, so invites by email need custom SMTP [assumption, check docs]; alternative: organiser sets a temporary
-password. User's own organiser account (Q-010d) still open.
-
-_Q-016, Q-017, Q-018 resolved as D-025, D-026, D-027 (2026-12-14)._ Still open:
-- Q-017a: list matched (216 registrations + 20 added, D-028); live step waits for the user's go-ahead.
-- Q-017b: no photos for the 20 added people (tags show initials). Capture photos at the desk? [agent question]
-- Q-017c: spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano" (PDF): used the user's.
-- Q-018a: confirm the pairing reading in D-027 (different ward/stake, age within 3 years).
+### Q-007 · Housekeeping
+a) Public site (`public/`, author's Worker): supabase-js `@2` floats; `admin.html` ~2,200 lines inline.
+b) Mixed line endings; lint/format tooling.
+c) PR of the whole staff app back to the author's repo (`allenmothibedi46-art/BOTSWANA-YSA`) when done.
