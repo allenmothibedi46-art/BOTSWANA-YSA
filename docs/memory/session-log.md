@@ -118,3 +118,9 @@
   user sets it in the dashboard. Security advisor: nothing new; old items rls_auto_enable + leaked-password
   protection still open (Q-011e).
 - Next: user sets GMAIL_USER, deploys staff site from WSL, sends a test email to themselves.
+- User set GMAIL_USER and deployed the staff site, but from their WSL's local `phone-test` branch: the live
+  staff site may be OLD code. First thing next session: confirm the deploy came from commit f9cf4d3 or later
+  (branch claude/confident-bohr-1mlaou); redeploy if not. Then: test email to self, then batches.
+- Still open: photos for the 20 added people (Q-017b); spellings Caiphus/Pitlagano (Q-017c); pairing rule
+  check (Q-018a); iPhone test (Wed); rooms printout; rls_auto_enable + leaked-password protection; PR to the
+  author's repo when done.
