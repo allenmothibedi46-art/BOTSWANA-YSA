@@ -164,7 +164,7 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   are no duplicates. User will clean up duplicates.
 - **Decision:** after a scan the person is checked in automatically (unless already checked in or a
   possible duplicate); "Scan next person" reopens the camera; the same pass is ignored for 10 s.
-  Results appear while typing (3+ characters). **From a search list, staff still tap Check in**
-  [agent proposal, user to confirm]: a wrong tap on a similar name can't be undone by a volunteer.
+  Results appear while typing (3+ characters). **From a search list, staff still tap Check in** (user confirmed 2026-12-14)
+  : a wrong tap on a similar name can't be undone by a volunteer.
 - Tests: e2e (scan auto check-in, camera returns, no re-read, duplicate not auto-checked-in) OK.
 - **Decided by:** user (behaviour), agent (search-tap exception).

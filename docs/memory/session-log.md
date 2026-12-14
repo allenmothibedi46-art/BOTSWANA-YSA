@@ -95,3 +95,5 @@
   0002/0003 share a name). **Delete them before tags are printed** (user approval needed for the delete).
 - Android phone test OK (user deployed the branch from WSL via the fork remote). Changes from feedback
   in D-019. Next: user redeploys + retests; confirm the search-tap rule; delete the 3 live TEST rows.
+- User retested on Android: all good; keep the tap for search (D-019 confirmed). The 3 live TEST rows were
+  deleted (user-approved with the insert); live back to 227 rows, 0 checked in.
