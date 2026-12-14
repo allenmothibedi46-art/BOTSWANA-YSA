@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Change password</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/account.js"></script>
+</head>
+<body>
+  <main>
+    <p><a href="./">← Back</a></p>
+    <section class="card">
+      <h1>Change my password</h1>
+      <p class="muted small">Signed in as <strong id="who"></strong></p>
+      <form id="change">
+        <label>New password <input id="pw1" type="password" autocomplete="new-password" minlength="10" required></label>
+        <label>New password again <input id="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
+        <button type="submit">Save</button>
+        <p id="msg" class="small" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
