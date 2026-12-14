@@ -131,3 +131,8 @@
 - Live DB (read-only): 241 people, 230 verified, 0 emails sent, 0 checked in, 20 gender unconfirmed,
   229 people in room pairs, 3 staff.
 - Next: test pass email to the user's own address, then the batches.
+- Pushed `claude/pensive-davinci-ntxoco` (user-approved). User: send all pass emails in one batch run.
+- Room pairs 229 vs 230 verified: the missing person is YSA-2026-A014 (added by organisers, gender empty,
+  not confirmed). Organiser sets the gender on the person page, then adds them on Room pairs.
+- Test email: can't be sent by the agent (send-passes needs a signed-in organiser). The user sends it from
+  the Emails page. None of the 3 staff accounts uses the user's Hotmail address (Q-010d still open).
