@@ -99,3 +99,9 @@
   deleted (user-approved with the insert); live back to 227 rows, 0 checked in.
 - Tags updated (D-020). Registration closed on live (D-021). Duplicate guard skipped (D-022). Emails from the
   conference Gmail (D-023), waiting for the app password. Next: duplicates (Q-014), staff page (Q-015), emails.
+
+## 2026-12-14 (later)
+- Checked: no confirmation emails were sent at registration (no mail code, no Edge Functions on live).
+- DB tests 17/17 after backup table switched to JSON; pass-email work committed (not live).
+- New backlog from the user: send from own email (Q-016), verified-attendee list + organiser toggle (Q-017),
+  room pairs printout (Q-018). Email wording shown to the user for review.
