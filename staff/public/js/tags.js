@@ -1,7 +1,7 @@
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
-import { unitOf, unitRank, CHECK } from "./units.js";
+import { unitOf, unitRank, BLANK } from "./units.js";
 
 const PER_SHEET = 4;
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,7 @@ $("status").remove();
 const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name), unit: unitOf(r.stake) }));
 const key = {
   surname: (p) => [p.last, p.first],
-  unit: (p) => [unitRank(p.unit), tidyName(p.branch_ward), p.last, p.first], // unit → ward → surname (user)
+  unit: (p) => [unitRank(p.unit), p.unit, tidyName(p.branch_ward), p.last, p.first], // unit → ward → surname (user)
   number: (p) => [p.registration_number ?? ""],
 };
 const compare = (a, b) => {
@@ -43,12 +43,10 @@ function tag(p) {
   if (p.last) name.append(el("span", "", p.last));
   // No QR on the tag: it is worn in public, and the pass page will show room numbers.
   const ward = el("p", "ward", tidyName(p.branch_ward));
-  const unit = el("p", p.unit === CHECK ? "unit check" : "unit", p.unit === CHECK ? tidyName(p.stake) || CHECK : p.unit);
-  const help = $("helpline").value.trim();
+  const unit = el("p", p.unit === BLANK ? "unit blank" : "unit", p.unit);
   t.append(top, bottom, el("p", "event", "YSA Conference 2026"),
     el("p", "theme", "Known by Name, Refined for Purpose"), name, ward, unit,
     el("p", "number", p.registration_number ?? ""));
-  if (help) t.append(el("p", "help-line", `Need help? Call ${help}`));
   return t;
 }
 
@@ -75,10 +73,13 @@ function render() {
   // Group into piles: one per unit when sorting by unit with "new sheet per unit" on.
   const byUnit = $("sort").value === "unit" && $("unit-break").checked;
   const piles = [];
+  // Pile key = unit rank: each official unit has its own pile; all units from outside Botswana share
+  // one pile (1-2 people each); write-in tags are the last pile.
   for (const p of list) {
     const last = piles[piles.length - 1];
-    if (last && (!byUnit || last.unit === p.unit)) last.people.push(p);
-    else piles.push({ unit: p.unit, people: [p] });
+    const pile = unitRank(p.unit);
+    if (last && (!byUnit || last.pile === pile)) last.people.push(p);
+    else piles.push({ pile, people: [p] });
   }
   let sheetCount = 0;
   for (const pile of piles) {
@@ -89,14 +90,13 @@ function render() {
       sheetCount++;
     }
   }
-  const checks = list.filter((p) => p.unit === CHECK).length;
-  $("count").textContent = `${list.length} tags · ${sheetCount} sheets` + (checks ? ` · ${checks} to check unit` : "");
+  const blanks = list.filter((p) => p.unit === BLANK).length;
+  $("count").textContent = `${list.length} tags · ${sheetCount} sheets` + (blanks ? ` · ${blanks} with a write-in unit line` : "");
   document.fonts.ready.then(() => fitNames(sheets));
 }
 
 $("sort").addEventListener("change", render);
 $("filter").addEventListener("input", render);
-$("helpline").addEventListener("input", render);
 $("unit-break").addEventListener("change", render);
 $("print").addEventListener("click", () => window.print());
 render();
