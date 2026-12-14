@@ -98,6 +98,10 @@ assert.equal(await p.textContent("#number"), "YSA-2026-000004");
 assert.equal(await p.textContent("#state"), "Not checked in yet");
 await p.screenshot({ path: path.join(OUT, "pass.png"), fullPage: true });
 const qrPng = await p.locator("#qr").screenshot();
+const neoTok = regs.find((r) => r.full_name === "Test Neo Dube").pass_token;
+await p.goto(`${BASE}/pass?t=${neoTok}`);
+await p.waitForSelector("#pass:not(.hidden)");
+const neoQrPng = await p.locator("#qr").screenshot();
 await p.goto(`${BASE}/pass?t=${"0".repeat(32)}`);
 await p.waitForSelector("#status.error");
 const notFound = await p.textContent("#status");
@@ -109,8 +113,11 @@ console.log("pass page OK |", notFound);
 const v = await newPage();
 await signIn(v, "volunteer@example.test");
 assert.equal(await v.textContent("#counter"), "0 / 4 checked in");
-await v.fill("#q", "kagiso"); await v.press("#q", "Enter");
+await v.fill("#q", "kagiso"); // results appear while typing, no Enter
+await v.waitForSelector(".result");
+await v.locator(".result").first().click();
 await v.waitForSelector("#person:not(.hidden)");
+assert.ok(await v.isVisible("#checkin"), "from a search list, staff still tap Check in");
 assert.equal(await v.textContent("#name"), "Kags Molefe");
 assert.equal(await v.textContent("#allergy"), "Peanuts");
 await v.waitForSelector("#photo:not(.hidden)");
@@ -121,8 +128,8 @@ assert.ok(await v.isHidden("#checkin"));
 assert.ok(await v.isHidden("#undo"), "volunteer has no undo");
 await v.screenshot({ path: path.join(OUT, "checkin-done.png"), fullPage: true });
 await v.click("#next");
-await v.fill("#q", "neo"); await v.press("#q", "Enter");
-await v.waitForSelector(".result");
+await v.fill("#q", "neo");
+await v.waitForFunction(() => document.querySelectorAll(".result").length === 2);
 assert.equal(await v.locator(".result").count(), 2);
 await v.locator(".result").first().click();
 await v.waitForSelector("#dup:not(.hidden)");
@@ -135,25 +142,45 @@ const neo = (await call("/rest/v1/registrations?select=id&registration_number=eq
 const direct = await call("/rest/v1/rpc/check_in", { method: "POST", token: volTok, body: { registration_id: neo.id } });
 assert.equal(direct.status, 403); console.log("volunteer direct check_in on duplicate:", direct.status, direct.data.hint);
 
-// ---- 3. scan the pass QR with a fake camera ----
+// ---- 3. scan mode with a fake camera: auto check-in, camera comes back, no re-read ----
 await v.click("#next");
-const dataUrl = "data:image/png;base64," + qrPng.toString("base64");
+const toUrl = (png) => "data:image/png;base64," + png.toString("base64");
 await v.evaluate((src) => {
+  window.__qr = src; // the test swaps what the "camera" shows
   navigator.mediaDevices.getUserMedia = async () => {
-    const img = new Image(); img.src = src; await img.decode();
     const c = document.createElement("canvas"); c.width = 640; c.height = 480;
     const g = c.getContext("2d");
-    setInterval(() => { g.fillStyle = "#777"; g.fillRect(0, 0, 640, 480); g.drawImage(img, 170, 90, 300, 300); }, 50);
+    const img = new Image();
+    setInterval(() => {
+      if (img.src !== window.__qr) img.src = window.__qr;
+      g.fillStyle = "#777"; g.fillRect(0, 0, 640, 480);
+      if (img.complete && img.naturalWidth) g.drawImage(img, 170, 90, 300, 300);
+    }, 50);
     return c.captureStream(15);
   };
-}, dataUrl);
+}, toUrl(qrPng));
 await v.click("#scan");
 await v.waitForSelector("#person:not(.hidden)", { timeout: 15000 });
 assert.equal(await v.textContent("#number"), "YSA-2026-000004");
 assert.ok(await v.isHidden("#video"), "camera stopped after a scan");
 console.log("scan OK, decoder:", await v.evaluate(() => ("BarcodeDetector" in window ? "BarcodeDetector" : "jsQR")));
-await v.click("#checkin");
+await v.waitForFunction(() => /Hand over/.test(document.getElementById("action-msg").textContent));
 await v.waitForFunction(() => document.getElementById("counter").textContent === "2 / 4 checked in");
+assert.ok(await v.isHidden("#checkin"), "no tap needed after a scan");
+await v.screenshot({ path: path.join(OUT, "scan-auto-checkin.png"), fullPage: true });
+assert.equal(await v.textContent("#next"), "Scan next person");
+await v.click("#next");
+await v.waitForSelector("#video:not(.hidden)");
+await v.waitForTimeout(2500);
+assert.ok(await v.isHidden("#person"), "same pass still in view is not read again");
+// next participant: a possible duplicate is shown, not checked in
+await v.evaluate((src) => { window.__qr = src; }, toUrl(neoQrPng));
+await v.waitForSelector("#person:not(.hidden)", { timeout: 15000 });
+assert.equal(await v.textContent("#number"), "YSA-2026-000002");
+await v.waitForFunction(() => /possible duplicate/i.test(document.getElementById("action-msg").textContent));
+assert.ok(await v.isHidden("#checkin"));
+assert.equal(await v.textContent("#counter"), "2 / 4 checked in");
+await v.screenshot({ path: path.join(OUT, "scan-duplicate.png"), fullPage: true });
 // pass page now shows checked in
 await p.goto(`${BASE}/pass?t=${lesedi.pass_token}`);
 await p.waitForSelector("#pass:not(.hidden)");
@@ -162,7 +189,9 @@ assert.equal(await p.textContent("#state"), "Checked in. Welcome!");
 // ---- 4. organiser: duplicate override + undo ----
 const o = await newPage();
 await signIn(o, "organiser@example.test");
-await o.fill("#q", "YSA-2026-000002"); await o.press("#q", "Enter");
+await o.fill("#q", "YSA-2026-000002");
+await o.waitForSelector(".result");
+await o.locator(".result").first().click();
 await o.waitForSelector("#dup:not(.hidden)");
 assert.equal(await o.textContent("#checkin"), "Check in anyway");
 await o.click("#checkin");

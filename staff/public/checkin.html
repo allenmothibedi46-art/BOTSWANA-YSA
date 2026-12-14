@@ -30,8 +30,7 @@
       <video id="video" class="hidden" muted playsinline></video>
       <p id="scan-msg" class="small" role="status"></p>
       <form id="search" class="row">
-        <input id="q" type="search" placeholder="Name, phone or YSA number" autocomplete="off" minlength="3" required>
-        <button type="submit" class="secondary">Search</button>
+        <input id="q" type="search" placeholder="Or type a name, phone or YSA number" autocomplete="off" enterkeyhint="search">
       </form>
       <p id="results-msg" class="muted small" role="status"></p>
       <ul id="results" class="results"></ul>
@@ -48,6 +47,7 @@
         </div>
       </div>
       <p id="state" class="state"></p>
+      <p id="action-msg" class="small" role="alert"></p>
       <div id="dup" class="warn hidden">
         <strong>Possible duplicate registration.</strong>
         <span id="dup-text"></span>
@@ -58,7 +58,6 @@
         <dt>Dietary needs</dt><dd id="diet"></dd>
         <dt>Emergency contact</dt><dd id="emergency"></dd>
       </dl>
-      <p id="action-msg" class="small" role="alert"></p>
       <div class="row">
         <button id="checkin" type="button">Check in</button>
         <button id="undo" class="secondary hidden" type="button">Undo check-in</button>

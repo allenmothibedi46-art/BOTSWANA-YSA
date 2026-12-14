@@ -93,3 +93,5 @@
   tests the camera on real phones.
 - User approved: 3 fake rows added to LIVE for a phone test (YSA-TEST-0001..0003, stake "TEST",
   0002/0003 share a name). **Delete them before tags are printed** (user approval needed for the delete).
+- Android phone test OK (user deployed the branch from WSL via the fork remote). Changes from feedback
+  in D-019. Next: user redeploys + retests; confirm the search-tap rule; delete the 3 live TEST rows.

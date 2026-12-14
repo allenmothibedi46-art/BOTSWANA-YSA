@@ -157,3 +157,14 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   (26 rows share a phone vs 12 by name on live, families share phones).
 - Tests: `pnpm test` 8/8, `pnpm test:db` 13/13, `node staff/tests/e2e-checkin.mjs` (browser, fake camera) OK.
 - **Decided by:** user (build these two pages), agent (design).
+
+### D-019 · 2026-12-14 · Check-in desk: scan mode, live search, auto check-in on scan
+- User tested on Android (pass on laptop screen, phone camera): scanning fast. User asked:
+  scan mode stays on for the next person; search without pressing Search; no Check in tap when there
+  are no duplicates. User will clean up duplicates.
+- **Decision:** after a scan the person is checked in automatically (unless already checked in or a
+  possible duplicate); "Scan next person" reopens the camera; the same pass is ignored for 10 s.
+  Results appear while typing (3+ characters). **From a search list, staff still tap Check in**
+  [agent proposal, user to confirm]: a wrong tap on a similar name can't be undone by a volunteer.
+- Tests: e2e (scan auto check-in, camera returns, no re-read, duplicate not auto-checked-in) OK.
+- **Decided by:** user (behaviour), agent (search-tap exception).
