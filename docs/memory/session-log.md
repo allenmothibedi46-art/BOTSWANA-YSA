@@ -124,3 +124,10 @@
 - Still open: photos for the 20 added people (Q-017b); spellings Caiphus/Pitlagano (Q-017c); pairing rule
   check (Q-018a); iPhone test (Wed); rooms printout; rls_auto_enable + leaked-password protection; PR to the
   author's repo when done.
+
+## 2026-12-14 (night, cloud session) · Deploy check
+- Live staff site (ysa-staff.jmoremong.workers.dev) checked file by file against `staff/public` at
+  `main` (ee7af50): all HTML, JS and CSS identical. The handoff worry (old `phone-test` deploy) is cleared.
+- Live DB (read-only): 241 people, 230 verified, 0 emails sent, 0 checked in, 20 gender unconfirmed,
+  229 people in room pairs, 3 staff.
+- Next: test pass email to the user's own address, then the batches.
