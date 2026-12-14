@@ -91,3 +91,5 @@
 - Built pass page + check-in page (D-018) and the draft duplicate-guard migration (not applied).
   Read-only live count: 227 registrations. Next: user reviews, approves migration (Q-013a), deploys from WSL,
   tests the camera on real phones.
+- User approved: 3 fake rows added to LIVE for a phone test (YSA-TEST-0001..0003, stake "TEST",
+  0002/0003 share a name). **Delete them before tags are printed** (user approval needed for the delete).
