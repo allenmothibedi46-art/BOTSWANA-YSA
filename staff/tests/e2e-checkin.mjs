@@ -29,6 +29,10 @@ async function user(email) {
 
 // ---- fake data ----
 execSync("pnpm exec supabase db reset", { cwd: REPO, stdio: "ignore" });
+// The duplicate guard is NOT on live (user skipped it); load the draft locally so the page's
+// duplicate handling (still in checkin.js, inactive without it) keeps being tested.
+execSync("docker exec -i supabase_db_BOTSWANA-YSA psql -U postgres -v ON_ERROR_STOP=1 -q",
+  { cwd: REPO, input: fs.readFileSync(path.join(REPO, "supabase/drafts/checkin_duplicate_guard.sql")) });
 const orgId = await user("organiser@example.test");
 const volId = await user("volunteer@example.test");
 await call("/rest/v1/staff", { key: SERVICE, method: "POST", body: [{ user_id: orgId, role: "organiser" }, { user_id: volId, role: "volunteer" }] });
@@ -37,7 +41,7 @@ const people = [
   ["test neo  dube", null, "YSA-2026-000003"], ["Lesedi Phiri", null, "YSA-2026-000004"],
 ];
 for (const [i, [full_name, preferred_name, registration_number]] of people.entries()) {
-  const r = await call("/rest/v1/registrations", { method: "POST", prefer: "return=minimal", body: {
+  const r = await call("/rest/v1/registrations", { key: SERVICE, method: "POST", prefer: "return=minimal", body: {
     full_name, preferred_name, registration_number, phone: `+267 71 000 00${i}`, dob: "2000-01-01",
     email: `p${i}@example.test`, payment_reference: "FAKE", branch_ward: "Test Ward", stake: "Gaborone Stake",
     allergy: i === 0 ? "Peanuts" : "None", diet: "None", emergency_name: "Test Parent", emergency_phone: "+267 72 000 000",

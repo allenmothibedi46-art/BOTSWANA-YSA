@@ -60,16 +60,17 @@ before(async () => {
     body: { user_id: org.user.id, role: "organiser" },
   });
   assert.equal(ins.status, 201, JSON.stringify(ins.data));
-  // Fake participants, inserted the way the public form does (anon INSERT).
+  // Fake participants. Public registration is closed (migration 20261214120000): added as service role.
   for (const [i, name] of ["Test Kagiso Molefe", "Test Neo Dube", "Test Lesedi Phiri"].entries()) {
     const r = await call("/rest/v1/registrations", {
+      key: SERVICE,
       method: "POST",
       body: {
         full_name: name, registration_number: `YSA-2026-00000${i}`, phone: `+267 71 000 00${i}`,
         dob: "2000-01-01", email: `p${i}@example.test`, payment_reference: "FAKE",
         branch_ward: "Test Ward", stake: "Test Stake", allergy: "None", diet: "None",
       },
-      prefer: "return=minimal", // anon cannot read rows back, like the live form
+      prefer: "return=minimal",
     });
     assert.equal(r.status, 201, JSON.stringify(r.data));
   }
@@ -77,8 +78,26 @@ before(async () => {
   regs = all.data;
 });
 
-test("public form can still register (anon insert)", () => {
-  assert.equal(regs.length, 3, "3 fake registrations inserted by anon");
+test("registration is closed: visitors and signed-in accounts cannot register or upload", async () => {
+  const body = { full_name: "Test Late Person", registration_number: "YSA-2026-999999" };
+  const anon = await call("/rest/v1/registrations", { method: "POST", body, prefer: "return=minimal" });
+  assert.equal(anon.status, 401, JSON.stringify(anon.data));
+  assert.match(anon.data.message, /Registration for the YSA Conference 2026 is closed/);
+  const org = await call("/rest/v1/registrations", { method: "POST", body, token: tok.org, prefer: "return=minimal" });
+  assert.equal(org.status, 403);
+  for (const bucket of ["profile-photos", "payment-proofs", "bishop-endorsements"]) {
+    const up = await fetch(`${API}/storage/v1/object/${bucket}/test/late.png`, {
+      method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "image/png" },
+      body: new Uint8Array([137, 80, 78, 71]),
+    });
+    assert.ok(up.status >= 400, `${bucket} upload refused (${up.status})`);
+  }
+  const count = await asService("/rest/v1/registrations?select=id");
+  assert.equal(count.data.length, 3, "nothing was added");
+});
+
+test("pass tokens exist and are distinct", () => {
+  assert.equal(regs.length, 3);
   for (const r of regs) assert.match(r.pass_token, /^[0-9a-f]{32}$/);
   assert.equal(new Set(regs.map((r) => r.pass_token)).size, 3, "tokens are distinct");
 });
@@ -180,39 +199,6 @@ test("pass page: anon gets exactly one pass by token, nothing by guessing", asyn
   assert.deepEqual((await rpc("get_pass", { token: "0".repeat(32) })).data, []);
   assert.deepEqual((await rpc("get_pass", { token: "%" })).data, []);
   assert.deepEqual((await rpc("get_pass", { token: regs[2].registration_number })).data, []);
-});
-
-test("possible duplicate: volunteer is refused, organiser can check in (migration 20261214090000)", async () => {
-  // Same name as regs[1] ("Test Neo Dube"), different case and spacing.
-  const r = await call("/rest/v1/registrations", {
-    method: "POST",
-    body: {
-      full_name: "  test NEO   dube ", registration_number: "YSA-2026-000009", phone: "+267 71 000 009",
-      dob: "2000-01-01", email: "dup@example.test", payment_reference: "FAKE",
-      branch_ward: "Test Ward", stake: "Test Stake",
-    },
-    prefer: "return=minimal",
-  });
-  assert.equal(r.status, 201, JSON.stringify(r.data));
-  const dups = await rpc("checkin_duplicates", { registration_id: regs[1].id }, tok.vol);
-  assert.equal(dups.status, 200);
-  assert.deepEqual(dups.data.map((d) => d.registration_number), ["YSA-2026-000009"]);
-  assert.ok(!("pass_token" in dups.data[0]) && !("email" in dups.data[0]), "check-in fields only");
-  assert.deepEqual((await rpc("checkin_duplicates", { registration_id: regs[2].id }, tok.vol)).data, []);
-  assert.equal((await rpc("checkin_duplicates", { registration_id: regs[1].id }, tok.out)).status, 403);
-  assert.equal((await rpc("checkin_duplicates", { registration_id: regs[1].id })).status, 401);
-
-  const vol = await rpc("check_in", { registration_id: regs[1].id }, tok.vol);
-  assert.equal(vol.status, 403);
-  assert.equal(vol.data.hint, "possible_duplicate");
-  const notDup = await rpc("check_in", { registration_id: regs[2].id }, tok.vol);
-  assert.equal(notDup.status, 200, "volunteer still checks in people without a duplicate");
-  const org = await rpc("check_in", { registration_id: regs[1].id }, tok.org);
-  assert.equal(org.status, 200);
-  assert.equal(org.data[0].card.checked_in, true);
-  const again = await rpc("check_in", { registration_id: regs[1].id }, tok.vol);
-  assert.equal(again.status, 200, "already checked in: volunteer sees the card, nothing changes");
-  assert.equal(again.data[0].already_checked_in, true);
 });
 
 test("removed volunteer loses access", async () => {

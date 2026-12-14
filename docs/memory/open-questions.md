@@ -95,3 +95,14 @@ b) Real-phone test needed: camera on iPhone Safari (jsQR path) and Android Chrom
 c) Search is not whitespace-tolerant: a name stored with a double space is not found by "first last"
    (searching one name works). Fix in `staff_find` later if it matters.
 d) Participants get the pass link only once emails are built (plan item 5). Until then, the desk searches by name.
+
+### Q-014 · Duplicates (2026-12-14, read-only check)
+All 6 pairs have the same name, phone and email: the same person registered twice. In every pair BOTH records
+have a payment proof and an endorsement. Open: did these people pay twice (refund?) or re-upload the same proof?
+Proposal [agent]: keep the earliest record, move the other to a backup table (reversible), before tags print
+and before pass emails go out. Needs user approval per pair.
+
+### Q-015 · Staff accounts page
+Build a way for organisers to add volunteers/organisers. Supabase's built-in email only sends to project team
+members, so invites by email need custom SMTP [assumption, check docs]; alternative: organiser sets a temporary
+password. User's own organiser account (Q-010d) still open.

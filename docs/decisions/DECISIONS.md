@@ -168,3 +168,25 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   : a wrong tap on a similar name can't be undone by a volunteer.
 - Tests: e2e (scan auto check-in, camera returns, no re-read, duplicate not auto-checked-in) OK.
 - **Decided by:** user (behaviour), agent (search-tap exception).
+
+### D-020 · 2026-12-14 · Tags: no help line; outside units as typed; write-in box
+- Help line dropped (number unknown). Stakes outside the 4 Botswana units print as typed (tidied case),
+  e.g. "Pretoria South Africa Mission", and share one pile after the official units. Answers that are only
+  "District" / "Stake" (9 on live) print a "Unit:" box to fill in by hand, last pile. "Stake" treated like
+  "District" [assumption]. Tag size: someone else decides. **Decided by:** user; agent (layout).
+
+### D-021 · 2026-12-14 · Public registration closed in the database (applied to live)
+- Migration 20261214174849: trigger refuses inserts from anon/authenticated with "Registration for the YSA
+  Conference 2026 is closed. Please contact the organisers."; anon insert policy and the 7 anonymous upload
+  policies dropped (closes Q-002d). The author's registration page is unchanged (we can't deploy it): a
+  visitor sees an upload error or the closed message. Walk-ins: added by the agent on request (database role).
+- Verified on live: public insert → 401 with the message; anonymous upload → refused; 227 rows.
+- **Decided by:** user (close it), agent (mechanism).
+
+### D-022 · 2026-12-14 · No database duplicate guard; duplicates are cleaned up instead
+- User skipped the guard; draft kept in `supabase/drafts/` (not a migration). The page still shows a warning
+  if the function ever exists. Supersedes the database part of D-018. **Decided by:** user.
+
+### D-023 · 2026-12-14 · Pass emails sent from the conference Gmail (supersedes D-011)
+- A conference Gmail account sends the pass emails; its owner will send the app password (to be stored as a
+  Supabase secret, never in the repo or chat). **Decided by:** user.

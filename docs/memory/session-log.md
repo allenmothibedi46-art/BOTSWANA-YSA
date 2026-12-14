@@ -97,3 +97,5 @@
   in D-019. Next: user redeploys + retests; confirm the search-tap rule; delete the 3 live TEST rows.
 - User retested on Android: all good; keep the tap for search (D-019 confirmed). The 3 live TEST rows were
   deleted (user-approved with the insert); live back to 227 rows, 0 checked in.
+- Tags updated (D-020). Registration closed on live (D-021). Duplicate guard skipped (D-022). Emails from the
+  conference Gmail (D-023), waiting for the app password. Next: duplicates (Q-014), staff page (Q-015), emails.

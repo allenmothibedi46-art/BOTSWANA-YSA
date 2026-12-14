@@ -1,3 +1,5 @@
+-- NOT USED: user chose to skip this (2026-12-14) and clean up duplicates instead. Kept for reference only;
+-- move into supabase/migrations with a new timestamp if it is ever wanted. Original header:
 -- DRAFT, not applied to live. Needs the user's approval (CLAUDE.md §4).
 -- Enforces D-017 in the database instead of only in the page: when a registration looks like a
 -- duplicate (another registration with the same name), a volunteer cannot check it in; an
