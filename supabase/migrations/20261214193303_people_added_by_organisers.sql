@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- People added by organisers (D-028): verified attendees who never registered (registration is closed), plus
 -- corrections to anyone's details. Their details are captured when they arrive. Gender can be marked
 -- "not confirmed": the room pairs page points those people out (user, 2026-12-14).

@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- Backup table for registrations removed when duplicates are merged (Q-014). Rows are copied here
 -- unchanged before they are deleted, so a merge can be undone. Private schema: not reachable through the
 -- website API; no grants to anon/authenticated.

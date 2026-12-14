@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- Staff accounts page (Q-015): organisers see who has access. Accounts are created by the Edge Function
 -- create-staff (temporary password, user's choice 2026-12-14); roles still change only via set_staff_role.
 CREATE FUNCTION public.staff_list()

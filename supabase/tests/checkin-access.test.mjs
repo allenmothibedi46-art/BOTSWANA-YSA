@@ -74,7 +74,7 @@ before(async () => {
     });
     assert.equal(r.status, 201, JSON.stringify(r.data));
   }
-  // Only verified attendees can be checked in (migration 20261214215000): these three are verified.
+  // Only verified attendees can be checked in (migration 20261214192654): these three are verified.
   const v = await asService("/rest/v1/registrations?full_name=like.Test*", { method: "PATCH", body: { verified: true }, prefer: "return=minimal" });
   assert.equal(v.status, 204, JSON.stringify(v.data));
   const all = await asService("/rest/v1/registrations?select=*&order=registration_number");

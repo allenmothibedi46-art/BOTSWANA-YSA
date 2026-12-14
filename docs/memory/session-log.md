@@ -111,3 +111,10 @@
 - Next: user sends the verified list; then approvals for live (migrations, merge, functions, secrets).
 - Verified list matched (scratchpad only, no names committed). Built: add/edit person page, gender-confirmed
   flag shown on rooms page and check-in card (migration 20261214240000). Tests: unit 19, DB 25, browser 4.
+- LIVE (user-approved 2026-12-14): 6 migrations applied (files renamed to live versions 20261214192559…193303);
+  verified list loaded (216 registrations ticked, 2 names corrected, 20 people added with gender unconfirmed);
+  6 duplicate pairs merged (backups in private.removed_registrations): 241 people, 230 verified.
+  Functions create-staff and send-passes deployed. GMAIL_USER secret NOT set yet (Supabase's key form paused):
+  user sets it in the dashboard. Security advisor: nothing new; old items rls_auto_enable + leaked-password
+  protection still open (Q-011e).
+- Next: user sets GMAIL_USER, deploys staff site from WSL, sends a test email to themselves.

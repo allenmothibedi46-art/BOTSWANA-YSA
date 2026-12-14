@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- Verified attendees (Q-017, D-025): only people on the organisers' confirmed list get a pass email,
 -- a name tag, a room pair and check-in. Organisers switch it per person; it changes often.
 ALTER TABLE public.registrations

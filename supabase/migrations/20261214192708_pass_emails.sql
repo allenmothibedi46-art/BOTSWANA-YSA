@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- Pass emails (plan item 5, D-023): track who was sent their pass link so a re-run never sends twice.
 -- Written only by the Edge Function send-passes (service role). Organisers see counts.
 -- Only verified attendees are emailed (D-025); counts are among verified people.

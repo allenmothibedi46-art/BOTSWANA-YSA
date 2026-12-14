@@ -1,4 +1,4 @@
--- DRAFT, not applied to live yet: needs the user's approval (CLAUDE.md §4).
+-- APPLIED to live 2026-12-14 (user-approved).
 -- Room pairs (Q-018, D-026). No hotel room data: people are paired (women with women, men with men),
 -- the pairs are printed, and room numbers are written in by hand at the hotel. One person may be alone.
 -- Only verified attendees. Organisers only; all changes go through the functions below.

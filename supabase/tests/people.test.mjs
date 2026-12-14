@@ -1,4 +1,4 @@
-// Tests for migration 20261214240000 (people added by organisers, editing details).
+// Tests for migration 20261214193303 (people added by organisers, editing details).
 // LOCAL Supabase stack only, fake data only (CLAUDE.md §5).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";

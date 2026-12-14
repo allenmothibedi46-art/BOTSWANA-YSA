@@ -1,5 +1,5 @@
 -- One-off data change (Q-014): merge duplicate registrations. Run only with the user's approval, after
--- migration 20261214200000 (backup table). Contains no personal data; it finds the pairs itself.
+-- migration 20261214192559 (backup table). Contains no personal data; it finds the pairs itself.
 --
 -- A duplicate = same full name (case and spaces ignored). For each pair:
 --   keep   = the LATER registration (latest photo and latest answers; user, 2026-12-14)

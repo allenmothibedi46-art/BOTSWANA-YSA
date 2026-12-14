@@ -1,4 +1,4 @@
-// Tests for migrations 20261214215000 (verified attendees) and 20261214230000 (room pairs).
+// Tests for migrations 20261214192654 (verified attendees) and 20261214192840 (room pairs).
 // LOCAL Supabase stack only, fake data only (CLAUDE.md §5).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
