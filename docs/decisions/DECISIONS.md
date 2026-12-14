@@ -230,3 +230,19 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   unverified); Katlo/Charity Katso Bokitla, Angelina Mabe (registered ward), Kristine, Thato are the same
   people; two names corrected to the official names. Registered people not on the list stay unverified.
 - **Decided by:** user (rules and answers), agent (design).
+
+### D-029 · 2026-12-14 · Staff app and pass page redesign; no sign-in flash
+- **Why:** user: "plain, not modern, dull colours, no icons, doesn't seem responsive"; pages flashed the
+  sign-in page between pages. User chose the bigger scope (full redesign).
+- **Design** [agent proposal, user to judge on screenshots]: colours from the Botswana flag (sky blue, black
+  band edged in white as the signature stripe, navy for actions), sand for "needs attention", green for
+  checked in. Bricolage Grotesque headings + Poppins text, Lucide icons (sprite in `img/icons.svg`, ISC),
+  all copied into the repo (D-015, no CDN). Phone: navy top bar with back + account button; laptop: sidebar.
+  Flat bordered panels, no shadows. Page shell generated identically on every page.
+- **Flash fix:** `js/role.js` (runs before drawing) reads the role remembered for the browser tab
+  (sessionStorage) so the page draws in the right state at once; auth.js still checks the role with the
+  database every load and reloads if it changed. Display only: the database rules (RLS/functions) are unchanged.
+  Pages that open one record stay blank until it is loaded (no empty-form flash).
+- **Unchanged on purpose:** printed name tag (pinned to its old styles; layout verified identical to before
+  by measurement), room-pair printout, all element IDs, every database call.
+- **Decided by:** user (scope, direction), agent (design).

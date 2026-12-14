@@ -12,7 +12,7 @@
 .who.sel { outline: 3px solid var(--navy); outline-offset: 1px; background: var(--sky-soft); }
 .alone { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .alone button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
-.picked { position: sticky; top: 76px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+.picked { position: sticky; top: 88px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   background: var(--sand-soft); color: var(--sand-ink); border-left: 4px solid var(--sand); border-radius: var(--r-ctl); padding: 10px 12px; }
 @media (min-width: 960px) { .picked { top: 12px; } }
 .picked span { flex: 1 1 240px; font-weight: 500; }

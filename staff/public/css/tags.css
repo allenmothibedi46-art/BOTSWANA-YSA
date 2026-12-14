@@ -2,11 +2,11 @@
 :root { --tag-w: 100mm; --tag-h: 140mm; }
 /* The tag keeps its own look (D-017/D-024), independent of the app's design system (D-029). */
 .tag { --blue: #1e4fc2; --ink: #141414; --muted: #5b5b5b; font-family: Poppins, system-ui, sans-serif; color: var(--ink); line-height: normal; }
-.tag h2 { margin: 0 0 10px; font-family: inherit; color: inherit; letter-spacing: normal; }
+.tag h2 { margin: 0.83em 0; font-size: 1.5em; font-family: inherit; color: inherit; letter-spacing: normal; } /* browser defaults, as before */
 .tag p { margin: 1em 0; }
 
 .tags-main { gap: 12px; }
-.toolbar { position: sticky; top: 76px; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+.toolbar { position: sticky; top: 88px; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
   padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); }
 @media (min-width: 960px) { .toolbar { top: 12px; } }
 .toolbar label:not(.check) { display: flex; align-items: center; gap: 8px; }

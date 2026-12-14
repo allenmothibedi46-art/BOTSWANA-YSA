@@ -22,7 +22,7 @@ video { display: block; width: 100%; max-height: 58vh; border-radius: 16px; back
 .who-block { min-width: 0; }
 .photo { width: 92px; height: 116px; object-fit: cover; border-radius: 14px; flex: none; background: var(--bg); }
 .person h1 { margin: 0 0 2px; font-size: clamp(26px, 7vw, 34px); overflow-wrap: anywhere; }
-.ids .sep::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 8px 3px; border-radius: 50%; background: var(--line); vertical-align: middle; }
+.ids .sep { display: block; }
 
 .state { display: inline-flex; margin: 16px 0 4px; padding: 6px 14px; border-radius: 999px; background: var(--sand-soft); color: var(--sand-ink); font-weight: 500; }
 .state.done { background: var(--green-soft); color: var(--green); }
@@ -40,3 +40,4 @@ video { display: block; width: 100%; max-height: 58vh; border-radius: 16px; back
 .actions .big-btn { grid-column: 1 / -1; min-height: 60px; font: 700 19px/1.2 var(--display); }
 .actions > :not(.big-btn) { width: 100%; }
 @media (max-width: 380px) { .facts > div { grid-template-columns: 1fr; gap: 2px; } }
+#number, #phone { white-space: nowrap; }

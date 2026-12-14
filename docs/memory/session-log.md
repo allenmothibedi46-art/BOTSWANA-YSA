@@ -141,3 +141,10 @@
 - Pre-send check (read-only): of 230 verified, 209 will get an email; 20 have no email (probably the people
   added by organisers [assumption]) and 1 has a badly formatted address. The batch skips these 21. 8 addresses
   are shared by more than one person (each person gets their own email).
+- User sent the pass emails: live shows 209 sent, 0 failed, 0 left (20:38–20:41 UTC). Bounces would arrive
+  in the user's Gmail inbox.
+- Redesign of the staff app + pass page (D-029), on branch `claude/pensive-davinci-ntxoco`, NOT deployed.
+  Fixed along the way: sideways scrolling on phones (verify, emails, check-in), sticky search bar covering
+  list rows, empty-form flash on Edit details. Tests: unit 19/19, browser 4/4 (local stack, fake data).
+- Next: user reviews screenshots; if happy, deploys from WSL (`pnpm run deploy:staff` from this branch)
+  and checks on a real phone (iPhone too) before Thursday.
