@@ -1,7 +1,46 @@
-main { max-width: 420px; margin: 10vh auto; }
-h1 { margin: 0 0 20px; font-weight: 800; }
-form { display: grid; gap: 14px; }
-label { display: grid; gap: 6px; font-weight: 500; }
-nav { display: grid; gap: 10px; margin: 16px 0 24px; }
-nav a { display: block; padding: 14px 16px; border-radius: 10px; background: var(--bg); color: var(--ink);
-  font-weight: 500; text-decoration: none; }
+/* Sign-in and home. Which one shows is decided before drawing (js/role.js sets html[data-role]). */
+html[data-auth=pending] #signin-screen, html[data-auth=pending] #menu { visibility: hidden; }
+html[data-role] #signin-screen { display: none; }
+html:not([data-role]) #menu { display: none; }
+
+/* ---------- sign-in ---------- */
+.signin-screen { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+.signin-art { position: relative; padding: 40px 24px 56px; background: var(--sky); color: var(--navy); overflow: hidden; }
+.signin-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: var(--stripe); }
+.art-title { margin: 0 0 12px; font: 800 clamp(32px, 9vw, 64px)/0.98 var(--display); letter-spacing: -0.02em; }
+.art-sub { margin: 0; font-weight: 500; font-size: 15px; }
+.signin-panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; }
+.signin-panel form { margin-top: 18px; }
+.signin-panel button[type=submit] { min-height: 52px; font-size: 17px; }
+@media (min-width: 900px) {
+  .signin-screen { grid-template-rows: 1fr; grid-template-columns: 1.1fr 1fr; }
+  .signin-art { display: flex; flex-direction: column; justify-content: flex-end; padding: 56px; }
+  .signin-art::after { top: 0; left: auto; width: 22px; height: auto; background: var(--stripe-v); }
+  .signin-panel { align-self: center; padding: 48px; }
+}
+
+/* ---------- home ---------- */
+.hero { position: relative; padding: 22px 22px 30px; border-radius: var(--r-panel); background: var(--navy); color: #fff; overflow: hidden; }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--stripe); }
+.hello { margin: 0 0 6px; font: 700 18px/1.2 var(--display); color: var(--sky); }
+.hero-count { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero-count strong { font: 800 clamp(48px, 14vw, 76px)/1 var(--display); letter-spacing: -0.03em; }
+.hero-count span { font-size: 17px; color: #d6e3f0; }
+.bar-track { height: 8px; margin: 14px 0 12px; border-radius: 99px; background: rgb(255 255 255 / 14%); overflow: hidden; }
+.bar-fill { width: 0; height: 100%; border-radius: 99px; background: var(--sky); transition: width .6s ease-out; }
+.hero-sub { margin: 0; font-size: 14px; color: #b9cde0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.tile { display: flex; align-items: center; gap: 14px; padding: 16px; min-height: 84px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.tile:hover { border-color: var(--sky); background: #fbfdff; }
+.tile > svg { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: var(--sky-soft); color: var(--sky-ink); }
+.tile span { display: grid; gap: 2px; }
+.tile strong { font-weight: 500; }
+.tile small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.tile.primary { background: var(--sky); border-color: var(--sky); grid-column: 1 / -1; min-height: 96px; }
+.tile.primary > svg { background: var(--navy); color: #fff; }
+.tile.primary strong { font: 700 20px/1.2 var(--display); color: var(--navy); }
+.tile.primary small { color: var(--navy); }
+.tile.primary:hover { background: #86b6e1; }
+@media (min-width: 960px) { .tile.primary { grid-column: auto; } }

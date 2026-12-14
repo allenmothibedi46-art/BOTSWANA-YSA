@@ -2,49 +2,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>YSA 2026 · Pass emails</title>
+  <meta name="theme-color" content="#0f2b46">
+  <title>Pass emails · YSA 2026 staff</title>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/forms.css">
+  <script src="js/role.js"></script>
   <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
   <script src="config.js" defer></script>
   <script type="module" src="js/emails.js"></script>
 </head>
 <body>
-  <main>
-    <p><a href="./">← Back</a></p>
-    <section class="card">
+<div class="shell">
+  <header class="topbar">
+    <a class="back" href="./" aria-label="Back to Home"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-back"/></svg></a>
+    <p class="title">Pass emails</p>
+    <button class="me" id="me" type="button" aria-label="Account" aria-expanded="false" aria-controls="me-menu"><span data-me-initial></span></button>
+    <div id="me-menu" class="menu-pop hidden">
+      <p data-me-email></p>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+      <button type="button" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button>
+    </div>
+  </header>
+  <aside class="side">
+    <a class="brand" href="./"><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></a>
+    <nav aria-label="Pages">
+      <a href="./"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-home"/></svg> Home</a>
+      <a href="checkin"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Check-in desk</a>
+      <a href="verify" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-verify"/></svg> Verified attendees</a>
+      <a href="tags" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-tags"/></svg> Name tags</a>
+      <a href="rooms" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-rooms"/></svg> Room pairs</a>
+      <a href="emails" data-role-only="organiser" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-mail"/></svg> Pass emails</a>
+      <a href="staff" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-staff"/></svg> Staff accounts</a>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+    </nav>
+    <div class="foot"><span data-me-email></span><button type="button" class="small" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button></div>
+  </aside>
+  <main class="content">
+    <header class="page-head">
       <h1>Pass emails</h1>
-      <p id="counts" class="small" role="status">Loading…</p>
-      <p class="muted small">Each registration gets one email with its own pass link, from the conference Gmail.
-        Nobody is emailed twice. Gmail allows about 500 emails a day for the whole account (fewer for new
-        accounts), so send in parts.</p>
-    </section>
-    <section class="card">
-      <h2>1. Send a test to yourself</h2>
+      <p>Each verified attendee with an email address gets one email with their own pass link. Nobody is emailed twice.</p>
+    </header>
+    <div class="summary"><p id="counts" role="status">Loading…</p></div>
+    <section class="card step">
+      <h2>Send a test to yourself</h2>
       <form id="test">
         <label>Your email <input id="test-to" type="email" required></label>
-        <button type="submit" class="secondary">Send test email</button>
-        <p class="muted small">Uses a made-up participant; no real data.</p>
+        <p class="muted small">Uses a made-up participant, so no real data is sent.</p>
+        <button type="submit" class="secondary"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-send"/></svg> Send test email</button>
         <p id="test-msg" class="small" role="status"></p>
       </form>
     </section>
-    <section class="card">
-      <h2>2. Send to participants</h2>
+    <section class="card step">
+      <h2>Send to participants</h2>
       <form id="send">
         <label>How many now
           <select id="how-many">
-            <option value="10">10 (a small first check)</option>
+            <option value="10">10, as a small first check</option>
             <option value="100">100</option>
-            <option value="250">Up to 250</option>
+            <option value="250">Everyone left (up to 250)</option>
           </select>
         </label>
-        <button id="send-btn" type="submit">Send</button>
-        <button id="stop" class="secondary hidden" type="button">Stop after this batch</button>
+        <p class="muted small">Gmail allows about 500 emails a day for the whole account, including your own mail.</p>
+        <div class="row">
+          <button id="send-btn" type="submit"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-send"/></svg> Send pass emails</button>
+          <button id="stop" class="secondary hidden" type="button">Stop after this batch</button>
+        </div>
         <p id="send-msg" class="small" role="status"></p>
       </form>
     </section>
   </main>
+</div>
 </body>
 </html>

@@ -102,7 +102,7 @@ assert.equal(await o.locator("#list li").count(), 1);
 await o.screenshot({ path: path.join(OUT, "verify.png"), fullPage: true });
 
 // ---- Add a person who did not register (gender not confirmed) ----
-await o.click("text=+ Add a person who did not register");
+await o.click("text=Add a person who did not register");
 await o.waitForURL((u) => u.pathname === "/person");
 await o.fill("input[name=full_name]", "Test Walk In");
 await o.selectOption("select[name=gender]", "Female");

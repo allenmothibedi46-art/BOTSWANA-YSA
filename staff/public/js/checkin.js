@@ -2,7 +2,7 @@
 // staff_find / check_in / checkin_counts / undo_check_in / checkin_duplicates; this page only
 // decides what to show. Participant text goes in with textContent only.
 import { db } from "./supabase.js";
-import { requireRole, signOut } from "./auth.js";
+import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
 import { parseScan } from "./scan-text.js";
 import { startScanner } from "./camera.js";
@@ -12,8 +12,6 @@ const staff = await requireRole("organiser", "volunteer");
 const isOrganiser = staff.role === "organiser";
 // A photo the browser can't show (e.g. iPhone HEIC in Chrome) is hidden instead of a broken image.
 $("photo").addEventListener("error", () => $("photo").classList.add("hidden"));
-$("who").textContent = `${staff.email} (${staff.role})`;
-$("signout").addEventListener("click", signOut);
 
 // ---- Counter ----------------------------------------------------------------------------------
 async function refreshCount() {

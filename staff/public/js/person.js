@@ -15,6 +15,7 @@ const params = new URLSearchParams(location.search);
 const id = params.get("id");
 const backTo = params.get("back") === "checkin" ? "checkin" : "verify";
 $("back").href = backTo;
+$("back").setAttribute("aria-label", backTo === "checkin" ? "Back to the check-in desk" : "Back to Verified attendees");
 $("units").replaceChildren(...UNITS.map((u) => { const o = document.createElement("option"); o.value = u.name; return o; }));
 function setMsg(text, kind = "") { $("msg").textContent = text; $("msg").className = `small ${kind}`; }
 
@@ -24,6 +25,7 @@ if (id) {
   $("intro").textContent = "Changes save to the registration. Changing someone's gender takes them out of their room pair.";
   const { data, error } = await db.from("registrations")
     .select(`registration_number, gender_confirmed, ${FIELDS.join(", ")}`).eq("id", id).maybeSingle();
+  delete document.documentElement.dataset.loading;
   if (error || !data) { setMsg(error ? `Could not load: ${error.message}` : "Not found.", "error"); throw error ?? new Error("not found"); }
   original = data;
   $("number").textContent = `Registration ${data.registration_number ?? ""}`;
