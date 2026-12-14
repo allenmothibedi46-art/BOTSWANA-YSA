@@ -141,3 +141,19 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Duplicates on check-in (user accepted default):** volunteer sees "possible duplicate, call an
   organiser"; only organisers can check that person in. Organisers clear duplicates before the day.
 - **Decided by:** user (choices), agent (proposal and mechanism).
+
+### D-018 · 2026-12-14 · Pass page and check-in page built (not deployed)
+- **Pass page** `staff/public/pass.html?t=<token>`: no sign-in; shows name, ward · stake, registration
+  number, checked-in state and a QR = `YSA26:` + token (no personal data in the QR). Uses `get_pass` (live).
+- **Check-in page** `staff/public/checkin.html` (volunteers + organisers): scan QR or search name /
+  phone / YSA number; card with photo, allergies, diet, emergency contact; check in once; live counter;
+  organisers can undo. Scanner reads the pass QR, a pass link, or the old success-page QR (uses only the
+  registration number in it, Q-008c). Camera: BarcodeDetector where available, else jsQR 1.4.0 (vendored).
+- **Duplicate rule (D-017) moved into the database** [agent proposal]: draft migration
+  `20261214090000_checkin_duplicate_guard.sql`: same name (case/spaces ignored) = possible duplicate;
+  `check_in` refuses volunteers, organisers can override; `checkin_duplicates()` lists the other records.
+  Not applied to live. Without it the page shows no duplicate warning and volunteers can check duplicates in.
+- **Ruled out:** duplicate check only in the page (bypassable, breaks security rule 1); matching on phone
+  (26 rows share a phone vs 12 by name on live, families share phones).
+- Tests: `pnpm test` 8/8, `pnpm test:db` 13/13, `node staff/tests/e2e-checkin.mjs` (browser, fake camera) OK.
+- **Decided by:** user (build these two pages), agent (design).

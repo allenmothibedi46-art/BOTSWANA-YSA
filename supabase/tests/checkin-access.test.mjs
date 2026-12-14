@@ -182,6 +182,39 @@ test("pass page: anon gets exactly one pass by token, nothing by guessing", asyn
   assert.deepEqual((await rpc("get_pass", { token: regs[2].registration_number })).data, []);
 });
 
+test("possible duplicate: volunteer is refused, organiser can check in (migration 20261214090000)", async () => {
+  // Same name as regs[1] ("Test Neo Dube"), different case and spacing.
+  const r = await call("/rest/v1/registrations", {
+    method: "POST",
+    body: {
+      full_name: "  test NEO   dube ", registration_number: "YSA-2026-000009", phone: "+267 71 000 009",
+      dob: "2000-01-01", email: "dup@example.test", payment_reference: "FAKE",
+      branch_ward: "Test Ward", stake: "Test Stake",
+    },
+    prefer: "return=minimal",
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const dups = await rpc("checkin_duplicates", { registration_id: regs[1].id }, tok.vol);
+  assert.equal(dups.status, 200);
+  assert.deepEqual(dups.data.map((d) => d.registration_number), ["YSA-2026-000009"]);
+  assert.ok(!("pass_token" in dups.data[0]) && !("email" in dups.data[0]), "check-in fields only");
+  assert.deepEqual((await rpc("checkin_duplicates", { registration_id: regs[2].id }, tok.vol)).data, []);
+  assert.equal((await rpc("checkin_duplicates", { registration_id: regs[1].id }, tok.out)).status, 403);
+  assert.equal((await rpc("checkin_duplicates", { registration_id: regs[1].id })).status, 401);
+
+  const vol = await rpc("check_in", { registration_id: regs[1].id }, tok.vol);
+  assert.equal(vol.status, 403);
+  assert.equal(vol.data.hint, "possible_duplicate");
+  const notDup = await rpc("check_in", { registration_id: regs[2].id }, tok.vol);
+  assert.equal(notDup.status, 200, "volunteer still checks in people without a duplicate");
+  const org = await rpc("check_in", { registration_id: regs[1].id }, tok.org);
+  assert.equal(org.status, 200);
+  assert.equal(org.data[0].card.checked_in, true);
+  const again = await rpc("check_in", { registration_id: regs[1].id }, tok.vol);
+  assert.equal(again.status, 200, "already checked in: volunteer sees the card, nothing changes");
+  assert.equal(again.data[0].already_checked_in, true);
+});
+
 test("removed volunteer loses access", async () => {
   await rpc("set_staff_role", { user_email: "volunteer@example.test", new_role: null }, tok.org);
   assert.equal((await rpc("staff_find", { q: "Test" }, tok.vol)).status, 403);

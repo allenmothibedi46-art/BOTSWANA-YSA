@@ -86,3 +86,12 @@ d) Working away from the computer [agent proposal, 2026-12-13]: (1) repo owner i
    App on the repo, or (2) the user forks the repo to their own GitHub account and installs the app
    there; then cloud sessions push directly. Deploy without a computer: Cloudflare Workers Builds from
    GitHub [assumption, not checked: config.js is git-ignored, so the build would need it another way].
+
+### Q-013 · Pass + check-in pages (2026-12-14)
+a) Approve applying `20261214090000_checkin_duplicate_guard.sql` to live? (D-018). Before applying:
+   rerun the read-only duplicate count; the 6 known pairs would block volunteers until organisers clean up.
+b) Real-phone test needed: camera on iPhone Safari (jsQR path) and Android Chrome; tested only in headless
+   Chromium with a fake camera.
+c) Search is not whitespace-tolerant: a name stored with a double space is not found by "first last"
+   (searching one name works). Fix in `staff_find` later if it matters.
+d) Participants get the pass link only once emails are built (plan item 5). Until then, the desk searches by name.

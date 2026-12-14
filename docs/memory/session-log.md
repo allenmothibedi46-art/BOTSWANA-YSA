@@ -88,3 +88,6 @@
   the live URL + publishable key (git-ignored). Tests: `pnpm test` 5/5, `pnpm test:db` 12/12.
 - User chose: keep the Default environment, no saved setup script (redo the steps above each session).
 - Note: after a worker restart, Docker stops; rerun `dockerd` and `supabase start`.
+- Built pass page + check-in page (D-018) and the draft duplicate-guard migration (not applied).
+  Read-only live count: 227 registrations. Next: user reviews, approves migration (Q-013a), deploys from WSL,
+  tests the camera on real phones.

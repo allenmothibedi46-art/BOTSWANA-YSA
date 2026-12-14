@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Check-in</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/checkin.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="vendor/jsqr-1.4.0.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/checkin.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <strong>Check-in</strong>
+    <span id="counter" class="counter" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <span id="who" class="muted small"></span>
+    <button id="signout" class="secondary small" type="button">Sign out</button>
+  </header>
+
+  <main>
+    <section id="find" class="card">
+      <div class="row">
+        <button id="scan" type="button">Scan QR</button>
+        <button id="stop" class="secondary hidden" type="button">Stop camera</button>
+      </div>
+      <video id="video" class="hidden" muted playsinline></video>
+      <p id="scan-msg" class="small" role="status"></p>
+      <form id="search" class="row">
+        <input id="q" type="search" placeholder="Name, phone or YSA number" autocomplete="off" minlength="3" required>
+        <button type="submit" class="secondary">Search</button>
+      </form>
+      <p id="results-msg" class="muted small" role="status"></p>
+      <ul id="results" class="results"></ul>
+    </section>
+
+    <section id="person" class="card hidden" aria-live="polite">
+      <div class="head">
+        <img id="photo" class="photo hidden" alt="Profile photo">
+        <div>
+          <h1 id="name"></h1>
+          <p id="full" class="muted"></p>
+          <p id="unit"></p>
+          <p class="small">Registration <strong id="number"></strong> · Phone <span id="phone"></span></p>
+        </div>
+      </div>
+      <p id="state" class="state"></p>
+      <div id="dup" class="warn hidden">
+        <strong>Possible duplicate registration.</strong>
+        <span id="dup-text"></span>
+        <ul id="dup-list"></ul>
+      </div>
+      <dl class="facts">
+        <dt>Allergies</dt><dd id="allergy"></dd>
+        <dt>Dietary needs</dt><dd id="diet"></dd>
+        <dt>Emergency contact</dt><dd id="emergency"></dd>
+      </dl>
+      <p id="action-msg" class="small" role="alert"></p>
+      <div class="row">
+        <button id="checkin" type="button">Check in</button>
+        <button id="undo" class="secondary hidden" type="button">Undo check-in</button>
+        <button id="next" class="secondary" type="button">Next person</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
