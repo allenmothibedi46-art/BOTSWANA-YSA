@@ -209,7 +209,8 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   the check-in card, organisers only). Only verified people get the pass email, a name tag, a room pair and
   check-in; the desk still finds unverified people and tells volunteers to call an organiser.
 - First list: a PDF + text messages from the user, full names only; matched by name by the agent, unmatched
-  names reported back. Anyone missed is handled on the day. **Decided by:** user (rules), agent (design).
+  names reported back. Anyone missed is handled on the day. Unticking someone always asks first (user).
+  **Decided by:** user (rules), agent (design).
 
 ### D-027 · 2026-12-14 · Room pairs printed, room numbers written in by hand
 - No hotel room data. Verified women with women, men with men; one person may be alone (odd count).
