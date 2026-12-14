@@ -218,3 +218,15 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - Pairing rule (user): random, but people more likely not to know each other and to get along.
   [agent proposal, user to confirm] read as: avoid same ward (strong) and same stake/district (weaker), prefer
   age within 3 years; random order breaks ties. **Decided by:** user (rules), agent (scoring).
+
+### D-028 · 2026-12-14 · People added by organisers; gender confirmation before rooms
+- Organisers can add confirmed attendees who never registered (Verified attendees → "Add a person"; numbers
+  YSA-2026-A001…) and edit anyone's details (also from the check-in card). Details are captured on arrival;
+  the check-in card says what's missing.
+- "Gender not confirmed" flag: all 20 people added from the 2026-12-14 list start unconfirmed (genders given by
+  the user, some guessed; one unknown). The room pairs page lists and marks them, and asks before pairing.
+  Changing someone's gender takes them out of their room pair.
+- List answers (user): Boikanyo Antonio Kgotlaetsile is kept (the other "Antonio Kgotlaetsile" record stays
+  unverified); Katlo/Charity Katso Bokitla, Angelina Mabe (registered ward), Kristine, Thato are the same
+  people; two names corrected to the official names. Registered people not on the list stay unverified.
+- **Decided by:** user (rules and answers), agent (design).

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Person</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/person.js"></script>
+</head>
+<body>
+  <main>
+    <p><a id="back" href="verify">← Back</a></p>
+    <section class="card">
+      <h1 id="title">Add a person</h1>
+      <p id="intro" class="muted small">For confirmed attendees who did not register. They are added as verified.
+        Fill in what you know now; the rest can be captured when they arrive.</p>
+      <p id="number" class="small"></p>
+      <form id="form">
+        <label>Full name <input name="full_name" required autocomplete="off"></label>
+        <label>Name for the tag (optional) <input name="preferred_name" autocomplete="off"></label>
+        <label>Gender
+          <select name="gender">
+            <option value="">Not known</option>
+            <option>Female</option>
+            <option>Male</option>
+          </select>
+        </label>
+        <label class="check"><input name="gender_confirmed" type="checkbox"> Gender confirmed with the person</label>
+        <label>Stake / district / mission <input name="stake" list="units" autocomplete="off"></label>
+        <datalist id="units"></datalist>
+        <label>Ward / branch <input name="branch_ward" autocomplete="off"></label>
+        <label>Phone <input name="phone" type="tel" autocomplete="off"></label>
+        <label>Email <input name="email" type="email" autocomplete="off"></label>
+        <label>Emergency contact name <input name="emergency_name" autocomplete="off"></label>
+        <label>Emergency contact phone <input name="emergency_phone" type="tel" autocomplete="off"></label>
+        <label>Relationship <input name="relationship" autocomplete="off"></label>
+        <label>Allergies <input name="allergy" autocomplete="off"></label>
+        <label>Dietary needs <input name="diet" autocomplete="off"></label>
+        <button type="submit">Save</button>
+        <p id="msg" class="small" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

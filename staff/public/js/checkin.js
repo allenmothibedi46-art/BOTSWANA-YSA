@@ -154,6 +154,13 @@ async function open(card, { fromScan }) {
   $("photo").classList.add("hidden");
   $("photo").removeAttribute("src");
   $("dup").classList.add("hidden");
+  // Added by organisers or gender not confirmed: details are captured at the desk (organisers edit).
+  $("details-note").classList.toggle("hidden", !card.needs_details);
+  $("details-note").textContent = isOrganiser
+    ? "Details to capture: confirm their gender, and take a phone number and emergency contact (Edit details)."
+    : "Details to capture: ask an organiser to confirm their gender and take a phone number and emergency contact.";
+  $("edit").classList.toggle("hidden", !isOrganiser);
+  $("edit").href = `person?id=${encodeURIComponent(card.id)}&back=checkin`;
   $("find").classList.add("hidden");
   $("person").classList.remove("hidden");
   $("next").textContent = scanMode ? "Scan next person" : "Next person";

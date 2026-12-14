@@ -108,5 +108,7 @@ members, so invites by email need custom SMTP [assumption, check docs]; alternat
 password. User's own organiser account (Q-010d) still open.
 
 _Q-016, Q-017, Q-018 resolved as D-025, D-026, D-027 (2026-12-14)._ Still open:
-- Q-017a: the verified list (PDF + messages) to be given to the agent for name matching.
+- Q-017a: list matched (216 registrations + 20 added, D-028); live step waits for the user's go-ahead.
+- Q-017b: no photos for the 20 added people (tags show initials). Capture photos at the desk? [agent question]
+- Q-017c: spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano" (PDF): used the user's.
 - Q-018a: confirm the pairing reading in D-027 (different ward/stake, age within 3 years).

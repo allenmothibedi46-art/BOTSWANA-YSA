@@ -109,3 +109,5 @@
   card), pass emails/tags/check-in limited to verified people, room pairs (migration 20261214230000, Room
   pairs page with swap/move/print, pairing.js). Tests: unit 19, DB 22, 4 browser tests all pass.
 - Next: user sends the verified list; then approvals for live (migrations, merge, functions, secrets).
+- Verified list matched (scratchpad only, no names committed). Built: add/edit person page, gender-confirmed
+  flag shown on rooms page and check-in card (migration 20261214240000). Tests: unit 19, DB 25, browser 4.

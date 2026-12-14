@@ -18,3 +18,5 @@ main.wide { max-width: 720px; }
 .people.verify input[type=checkbox] { width: 22px; height: 22px; margin: 0; }
 .people.verify label { display: block; font-weight: 500; cursor: pointer; }
 .people.verify .meta { grid-column: 2; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 12px; background: #fff4d6; color: #7a4b00; }

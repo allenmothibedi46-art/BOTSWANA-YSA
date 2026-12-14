@@ -19,7 +19,7 @@ function setStatus(text, kind = "") { $("status").textContent = text; $("status"
 async function load() {
   const [reg, rooms] = await Promise.all([
     db.from("registrations")
-      .select("id, full_name, preferred_name, registration_number, gender, branch_ward, stake, dob")
+      .select("id, full_name, preferred_name, registration_number, gender, gender_confirmed, branch_ward, stake, dob")
       .eq("verified", true).order("full_name").range(0, 1999),
     db.from("room_members").select("registration_id, room_no").range(0, 1999),
   ]);
@@ -40,6 +40,7 @@ function personButton(p) {
   const b = el("button", `who${picked === p.id ? " sel" : ""}`);
   b.type = "button";
   b.append(document.createTextNode(tidyName(p.full_name)), el("small", "", label(p)));
+  if (!p.gender_confirmed) { b.classList.add("unsure"); b.append(el("small", "flag", "gender not confirmed")); }
   b.addEventListener("click", () => tap(p.id));
   return b;
 }
@@ -100,6 +101,16 @@ function render() {
     unknown.forEach((p) => $("unknown").append(el("p", "", `${tidyName(p.full_name)} (${p.registration_number ?? "?"})`)));
   }
 
+  // User, 2026-12-14: point out anyone whose gender is not confirmed, also while allocating rooms.
+  const unsure = [...people.values()].filter((x) => !x.gender_confirmed || genderKey(x.gender) === "?");
+  $("gender-warn").classList.toggle("hidden", !unsure.length);
+  $("gender-warn").replaceChildren();
+  if (unsure.length) {
+    $("gender-warn").append(el("strong", "", `Gender not confirmed for ${unsure.length}: `),
+      document.createTextNode(unsure.map((x) => `${tidyName(x.full_name)} (${x.gender ?? "not known"})`).join(", ")),
+      el("span", "", ". Confirm with them (Verified attendees → Edit details) before rooms are final; they are marked below."));
+  }
+
   const p = people.get(picked);
   $("picked").classList.toggle("hidden", !p);
   if (p) $("picked-text").textContent = `Selected: ${tidyName(p.full_name)}. Tap someone to swap them, "Move here" on a room with one person, or "Own room".`;
@@ -131,6 +142,8 @@ $("alone").addEventListener("click", () => change(() => db.rpc("move_to_room", {
 $("print").addEventListener("click", () => { picked = null; render(); window.print(); });
 $("make").addEventListener("click", async () => {
   if (roomOf.size && !confirm("Make completely new pairs? Every change made by hand will be lost.")) return;
+  const unsure = [...people.values()].filter((x) => !x.gender_confirmed);
+  if (unsure.length && !confirm(`${unsure.length} people's gender is not confirmed yet (listed at the top). Pair them anyway with the gender on record?`)) return;
   const { rooms, unknownGender } = makePairs([...people.values()]);
   $("make").disabled = true;
   const { error } = await db.rpc("save_room_pairs", { rooms: rooms.map((r) => r.map((p) => p.id)) });

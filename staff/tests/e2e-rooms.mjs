@@ -101,19 +101,45 @@ await o.selectOption("#show", "no");
 assert.equal(await o.locator("#list li").count(), 1);
 await o.screenshot({ path: path.join(OUT, "verify.png"), fullPage: true });
 
+// ---- Add a person who did not register (gender not confirmed) ----
+await o.click("text=+ Add a person who did not register");
+await o.waitForURL((u) => u.pathname === "/person");
+await o.fill("input[name=full_name]", "Test Walk In");
+await o.selectOption("select[name=gender]", "Female");
+await o.fill("input[name=stake]", "Kanye Botswana District");
+await o.click("button[type=submit]");
+await o.waitForFunction(() => /Added Test Walk In/.test(document.getElementById("msg").textContent));
+await o.screenshot({ path: path.join(OUT, "person.png"), fullPage: true });
+await o.goto(`${BASE}/verify`);
+await o.waitForFunction(() => /11 verified of 12 registered \(8 women, 3 men\)/.test(document.getElementById("counts").textContent));
+await o.selectOption("#show", "gender");
+assert.equal(await o.locator("#list li").count(), 1);
+assert.match(await o.textContent("#list"), /Test Walk In.*added by organisers.*gender not confirmed/);
+// edit: capture a phone number
+await o.click("#list a.meta");
+await o.waitForSelector("input[name=full_name]");
+assert.equal(await o.inputValue("input[name=full_name]"), "Test Walk In");
+await o.fill("input[name=phone]", "+267 71 000 999");
+await o.click("button[type=submit]");
+await o.waitForFunction(() => document.getElementById("msg").textContent === "Saved.");
+
 // ---- Room pairs ----
 await o.goto(`${BASE}/rooms`);
-await o.waitForFunction(() => /10 verified · 0 in 0 rooms/.test(document.getElementById("status").textContent));
+await o.waitForFunction(() => /11 verified · 0 in 0 rooms/.test(document.getElementById("status").textContent));
+assert.match(await o.textContent("#gender-warn"), /Gender not confirmed for 1: Test Walk In \(Female\)/);
+o.once("dialog", (d) => { assert.match(d.message(), /not confirmed/); d.accept(); });
 await o.click("#make");
-await o.waitForFunction(() => /10 verified · 10 in 6 rooms · 0 without a room/.test(document.getElementById("status").textContent));
+await o.waitForFunction(() => /11 verified · 11 in 6 rooms · 0 without a room/.test(document.getElementById("status").textContent));
+assert.equal(await o.locator(".who.unsure").count(), 1, "unconfirmed gender is marked in the list");
 const text = await o.textContent("main");
 assert.match(text, /Women: 4 rooms/);
 assert.match(text, /Men: 2 rooms/);
 assert.ok(!/Man K/.test(text), "unverified person not paired");
+assert.match(text, /Test Walk In.*gender not confirmed/);
 // rooms never mix genders (DB check), and every room has 1–2 people
 const rows = await o.$$eval(".room", (rs) => rs.map((r) => [...r.querySelectorAll(".who")].map((b) => b.firstChild.textContent)));
 for (const r of rows) assert.ok(r.length === 1 || r.length === 2);
-for (const r of rows) assert.ok(r.every((n) => /Woman/.test(n)) || r.every((n) => /Man/.test(n)), JSON.stringify(r));
+for (const r of rows) assert.ok(r.every((n) => /Woman|Walk In/.test(n)) || r.every((n) => /Man /.test(n)), JSON.stringify(r));
 
 // swap two women in different rooms
 const women = o.locator("#women .room");
@@ -138,16 +164,16 @@ const k = (await call("/rest/v1/registrations?select=id&full_name=eq.Test Man K"
 const orgTok = (await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email: "organiser@example.test", password: PW } })).data.access_token;
 await call("/rest/v1/rpc/set_verified", { method: "POST", token: orgTok, body: { registration_id: k, value: true } });
 await o.reload();
-await o.waitForFunction(() => /11 verified · 10 in 6 rooms · 1 without a room/.test(document.getElementById("status").textContent));
+await o.waitForFunction(() => /12 verified · 11 in 6 rooms · 1 without a room/.test(document.getElementById("status").textContent));
 await o.getByText("Men without a room (1)").waitFor();
 await o.locator("#men .unpaired .who").click();
 await o.click("#alone");
-await o.waitForFunction(() => /11 verified · 11 in 7 rooms · 0 without a room/.test(document.getElementById("status").textContent));
+await o.waitForFunction(() => /12 verified · 12 in 7 rooms · 0 without a room/.test(document.getElementById("status").textContent));
 
 // someone un-verified leaves their room
 await call("/rest/v1/rpc/set_verified", { method: "POST", token: orgTok, body: { registration_id: k, value: false } });
 await o.reload();
-await o.waitForFunction(() => /10 verified · 10 in 6 rooms/.test(document.getElementById("status").textContent));
+await o.waitForFunction(() => /11 verified · 11 in 6 rooms/.test(document.getElementById("status").textContent));
 await o.screenshot({ path: path.join(OUT, "rooms.png"), fullPage: true });
 await o.emulateMedia({ media: "print" });
 await o.pdf({ path: path.join(OUT, "rooms.pdf"), format: "A4" });

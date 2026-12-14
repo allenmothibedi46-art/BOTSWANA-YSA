@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 await requireRole("organiser");
 
 const { data, error } = await db.from("registrations")
-  .select("id, full_name, preferred_name, registration_number, branch_ward, stake, gender, verified, checked_in")
+  .select("id, full_name, preferred_name, registration_number, branch_ward, stake, gender, gender_confirmed, source, verified, checked_in")
   .order("full_name").range(0, 1999);
 if (error) { $("counts").textContent = `Could not load: ${error.message}`; $("counts").className = "small error"; throw error; }
 const people = data.map((p) => ({ ...p, name: tidyName(p.full_name) }));
@@ -41,9 +41,14 @@ function row(p) {
   const label = el("label", "email");
   label.htmlFor = box.id;
   label.append(el("span", "", p.name), el("span", "muted small", ` ${p.registration_number ?? ""}`));
+  if (p.source === "organiser") label.append(el("span", "tag", "added by organisers"));
+  if (!p.gender || !p.gender_confirmed) label.append(el("span", "tag", "gender not confirmed"));
   const unit = unitOf(p.stake);
   li.append(box, label, el("span", "meta",
     [tidyName(p.branch_ward), unit === BLANK ? "" : unit, p.gender, p.checked_in ? "checked in" : ""].filter(Boolean).join(" · ")));
+  const edit = el("a", "meta", "Edit details");
+  edit.href = `person?id=${encodeURIComponent(p.id)}`;
+  li.append(edit);
   return li;
 }
 
@@ -51,7 +56,7 @@ function show() {
   const q = $("q").value.trim().toLowerCase();
   const mode = $("show").value;
   const list = people.filter((p) =>
-    (mode === "all" || (mode === "yes") === p.verified) &&
+    (mode === "all" || (mode === "gender" ? !p.gender || !p.gender_confirmed : (mode === "yes") === p.verified)) &&
     (!q || p.name.toLowerCase().includes(q) || (p.preferred_name ?? "").toLowerCase().includes(q)
        || (p.registration_number ?? "").toLowerCase().includes(q)));
   $("list").replaceChildren(...list.map(row));

@@ -19,12 +19,14 @@
       <p class="muted small">Only people ticked here get a pass email, a name tag, a room pair and check-in.
         Untick someone and they leave their room pair.</p>
       <p id="counts" class="small" role="status">Loading…</p>
+      <p><a href="person">+ Add a person who did not register</a></p>
       <div class="row filters">
         <input id="q" type="search" placeholder="Search name or YSA number" autocomplete="off">
         <select id="show" aria-label="Show">
           <option value="all">Everyone</option>
           <option value="yes">Verified</option>
           <option value="no">Not verified</option>
+          <option value="gender">Gender not confirmed</option>
         </select>
       </div>
       <ul id="list" class="people verify"></ul>
