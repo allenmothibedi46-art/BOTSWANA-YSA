@@ -1,0 +1,156 @@
+// Room pairs (organisers, Q-018 / D-026). Reads verified registrations and room_members (RLS: organisers);
+// every change goes through database functions (save_room_pairs, swap_room_members, move_to_room), which
+// check role, gender and verified status again. Participant text goes in with textContent only.
+import { db } from "./supabase.js";
+import { requireRole } from "./auth.js";
+import { tidyName, el } from "./text.js";
+import { unitOf, BLANK } from "./units.js";
+import { makePairs, ageOn, genderKey } from "./pairing.js";
+
+const $ = (id) => document.getElementById(id);
+await requireRole("organiser");
+
+let people = new Map(); // id -> person
+let roomOf = new Map(); // id -> room_no
+let picked = null;      // id of the selected person
+
+function setStatus(text, kind = "") { $("status").textContent = text; $("status").className = `small ${kind}`; }
+
+async function load() {
+  const [reg, rooms] = await Promise.all([
+    db.from("registrations")
+      .select("id, full_name, preferred_name, registration_number, gender, gender_confirmed, branch_ward, stake, dob")
+      .eq("verified", true).order("full_name").range(0, 1999),
+    db.from("room_members").select("registration_id, room_no").range(0, 1999),
+  ]);
+  const err = reg.error ?? rooms.error;
+  if (err) { setStatus(`Could not load: ${err.message}`, "error"); return; }
+  people = new Map(reg.data.map((p) => [p.id, p]));
+  roomOf = new Map(rooms.data.filter((m) => people.has(m.registration_id)).map((m) => [m.registration_id, m.room_no]));
+  render();
+}
+
+const label = (p) => {
+  const unit = unitOf(p.stake);
+  const age = ageOn(p.dob);
+  return [tidyName(p.branch_ward), unit === BLANK ? "" : unit, age === null ? "" : `${age}`].filter(Boolean).join(" · ");
+};
+
+function personButton(p) {
+  const b = el("button", `who${picked === p.id ? " sel" : ""}`);
+  b.type = "button";
+  b.append(document.createTextNode(tidyName(p.full_name)), el("small", "", label(p)));
+  if (!p.gender_confirmed) { b.classList.add("unsure"); b.append(el("small", "flag", "gender not confirmed")); }
+  b.addEventListener("click", () => tap(p.id));
+  return b;
+}
+
+function render() {
+  const rooms = new Map(); // room_no -> [person]
+  for (const [id, no] of roomOf) { if (!rooms.has(no)) rooms.set(no, []); rooms.get(no).push(people.get(id)); }
+  const unpaired = [...people.values()].filter((p) => !roomOf.has(p.id));
+  const total = people.size;
+
+  $("make").classList.toggle("hidden", false);
+  $("make").textContent = roomOf.size ? "Start again (new random pairs)" : "Make pairs";
+  $("print").classList.toggle("hidden", !roomOf.size);
+  setStatus(total === 0 ? "No verified attendees yet: tick people on the Verified attendees page first."
+    : `${total} verified · ${roomOf.size} in ${rooms.size} rooms · ${unpaired.length} without a room`);
+
+  for (const [g, id, title, prefix] of [["F", "women", "Women", "W"], ["M", "men", "Men", "M"]]) {
+    const mine = [...rooms.entries()].filter(([, ms]) => genderKey(ms[0].gender) === g).sort((a, b) => a[0] - b[0]);
+    const loose = unpaired.filter((p) => genderKey(p.gender) === g);
+    const sec = $(id);
+    sec.replaceChildren();
+    if (!mine.length && !loose.length) continue;
+    sec.append(el("h2", "", `${title}: ${mine.length} rooms`));
+    const ul = el("ul", "rooms");
+    mine.forEach(([no, ms], i) => {
+      const li = el("li", "room");
+      li.append(el("span", "no", `${prefix}${i + 1}`), el("span", "write", "Room ______"));
+      ms.sort((a, b) => a.full_name.localeCompare(b.full_name)).forEach((p) => li.append(personButton(p)));
+      if (ms.length === 1) {
+        const alone = el("span", "alone", "Alone");
+        const p = people.get(picked);
+        if (p && genderKey(p.gender) === g && roomOf.get(picked) !== no) {
+          const mv = el("button", "", "Move here");
+          mv.type = "button";
+          mv.addEventListener("click", () => change(() => db.rpc("move_to_room", { person: picked, to_room: no })));
+          alone.append(mv);
+        }
+        li.append(alone);
+      }
+      ul.append(li);
+    });
+    sec.append(ul);
+    if (loose.length) {
+      const box = el("div", "screen-only");
+      box.append(el("h2", "", `${title} without a room (${loose.length})`),
+        el("p", "muted small", "Verified after the pairs were made. Tap a name, then \"Move here\" on a room with one person, or \"Own room\"."));
+      const list = el("ul", "unpaired");
+      loose.forEach((p) => { const li = el("li"); li.append(personButton(p)); list.append(li); });
+      box.append(list);
+      sec.append(box);
+    }
+  }
+  const unknown = unpaired.filter((p) => genderKey(p.gender) === "?");
+  $("unknown").replaceChildren();
+  if (unknown.length) {
+    $("unknown").append(el("h2", "", "No gender recorded"),
+      el("p", "muted small", "These people can't be paired automatically. Check with them, then fix the registration."));
+    unknown.forEach((p) => $("unknown").append(el("p", "", `${tidyName(p.full_name)} (${p.registration_number ?? "?"})`)));
+  }
+
+  // User, 2026-12-14: point out anyone whose gender is not confirmed, also while allocating rooms.
+  const unsure = [...people.values()].filter((x) => !x.gender_confirmed || genderKey(x.gender) === "?");
+  $("gender-warn").classList.toggle("hidden", !unsure.length);
+  $("gender-warn").replaceChildren();
+  if (unsure.length) {
+    $("gender-warn").append(el("strong", "", `Gender not confirmed for ${unsure.length}: `),
+      document.createTextNode(unsure.map((x) => `${tidyName(x.full_name)} (${x.gender ?? "not known"})`).join(", ")),
+      el("span", "", ". Confirm with them (Verified attendees → Edit details) before rooms are final; they are marked below."));
+  }
+
+  const p = people.get(picked);
+  $("picked").classList.toggle("hidden", !p);
+  if (p) $("picked-text").textContent = `Selected: ${tidyName(p.full_name)}. Tap someone to swap them, "Move here" on a room with one person, or "Own room".`;
+}
+
+async function change(call) {
+  const { error } = await call();
+  picked = null;
+  if (error) alert(`Could not change: ${error.message}`);
+  await load();
+}
+
+function tap(id) {
+  if (!picked || picked === id) { picked = picked === id ? null : id; render(); return; }
+  const a = people.get(picked), b = people.get(id);
+  if (genderKey(a.gender) !== genderKey(b.gender)) { alert("Women share with women, men with men."); return; }
+  if (roomOf.has(picked) && roomOf.has(id)) {
+    if (roomOf.get(picked) === roomOf.get(id)) { picked = id; render(); return; }
+    change(() => db.rpc("swap_room_members", { a: picked, b: id }));
+  } else if (roomOf.has(id)) {
+    change(() => db.rpc("move_to_room", { person: picked, to_room: roomOf.get(id) }));
+  } else {
+    picked = id; render();
+  }
+}
+
+$("cancel").addEventListener("click", () => { picked = null; render(); });
+$("alone").addEventListener("click", () => change(() => db.rpc("move_to_room", { person: picked, to_room: null })));
+$("print").addEventListener("click", () => { picked = null; render(); window.print(); });
+$("make").addEventListener("click", async () => {
+  if (roomOf.size && !confirm("Make completely new pairs? Every change made by hand will be lost.")) return;
+  const unsure = [...people.values()].filter((x) => !x.gender_confirmed);
+  if (unsure.length && !confirm(`${unsure.length} people's gender is not confirmed yet (listed at the top). Pair them anyway with the gender on record?`)) return;
+  const { rooms, unknownGender } = makePairs([...people.values()]);
+  $("make").disabled = true;
+  const { error } = await db.rpc("save_room_pairs", { rooms: rooms.map((r) => r.map((p) => p.id)) });
+  $("make").disabled = false;
+  if (error) { setStatus(`Could not save pairs: ${error.message}`, "error"); return; }
+  if (unknownGender.length) alert(`${unknownGender.length} people have no gender recorded and were not paired.`);
+  load();
+});
+
+load();

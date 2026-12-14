@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Staff accounts</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/staff.js"></script>
+</head>
+<body>
+  <main>
+    <p><a href="./">← Back</a></p>
+    <section class="card">
+      <h1>Add a person</h1>
+      <p class="muted small">Creates their sign-in with a temporary password. Tell them the password in person
+        (not in a group chat); they change it under "Change my password". If they already have an account,
+        only their role changes.</p>
+      <form id="add">
+        <label>Email <input id="email" type="email" autocomplete="off" required></label>
+        <label>Role
+          <select id="role">
+            <option value="volunteer">Volunteer: check-in desk only</option>
+            <option value="organiser">Organiser: everything, incl. all registration details</option>
+          </select>
+        </label>
+        <label>Temporary password
+          <span class="row"><input id="password" type="text" autocomplete="off" minlength="10" required>
+          <button id="generate" class="secondary" type="button">New</button></span>
+        </label>
+        <button type="submit">Add</button>
+        <p id="add-msg" class="small" role="status"></p>
+      </form>
+    </section>
+    <section class="card">
+      <h2>People with access</h2>
+      <p id="list-msg" class="muted small" role="status">Loading…</p>
+      <ul id="list" class="people"></ul>
+    </section>
+  </main>
+</body>
+</html>

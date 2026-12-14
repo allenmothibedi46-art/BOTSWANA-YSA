@@ -79,3 +79,48 @@
   branch was deleted. The live DB and deployed staff app were not affected (repo files only).
 - User chose to restore. Branch `restore/staff-app` reverts the revert (`78b093f`); its files are
   identical to the original branch tip `a330994`. Next: push and open a PR (needs the user's go-ahead).
+
+## 2026-12-14 (cloud session) · Cloud environment set up
+- Repo is now the user's fork `juniormore/BOTSWANA-YSA` (parent: allenmothibedi46-art); GitHub push
+  access from the cloud session works (dry-run OK). Resolves the push part of Q-011a/d.
+- Set up by hand: `pnpm install --frozen-lockfile`, `dockerd` in the background, `pnpm exec supabase start`
+  (all 4 migrations apply locally), `public/config.js` + `staff/public/config.js` from the examples with
+  the live URL + publishable key (git-ignored). Tests: `pnpm test` 5/5, `pnpm test:db` 12/12.
+- User chose: keep the Default environment, no saved setup script (redo the steps above each session).
+- Note: after a worker restart, Docker stops; rerun `dockerd` and `supabase start`.
+- Built pass page + check-in page (D-018) and the draft duplicate-guard migration (not applied).
+  Read-only live count: 227 registrations. Next: user reviews, approves migration (Q-013a), deploys from WSL,
+  tests the camera on real phones.
+- User approved: 3 fake rows added to LIVE for a phone test (YSA-TEST-0001..0003, stake "TEST",
+  0002/0003 share a name). **Delete them before tags are printed** (user approval needed for the delete).
+- Android phone test OK (user deployed the branch from WSL via the fork remote). Changes from feedback
+  in D-019. Next: user redeploys + retests; confirm the search-tap rule; delete the 3 live TEST rows.
+- User retested on Android: all good; keep the tap for search (D-019 confirmed). The 3 live TEST rows were
+  deleted (user-approved with the insert); live back to 227 rows, 0 checked in.
+- Tags updated (D-020). Registration closed on live (D-021). Duplicate guard skipped (D-022). Emails from the
+  conference Gmail (D-023), waiting for the app password. Next: duplicates (Q-014), staff page (Q-015), emails.
+
+## 2026-12-14 (later)
+- Checked: no confirmation emails were sent at registration (no mail code, no Edge Functions on live).
+- DB tests 17/17 after backup table switched to JSON; pass-email work committed (not live).
+- New backlog from the user: send from own email (Q-016), verified-attendee list + organiser toggle (Q-017),
+  room pairs printout (Q-018). Email wording shown to the user for review.
+- Built (local only, not live): verified switch (migration 20261214215000, Verified attendees page, check-in
+  card), pass emails/tags/check-in limited to verified people, room pairs (migration 20261214230000, Room
+  pairs page with swap/move/print, pairing.js). Tests: unit 19, DB 22, 4 browser tests all pass.
+- Next: user sends the verified list; then approvals for live (migrations, merge, functions, secrets).
+- Verified list matched (scratchpad only, no names committed). Built: add/edit person page, gender-confirmed
+  flag shown on rooms page and check-in card (migration 20261214240000). Tests: unit 19, DB 25, browser 4.
+- LIVE (user-approved 2026-12-14): 6 migrations applied (files renamed to live versions 20261214192559…193303);
+  verified list loaded (216 registrations ticked, 2 names corrected, 20 people added with gender unconfirmed);
+  6 duplicate pairs merged (backups in private.removed_registrations): 241 people, 230 verified.
+  Functions create-staff and send-passes deployed. GMAIL_USER secret NOT set yet (Supabase's key form paused):
+  user sets it in the dashboard. Security advisor: nothing new; old items rls_auto_enable + leaked-password
+  protection still open (Q-011e).
+- Next: user sets GMAIL_USER, deploys staff site from WSL, sends a test email to themselves.
+- User set GMAIL_USER and deployed the staff site, but from their WSL's local `phone-test` branch: the live
+  staff site may be OLD code. First thing next session: confirm the deploy came from commit f9cf4d3 or later
+  (branch claude/confident-bohr-1mlaou); redeploy if not. Then: test email to self, then batches.
+- Still open: photos for the 20 added people (Q-017b); spellings Caiphus/Pitlagano (Q-017c); pairing rule
+  check (Q-018a); iPhone test (Wed); rooms printout; rls_auto_enable + leaked-password protection; PR to the
+  author's repo when done.

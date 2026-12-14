@@ -141,3 +141,92 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Duplicates on check-in (user accepted default):** volunteer sees "possible duplicate, call an
   organiser"; only organisers can check that person in. Organisers clear duplicates before the day.
 - **Decided by:** user (choices), agent (proposal and mechanism).
+
+### D-018 · 2026-12-14 · Pass page and check-in page built (not deployed)
+- **Pass page** `staff/public/pass.html?t=<token>`: no sign-in; shows name, ward · stake, registration
+  number, checked-in state and a QR = `YSA26:` + token (no personal data in the QR). Uses `get_pass` (live).
+- **Check-in page** `staff/public/checkin.html` (volunteers + organisers): scan QR or search name /
+  phone / YSA number; card with photo, allergies, diet, emergency contact; check in once; live counter;
+  organisers can undo. Scanner reads the pass QR, a pass link, or the old success-page QR (uses only the
+  registration number in it, Q-008c). Camera: BarcodeDetector where available, else jsQR 1.4.0 (vendored).
+- **Duplicate rule (D-017) moved into the database** [agent proposal]: draft migration
+  `20261214090000_checkin_duplicate_guard.sql`: same name (case/spaces ignored) = possible duplicate;
+  `check_in` refuses volunteers, organisers can override; `checkin_duplicates()` lists the other records.
+  Not applied to live. Without it the page shows no duplicate warning and volunteers can check duplicates in.
+- **Ruled out:** duplicate check only in the page (bypassable, breaks security rule 1); matching on phone
+  (26 rows share a phone vs 12 by name on live, families share phones).
+- Tests: `pnpm test` 8/8, `pnpm test:db` 13/13, `node staff/tests/e2e-checkin.mjs` (browser, fake camera) OK.
+- **Decided by:** user (build these two pages), agent (design).
+
+### D-019 · 2026-12-14 · Check-in desk: scan mode, live search, auto check-in on scan
+- User tested on Android (pass on laptop screen, phone camera): scanning fast. User asked:
+  scan mode stays on for the next person; search without pressing Search; no Check in tap when there
+  are no duplicates. User will clean up duplicates.
+- **Decision:** after a scan the person is checked in automatically (unless already checked in or a
+  possible duplicate); "Scan next person" reopens the camera; the same pass is ignored for 10 s.
+  Results appear while typing (3+ characters). **From a search list, staff still tap Check in** (user confirmed 2026-12-14)
+  : a wrong tap on a similar name can't be undone by a volunteer.
+- Tests: e2e (scan auto check-in, camera returns, no re-read, duplicate not auto-checked-in) OK.
+- **Decided by:** user (behaviour), agent (search-tap exception).
+
+### D-020 · 2026-12-14 · Tags: no help line; outside units as typed; write-in box
+- Help line dropped (number unknown). Stakes outside the 4 Botswana units print as typed (tidied case),
+  e.g. "Pretoria South Africa Mission", and share one pile after the official units. Answers that are only
+  "District" / "Stake" (9 on live) print a "Unit:" box to fill in by hand, last pile. "Stake" treated like
+  "District" [assumption]. Tag size: someone else decides. **Decided by:** user; agent (layout).
+
+### D-021 · 2026-12-14 · Public registration closed in the database (applied to live)
+- Migration 20261214174849: trigger refuses inserts from anon/authenticated with "Registration for the YSA
+  Conference 2026 is closed. Please contact the organisers."; anon insert policy and the 7 anonymous upload
+  policies dropped (closes Q-002d). The author's registration page is unchanged (we can't deploy it): a
+  visitor sees an upload error or the closed message. Walk-ins: added by the agent on request (database role).
+- Verified on live: public insert → 401 with the message; anonymous upload → refused; 227 rows.
+- **Decided by:** user (close it), agent (mechanism).
+
+### D-022 · 2026-12-14 · No database duplicate guard; duplicates are cleaned up instead
+- User skipped the guard; draft kept in `supabase/drafts/` (not a migration). The page still shows a warning
+  if the function ever exists. Supersedes the database part of D-018. **Decided by:** user.
+
+### D-023 · 2026-12-14 · Pass emails sent from the conference Gmail (supersedes D-011)
+- A conference Gmail account sends the pass emails; its owner will send the app password (to be stored as a
+  Supabase secret, never in the repo or chat). **Decided by:** user.
+
+### D-024 · 2026-12-14 · Photos on name tags (supersedes "no photos" in D-008)
+- User: the form asked for a badge photo, so tags include it. Round photo above the name; people without a
+  photo (32 of 227) get their initials in the circle. Clouds made smaller to fit. Photos load with
+  short-lived signed links (organisers only). 7 photos are iPhone HEIC: Chrome/Edge can't show them, the page
+  lists those people (Safari on a Mac/iPhone can). ~130 MB to load: print on wifi.
+- **Decided by:** user (photos), agent (layout, fallbacks).
+
+### D-025 · 2026-12-14 · Pass emails from the user's own Gmail; wording approved (supersedes D-023's sender)
+- The conference Gmail owner can't produce an app password; the user's own Gmail sends instead (address kept
+  in the Supabase secret GMAIL_USER, not in the repo). Sender name stays "YSA Conference 2026".
+- Wording approved, plus a line "Your place at the conference is confirmed." (emails go to verified people
+  only). Ruled out: Outlook/Hotmail (port 587 blocked in Edge Functions). **Decided by:** user.
+
+### D-026 · 2026-12-14 · Verified attendees
+- Organisers keep a "verified" switch per registration (Verified attendees page; also "Verify and check in" on
+  the check-in card, organisers only). Only verified people get the pass email, a name tag, a room pair and
+  check-in; the desk still finds unverified people and tells volunteers to call an organiser.
+- First list: a PDF + text messages from the user, full names only; matched by name by the agent, unmatched
+  names reported back. Anyone missed is handled on the day. Unticking someone always asks first (user).
+  **Decided by:** user (rules), agent (design).
+
+### D-027 · 2026-12-14 · Room pairs printed, room numbers written in by hand
+- No hotel room data. Verified women with women, men with men; one person may be alone (odd count).
+  Organisers can swap people, move someone into a room with space, or give someone their own room, then print.
+- Pairing rule (user): random, but people more likely not to know each other and to get along.
+  [agent proposal, user to confirm] read as: avoid same ward (strong) and same stake/district (weaker), prefer
+  age within 3 years; random order breaks ties. **Decided by:** user (rules), agent (scoring).
+
+### D-028 · 2026-12-14 · People added by organisers; gender confirmation before rooms
+- Organisers can add confirmed attendees who never registered (Verified attendees → "Add a person"; numbers
+  YSA-2026-A001…) and edit anyone's details (also from the check-in card). Details are captured on arrival;
+  the check-in card says what's missing.
+- "Gender not confirmed" flag: all 20 people added from the 2026-12-14 list start unconfirmed (genders given by
+  the user, some guessed; one unknown). The room pairs page lists and marks them, and asks before pairing.
+  Changing someone's gender takes them out of their room pair.
+- List answers (user): Boikanyo Antonio Kgotlaetsile is kept (the other "Antonio Kgotlaetsile" record stays
+  unverified); Katlo/Charity Katso Bokitla, Angelina Mabe (registered ward), Kristine, Thato are the same
+  people; two names corrected to the official names. Registered people not on the list stay unverified.
+- **Decided by:** user (rules and answers), agent (design).

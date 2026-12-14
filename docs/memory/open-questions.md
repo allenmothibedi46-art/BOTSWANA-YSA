@@ -70,6 +70,8 @@ c) The existing `/checkin` page on the author's Worker uses anon access; it alre
    and stays that way.
 
 ### Q-011 · Deploy and GitHub blocked from the cloud session (2026-12-13)
+_2026-12-14: push fixed. Cloud sessions now use the user's fork `juniormore/BOTSWANA-YSA` and can push.
+Still open: b) cloud deploy, c) the two-account Cloudflare token on the Default environment._
 a) User pushed the branch from WSL (2026-12-13). From the cloud session `git push` → 403: the Claude GitHub App is not installed for `allenmothibedi46-art/BOTSWANA-YSA`
    (collaborator access is not enough). Owner installs the app, or the user pushes from WSL.
 b) ~~Deploy~~ Done 2026-12-13 from WSL: https://ysa-staff.jmoremong.workers.dev (checked: pages 200,
@@ -84,3 +86,29 @@ d) Working away from the computer [agent proposal, 2026-12-13]: (1) repo owner i
    App on the repo, or (2) the user forks the repo to their own GitHub account and installs the app
    there; then cloud sessions push directly. Deploy without a computer: Cloudflare Workers Builds from
    GitHub [assumption, not checked: config.js is git-ignored, so the build would need it another way].
+
+### Q-013 · Pass + check-in pages (2026-12-14)
+a) Approve applying `20261214090000_checkin_duplicate_guard.sql` to live? (D-018). Before applying:
+   rerun the read-only duplicate count; the 6 known pairs would block volunteers until organisers clean up.
+b) Real-phone test needed: camera on iPhone Safari (jsQR path) and Android Chrome; tested only in headless
+   Chromium with a fake camera.
+c) Search is not whitespace-tolerant: a name stored with a double space is not found by "first last"
+   (searching one name works). Fix in `staff_find` later if it matters.
+d) Participants get the pass link only once emails are built (plan item 5). Until then, the desk searches by name.
+
+### Q-014 · Duplicates (2026-12-14, read-only check)
+All 6 pairs have the same name, phone and email: the same person registered twice. In every pair BOTH records
+have a payment proof and an endorsement. Open: did these people pay twice (refund?) or re-upload the same proof?
+Proposal [agent]: keep the earliest record, move the other to a backup table (reversible), before tags print
+and before pass emails go out. Needs user approval per pair.
+
+### Q-015 · Staff accounts page
+Build a way for organisers to add volunteers/organisers. Supabase's built-in email only sends to project team
+members, so invites by email need custom SMTP [assumption, check docs]; alternative: organiser sets a temporary
+password. User's own organiser account (Q-010d) still open.
+
+_Q-016, Q-017, Q-018 resolved as D-025, D-026, D-027 (2026-12-14)._ Still open:
+- Q-017a: list matched (216 registrations + 20 added, D-028); live step waits for the user's go-ahead.
+- Q-017b: no photos for the 20 added people (tags show initials). Capture photos at the desk? [agent question]
+- Q-017c: spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano" (PDF): used the user's.
+- Q-018a: confirm the pairing reading in D-027 (different ward/stake, age within 3 years).

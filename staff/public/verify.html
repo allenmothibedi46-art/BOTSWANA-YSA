@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YSA 2026 · Verified attendees</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/verify.js"></script>
+</head>
+<body>
+  <main class="wide">
+    <p><a href="./">← Back</a></p>
+    <section class="card">
+      <h1>Verified attendees</h1>
+      <p class="muted small">Only people ticked here get a pass email, a name tag, a room pair and check-in.
+        Untick someone and they leave their room pair.</p>
+      <p id="counts" class="small" role="status">Loading…</p>
+      <p><a href="person">+ Add a person who did not register</a></p>
+      <div class="row filters">
+        <input id="q" type="search" placeholder="Search name or YSA number" autocomplete="off">
+        <select id="show" aria-label="Show">
+          <option value="all">Everyone</option>
+          <option value="yes">Verified</option>
+          <option value="no">Not verified</option>
+          <option value="gender">Gender not confirmed</option>
+        </select>
+      </div>
+      <ul id="list" class="people verify"></ul>
+    </section>
+  </main>
+</body>
+</html>
