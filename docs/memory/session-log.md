@@ -186,3 +186,5 @@
 - User deployed (live matches branch) and pressed "Make small copies" on Android: 174 copies, 5.1 MB;
   originals 297 intact; 6 HEIC + 1 WebP left (Q-022). Fixed: tags filter box overflowed phones by 15 px;
   phone screenshots now include Name tags.
+- User tested on a real iPhone (Safari, live): scan of a test QR, search "A014", 4 real check-ins by scan,
+  all undone (live 0 checked in). Copies made in Safari: 181/181 incl. HEIC; photos the right way up.

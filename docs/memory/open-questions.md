@@ -12,8 +12,9 @@ Q-015 (staff accounts page + create-staff function, live), Q-016–Q-018 (D-025�
 ## Before / during the conference (17–21 Dec)
 
 ### Q-019 · Redesign follow-up (D-029, live since 2026-12-14 night)
-a) User to check on real phones: a real pass link, check-in desk (scan + search + check in), sign out/in.
-   **iPhone camera never tested** (only Android + headless Chromium).
+a) DONE 2026-12-15 (user, iPhone + Safari on live): camera scan (test QR → "no registration found"),
+   search "A014", real check-ins of 4 people by scan, all undone (live: 0 checked in afterwards).
+   Not yet seen on a real phone: an attendee's pass page opened from the email.
 b) The redesign is on branch `claude/pensive-davinci-ntxoco` of the fork, deployed from WSL, **not on `main`**.
    Open a PR into the fork's `main` when the user says so (user's go-ahead needed).
 c) User's opinion of the new look not given yet.
@@ -29,11 +30,8 @@ c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano"
 ### Q-010d · The user has no organiser account of their own
 The 3 staff accounts are the original organisers; none uses the user's address. Add via Staff accounts page.
 
-### Q-022 · Photo copies: 7 left (D-031)
-Deployed and run 2026-12-15 03:39 UTC from an Android phone: 174 copies (5.1 MB), all 297 originals kept.
-Left without a copy (they use the original): 6 iPhone HEIC (need Safari: open Name tags in Safari, press the
-button again) and 1 WebP of 134 KB (reason unknown; small, low impact). User to check a few printed tags are
-the right way up.
+### Q-022 · Photo copies: DONE 2026-12-15 (181 of 181 verified with a photo; HEIC done in Safari; photos the
+right way up, user checked). Pending deploy: commit bffe750 (tags filter box on phones, cosmetic).
 
 ### Q-020 · Pass emails: 21 verified people got no email
 20 have no email address (probably people added from the list [assumption]), 1 has a badly formatted address.
