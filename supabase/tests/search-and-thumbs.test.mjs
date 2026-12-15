@@ -1,5 +1,5 @@
-// Tests for migrations 20261215031144 (check-in search by part of a YSA number, double spaces) and
-// 20261215031200 (organisers may add small photo copies under thumbs/, nothing else) (D-031).
+// Tests for migrations 20261215033426 (check-in search by part of a YSA number, double spaces) and
+// 20261215033435 (organisers may add small photo copies under thumbs/, nothing else) (D-031).
 // LOCAL Supabase stack only, fake data. Never point it at the live project.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";

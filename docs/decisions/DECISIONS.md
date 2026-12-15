@@ -268,10 +268,10 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 ### D-031 · 2026-12-15 · Search by part of a YSA number; small photo copies (originals kept)
 - **User:** "Volunteers will type short numbers like A014, we can resize images but keeping the original ones
   as backup." (Resolves Q-013c and Q-021.)
-- **Search** (migration `20261215031144_staff_find_partial_number`): a search with a letter in it also matches
+- **Search** (migration `20261215033426_staff_find_partial_number`): a search with a letter in it also matches
   part of the YSA number ("A014", "a014"); digits alone stay a phone search; spacing in names ignored; typed
   % and _ are plain characters. Before, "A014" listed other people whose phone contains "014".
-- **Photos** (migration `20261215031200_profile_photo_thumbs` + Name tags page): an organiser presses
+- **Photos** (migration `20261215033435_profile_photo_thumbs` + Name tags page): an organiser presses
   "Make small copies" once (good connection); the browser shrinks each photo to 480 px JPEG and stores it as
   `thumbs/<original name>.jpg` in the same private bucket. Pages use the copy, else the original.
   Storage rule: organisers may only ADD files under `thumbs/`; no update/delete, so originals can't be

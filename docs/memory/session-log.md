@@ -179,3 +179,7 @@
 - User answered: volunteers will type short numbers; resize photos but keep originals. Built D-031:
   two migrations (search, thumbs/ add-only rule) + Name tags "Make small copies" + check-in card uses copies.
   Tests: DB 31/31 (6 new), unit 19/19, browser checkin/rooms/screenshots pass. Not applied on live yet (Q-022).
+- User said "Yes, apply the database changes": applied `staff_find_partial_number` (20261215033426) and
+  `profile_photo_thumbs` (20261215033435) to live; files renamed to the live versions. Checked read-only:
+  A014/a014/full number → 1 hit (A014); "2026" → 0; storage rules = 2 reads + 1 add-only (thumbs/).
+  Next: user deploys the staff site from WSL (80bbe29+), makes the copies in Safari (Q-022).

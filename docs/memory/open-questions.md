@@ -29,8 +29,8 @@ c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano"
 ### Q-010d · The user has no organiser account of their own
 The 3 staff accounts are the original organisers; none uses the user's address. Add via Staff accounts page.
 
-### Q-022 · Apply D-031 on live (user's go-ahead needed), then make the copies
-1. Apply the two migrations of D-031 to live (agent, via apply_migration, once the user says go).
+### Q-022 · D-031 on live: migrations APPLIED 2026-12-15 (user's go-ahead); still to do:
+1. (done) Migrations applied and checked: A014 finds only A014; photo rules = staff read + organiser add under thumbs/.
 2. Deploy the staff site from WSL. 3. On a good connection, an organiser opens Name tags in **Safari**
 (so the 8 HEIC photos convert too) and presses "Make small copies". 4. Check a few tags: photos the right
 way up (real phone photos carry a rotation tag; the fake test photos did not).
