@@ -59,7 +59,7 @@ console.log("photo upload", photo.status);
 const regs = (await call("/rest/v1/registrations?select=full_name,pass_token&order=registration_number", { key: SERVICE })).data;
 
 // ---- static server with the real _headers CSP, Supabase host swapped for the local one ----
-const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n").slice(1)
+const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n\n")[0].split("\n").slice(1)
   .map((l) => l.trim()).filter(Boolean).map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
 headers["Content-Security-Policy"] = headers["Content-Security-Policy"]
   .replaceAll("https://aqgwttwucetkpzceuitx.supabase.co", API).replaceAll("wss://aqgwttwucetkpzceuitx.supabase.co", "ws://127.0.0.1:54321");
@@ -111,6 +111,28 @@ assert.match(m[0].Subject, /Sample Participant/);
 assert.equal(m[0].To[0].Address, "organiser@example.test");
 assert.equal(await o.textContent("#counts").then((t) => /0 sent/.test(t)), true, "a test email does not count");
 
+// Early click (user, 2026-12-15: "nothing happens when I click"): pages are drawn before their script is
+// ready. A click on Send in that gap must not reload the page, and must still lead to one confirm box.
+{
+  let dialogs = 0;
+  const onDialog = (d) => { dialogs++; d.dismiss(); };
+  o.on("dialog", onDialog);
+  await o.route("**/js/emails.js", async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await o.goto(`${BASE}/emails`, { waitUntil: "commit" });
+  await o.waitForSelector("#send-btn", { state: "visible" });
+  let loads = 0;
+  const onLoad = () => loads++;
+  o.on("framenavigated", onLoad);
+  await o.click("#send-btn", { noWaitAfter: true });
+  await o.waitForTimeout(3500);
+  o.off("framenavigated", onLoad);
+  o.off("dialog", onDialog);
+  await o.unroute("**/js/emails.js");
+  console.log(`early click: page reloaded ${loads} time(s), confirm boxes: ${dialogs}`);
+  assert.equal(loads, 0, "an early click must not reload the page");
+  assert.equal(dialogs, 1, "an early click still asks once");
+  await o.waitForFunction(() => /0 sent · 3 not sent yet/.test(document.getElementById("counts").textContent));
+}
 o.once("dialog", (d) => d.accept());
 await o.click("#send-btn");
 await o.waitForFunction(() => /Done: 3 sent/.test(document.getElementById("send-msg").textContent), null, { timeout: 60000 });

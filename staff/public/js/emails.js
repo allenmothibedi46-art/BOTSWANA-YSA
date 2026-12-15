@@ -2,6 +2,7 @@
 // batches and shows progress. Counts come from the database function pass_email_counts.
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
+import { busy, pageReady } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const me = await requireRole("organiser");
@@ -24,26 +25,36 @@ async function call(body) {
   throw new Error(text);
 }
 
-$("test").addEventListener("submit", async (e) => {
+$("test").addEventListener("submit", (e) => {
   e.preventDefault();
-  setMsg("test-msg", "Sending…", "muted");
-  try { await call({ mode: "test", to: $("test-to").value.trim() }); setMsg("test-msg", "Sent. Check that inbox (and spam).", "ok"); }
-  catch (err) { setMsg("test-msg", err.message, "error"); }
+  busy($("test").querySelector("button[type=submit]"), async () => {
+    setMsg("test-msg", "Sending…", "muted");
+    try { await call({ mode: "test", to: $("test-to").value.trim() }); setMsg("test-msg", "Sent. Check that inbox (and spam).", "ok"); }
+    catch (err) { setMsg("test-msg", err.message, "error"); }
+  });
 });
 
 let stopping = false;
 $("stop").addEventListener("click", () => { stopping = true; setMsg("send-msg", "Stopping after this batch…", "muted"); });
-$("send").addEventListener("submit", async (e) => {
+// The button shows it is working from the first press until sending ends, and further presses are
+// ignored (user 2026-12-15: "nothing happens when I click ... asks for confirmation after a while").
+$("send").addEventListener("submit", (e) => {
   e.preventDefault();
+  busy($("send-btn"), sendPasses);
+});
+pageReady();
+
+async function sendPasses() {
+  setMsg("send-msg", "Checking who still needs a pass email…", "muted");
   const goal = Number($("how-many").value);
   const before = await counts();
-  if (!before) return;
+  if (!before) { setMsg("send-msg", ""); return; }
   const n = Math.min(goal, before.not_sent);
   if (!n) { setMsg("send-msg", "Everyone with an email address has been sent their pass.", "ok"); return; }
-  if (!confirm(`Send pass emails to ${n} participants now?`)) return;
+  if (!confirm(`Send pass emails to ${n} participants now?`)) { setMsg("send-msg", "Nothing sent.", "muted"); return; }
   stopping = false;
-  $("send-btn").disabled = true;
   $("stop").classList.remove("hidden");
+  setMsg("send-msg", `Sending to ${n}…`, "muted");
   let sent = 0, failed = 0;
   try {
     while (sent + failed < n && !stopping) {
@@ -58,10 +69,9 @@ $("send").addEventListener("submit", async (e) => {
   } catch (err) {
     setMsg("send-msg", `Stopped: ${err.message}. Sent ${sent} before that.`, "error");
   } finally {
-    $("send-btn").disabled = false;
     $("stop").classList.add("hidden");
     counts();
   }
-});
+}
 
 counts();

@@ -1,15 +1,21 @@
-body { min-height: 100vh; display: grid; place-items: start center; padding: 16px; }
-.pass { position: relative; overflow: hidden; width: 100%; max-width: 420px; text-align: center; margin-top: 4vh; }
-.pass .cloud { position: absolute; top: -18px; right: -30px; width: 160px; opacity: .35; pointer-events: none; }
-.event { margin: 0; font-weight: 800; color: var(--blue); }
-.theme { margin: 2px 0 20px; font-size: 14px; }
-h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; }
-#last { display: block; font-weight: 500; font-size: 24px; }
-#full { margin: 6px 0 0; }
-#unit { margin: 6px 0; }
-.number { margin: 4px 0 12px; }
-.qr { width: min(70vw, 260px); margin: 0 auto; background: #fff; }
+/* Participant pass (opened from the pass email). A ticket: sky-blue top with the flag stripe, white body. */
+body { min-height: 100vh; display: grid; place-items: start center; padding: 18px 14px 40px; background: var(--bg); }
+.pass { width: 100%; max-width: 420px; margin-top: 2vh; border-radius: 24px; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--line); text-align: center; }
+.pass-top { position: relative; padding: 22px 22px 42px; background: linear-gradient(180deg, #fff 30%, var(--sky-soft)); color: var(--navy); overflow: hidden; }
+.pass-top .logo { position: relative; display: block; width: min(52%, 190px); height: auto; margin: 0 auto 12px; } /* conference logo (D-036) */
+.pass-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: var(--stripe); }
+.when { position: relative; margin: 0; font-size: 14px; font-weight: 500; }
+.pass-body { padding: 24px 22px 26px; }
+#status { margin: 8px 0; }
+#status.error { padding: 12px 14px; border-radius: var(--r-ctl); background: var(--red-soft); text-align: left; }
+h1 { margin: 0; font-size: 40px; line-height: 1.02; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+#last { display: block; font-weight: 600; font-size: 26px; color: var(--ink); }
+#full { margin: 8px 0 0; }
+#unit { margin: 4px 0 16px; font-weight: 500; }
+.qr { width: min(72vw, 260px); margin: 0 auto; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
 .qr svg { display: block; width: 100%; height: auto; }
-.state { display: inline-block; margin: 14px 0 6px; padding: 6px 14px; border-radius: 999px; background: var(--bg); font-weight: 500; }
-.state.done { background: #e3f4e5; color: #1d6b2a; }
+.number { margin: 12px 0 0; }
+.state { display: inline-flex; margin: 14px 0 12px; padding: 6px 16px; border-radius: 999px; background: var(--sand-soft); color: var(--sand-ink); font-weight: 500; }
+.state.done { background: var(--green-soft); color: var(--green); }
 .small { font-size: 13px; }

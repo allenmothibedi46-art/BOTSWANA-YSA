@@ -2,6 +2,8 @@ import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
 import { unitOf, unitRank, BLANK } from "./units.js";
+import { signPhotos, makeCopies } from "./photos.js";
+import { busy } from "./ui.js";
 
 const PER_SHEET = 4;
 const $ = (id) => document.getElementById(id);
@@ -29,11 +31,55 @@ const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name
 const photoUrl = new Map();
 const photoState = new Map(); // path -> "ok" | "failed"
 const paths = people.map((p) => p.profile_photo_path).filter(Boolean);
-for (let i = 0; i < paths.length; i += 100) {
-  const { data: urls, error: e } = await db.storage.from("profile-photos").createSignedUrls(paths.slice(i, i + 100), 4 * 3600);
-  if (e) { $("status").textContent = `Could not load photos: ${e.message}`; $("status").classList.add("error"); break; }
-  for (const u of urls) if (u.signedUrl) photoUrl.set(u.path, u.signedUrl);
+// The photos are big (~190 MB in all) and the browser may keep them for an hour (storage sends
+// max-age=3600), but only under the same link. So this tab reuses its links for 50 minutes: reopening
+// the page then shows the photos from the browser's cache instead of downloading them all again.
+// sessionStorage ends with the tab; the links expire after 4 hours anyway.
+const CACHE = "ysa-tag-photos";
+let cachedAt = Date.now();
+let missing = []; // photos without a small copy yet (D-031)
+try {
+  const c = JSON.parse(sessionStorage.getItem(CACHE) ?? "null");
+  if (c && Date.now() - c.at < 50 * 60 * 1000 && paths.every((p) => c.urls.some(([k]) => k === p))) {
+    cachedAt = c.at;
+    for (const [k, v] of c.urls) photoUrl.set(k, v);
+    missing = c.missing ?? [];
+  }
+} catch { /* ignore a damaged cache */ }
+if (!photoUrl.size && paths.length) {
+  try {
+    const signed = await signPhotos(paths, 4 * 3600);
+    for (const [k, v] of signed.urls) photoUrl.set(k, v);
+    missing = signed.missing;
+    try { sessionStorage.setItem(CACHE, JSON.stringify({ at: cachedAt, urls: [...photoUrl], missing })); } catch { /* full: skip */ }
+  } catch (e) {
+    $("status").textContent = `Could not load photos: ${e.message}`;
+    $("status").classList.add("error");
+  }
 }
+
+// Small copies (D-031): made once in this browser, then every page loads ~50 KB photos instead of ~1 MB.
+// Originals stay untouched. HEIC photos can only be read by Safari: run it there to convert those too.
+function copiesStatus(text) {
+  $("copies").classList.toggle("hidden", !missing.length && !text);
+  $("copies-msg").textContent = text ?? `${missing.length} of ${paths.length} photos have no small copy yet, so this page `
+    + "downloads the full-size photos (slow on venue wifi). Making the copies takes a few minutes once, on a good connection.";
+  $("make-copies").classList.toggle("hidden", !missing.length);
+}
+$("make-copies").addEventListener("click", () => busy($("make-copies"), async () => {
+  const total = missing.length;
+  const { made, failed } = await makeCopies(missing, photoUrl, (ok, bad) =>
+    copiesStatus(`Making small copies: ${ok + bad} of ${total}… keep this page open.`));
+  sessionStorage.removeItem(CACHE); // the links change to the copies
+  const heic = failed.filter((f) => /\.hei[cf]$/i.test(f.path)).length;
+  missing = failed.map((f) => f.path);
+  copiesStatus(`Made ${made} small copies.` + (failed.length ? ` ${failed.length} not made`
+    + (heic ? ` (${heic} iPhone HEIC: open this page in Safari and press the button again)` : "")
+    + `: ${failed.map((f) => f.reason).filter((r, i, a) => a.indexOf(r) === i).join("; ")}.` : "")
+    + " Reload the page to use them.");
+}));
+copiesStatus();
+
 function photoStatus() {
   const ok = [...photoState.values()].filter((v) => v === "ok").length;
   const failed = people.filter((p) => photoState.get(p.profile_photo_path) === "failed");
@@ -77,26 +123,28 @@ const compare = (a, b) => {
 
 function tag(p) {
   const t = el("article", "tag");
-  const top = el("img", "cloud top"); top.src = "img/cloud.svg"; top.alt = "";
-  const bottom = el("img", "cloud bottom"); bottom.src = "img/cloud.svg"; bottom.alt = "";
+  // Conference logo artwork (D-035), cut out of the organisers' image.
+  const logo = el("img", "logo"); logo.src = "img/logo.png"; logo.alt = "Botswana YSA Conference: Known by Name, Refined for Purpose";
   const name = el("h2", "name");
-  name.append(el("span", "", p.first));
-  if (p.last) name.append(el("span", "", p.last));
-  // No QR on the tag: it is worn in public, and the pass page will show room numbers.
+  name.append(el("span", "first", p.first));
+  if (p.last) name.append(el("span", "last", p.last));
+  // No QR on the tag: it is worn in public, and the pass page will show room numbers (D-017).
   const ward = el("p", "ward", tidyName(p.branch_ward));
   const unit = el("p", p.unit === BLANK ? "unit blank" : "unit", p.unit);
-  t.append(top, bottom, el("p", "event", "YSA Conference 2026"),
-    el("p", "theme", "Known by Name, Refined for Purpose"), photo(p), name, ward, unit,
-    el("p", "number", p.registration_number ?? ""));
+  const foot = el("div", "foot");
+  const bar = el("p");
+  bar.append(el("b", "", "Botswana YSA Conference 2026"), el("span", "number", p.registration_number ?? ""));
+  foot.append(bar);
+  t.append(logo, photo(p), name, ward, unit, foot);
   return t;
 }
 
 // Shrink each name line until it fits the tag width.
 function fitNames(root) {
   for (const span of root.querySelectorAll(".name span")) {
-    let size = 36;
+    let size = span.classList.contains("last") ? 15 : 32;
     span.style.fontSize = `${size}pt`;
-    while (span.scrollWidth > span.parentElement.clientWidth && size > 14) {
+    while (span.scrollWidth > span.parentElement.clientWidth && size > 11) {
       size -= 1;
       span.style.fontSize = `${size}pt`;
     }
@@ -136,6 +184,12 @@ function render() {
   document.fonts.ready.then(() => fitNames(sheets));
 }
 
+// Tag size (D-035): the holders are said to be A6, unconfirmed. Print one test sheet first.
+const SIZE = "ysa-tag-size";
+$("size").value = localStorage.getItem(SIZE) === "a6" ? "a6" : "100";
+const applySize = () => { $("sheets").classList.toggle("a6", $("size").value === "a6"); localStorage.setItem(SIZE, $("size").value); };
+applySize();
+$("size").addEventListener("change", () => { applySize(); document.fonts.ready.then(() => fitNames($("sheets"))); });
 $("sort").addEventListener("change", render);
 $("filter").addEventListener("input", render);
 $("unit-break").addEventListener("change", render);

@@ -2,18 +2,24 @@
 // staff_find / check_in / checkin_counts / undo_check_in / checkin_duplicates; this page only
 // decides what to show. Participant text goes in with textContent only.
 import { db } from "./supabase.js";
-import { requireRole, signOut } from "./auth.js";
+import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
 import { parseScan } from "./scan-text.js";
-import { startScanner } from "./camera.js";
+import { startScanner, loadJsQR, hasBarcodeDetector } from "./camera.js";
+import { setLabel, busy, pageReady } from "./ui.js";
+import { signPhoto } from "./photos.js";
 
 const $ = (id) => document.getElementById(id);
 const staff = await requireRole("organiser", "volunteer");
 const isOrganiser = staff.role === "organiser";
 // A photo the browser can't show (e.g. iPhone HEIC in Chrome) is hidden instead of a broken image.
 $("photo").addEventListener("error", () => $("photo").classList.add("hidden"));
-$("who").textContent = `${staff.email} (${staff.role})`;
-$("signout").addEventListener("click", signOut);
+
+// ---- Duplicate check (optional) ----------------------------------------------------------------
+// checkin_duplicates exists only if the duplicate-guard migration is applied (not on live, D-022).
+// The first card finds out whether it exists; later cards skip the call when it doesn't: on slow
+// wifi each missing call cost a round trip and delayed scan check-ins (stress test 2026-12-14).
+let dupGuard = null; // null = not known yet, then true/false
 
 // ---- Counter ----------------------------------------------------------------------------------
 async function refreshCount() {
@@ -76,11 +82,12 @@ $("q").addEventListener("input", () => {
   typingTimer = setTimeout(() => find(term), 300);
 });
 $("search").addEventListener("submit", (e) => { e.preventDefault(); $("q").blur(); });
+pageReady();
 
 // ---- Camera: stays in scan mode until "Stop camera" ------------------------------------------
 let stopCamera = null;
 let scanMode = false;      // the desk is scanning: after each person, the camera comes back
-let busy = false;          // a scanned code is being looked up
+let lookingUp = false;     // a scanned code is being looked up
 let ignore = { code: "", until: 0 }; // don't re-read the person who was just done
 
 function cameraOff() {
@@ -91,14 +98,14 @@ function cameraOff() {
   $("scan").classList.remove("hidden");
 }
 async function onCode(text) {
-  if (busy) return;
+  if (lookingUp) return;
   const code = parseScan(text);
   if (!code) { setMsg("scan-msg", "That QR code is not a YSA pass. Search by name instead.", "error"); return; }
   if (code.value === ignore.code && Date.now() < ignore.until) return;
-  busy = true;
+  lookingUp = true;
   setMsg("scan-msg", "Looking up…", "muted");
   const { data, error } = await db.rpc("staff_find", { q: code.value });
-  busy = false;
+  lookingUp = false;
   if (error) { setMsg("scan-msg", `Lookup failed: ${error.message}`, "error"); return; }
   if (data.length !== 1) {
     ignore = { code: code.value, until: Date.now() + 5000 };
@@ -163,23 +170,23 @@ async function open(card, { fromScan }) {
   $("edit").href = `person?id=${encodeURIComponent(card.id)}&back=checkin`;
   $("find").classList.add("hidden");
   $("person").classList.remove("hidden");
-  $("next").textContent = scanMode ? "Scan next person" : "Next person";
+  setLabel($("next"), scanMode ? "Scan next person" : "Next person");
   render({ waiting: fromScan });
   window.scrollTo(0, 0);
 
   const id = card.id;
-  const [photo, dups] = await Promise.all([
-    card.profile_photo_path
-      ? db.storage.from("profile-photos").createSignedUrl(card.profile_photo_path, 300)
-      : Promise.resolve({ data: null }),
-    db.rpc("checkin_duplicates", { registration_id: id }),
-  ]);
-  if (current?.id !== id) return; // moved on to someone else meanwhile
-  if (photo.data?.signedUrl) {
-    $("photo").src = photo.data.signedUrl;
-    $("photo").classList.remove("hidden");
+  // The photo loads on its own; it never holds up the check-in. Small copy if there is one (D-031).
+  if (card.profile_photo_path) {
+    signPhoto(card.profile_photo_path, 300).then((url) => {
+      if (current?.id !== id || !url) return;
+      $("photo").src = url;
+      $("photo").classList.remove("hidden");
+    });
   }
-  // If the duplicate-guard migration is not applied yet, the function does not exist: no warning.
+  // If the duplicate-guard migration is not applied, the function does not exist: no warning, no wait.
+  const dups = dupGuard === false ? { data: [] } : await db.rpc("checkin_duplicates", { registration_id: id });
+  if (dupGuard === null) dupGuard = !dups.error || dups.status !== 404;
+  if (current?.id !== id) return; // moved on to someone else meanwhile
   duplicates = dups.error ? [] : dups.data;
   render();
   if (!fromScan) return;
@@ -219,13 +226,19 @@ function render({ waiting = false } = {}) {
 
   const btn = $("checkin");
   btn.classList.toggle("hidden", waiting || c.checked_in || blocked || (dupBlocks && !isOrganiser));
-  btn.textContent = dupBlocks ? "Check in anyway" : "Check in";
+  setLabel(btn, dupBlocks ? "Check in anyway" : "Check in");
   $("verify").classList.toggle("hidden", waiting || !blocked || !isOrganiser);
   btn.disabled = false;
   $("undo").classList.toggle("hidden", !(isOrganiser && c.checked_in));
 }
 
+let checkingIn = false;
 async function checkIn() {
+  if (checkingIn) return;
+  checkingIn = true;
+  try { await doCheckIn(); } finally { checkingIn = false; }
+}
+async function doCheckIn() {
   const btn = $("checkin");
   btn.disabled = true;
   setMsg("action-msg", "Checking in…", "muted");
@@ -253,27 +266,28 @@ async function checkIn() {
 }
 $("checkin").addEventListener("click", checkIn);
 
-$("verify").addEventListener("click", async () => {
+$("verify").addEventListener("click", () => busy($("verify"), async () => {
   if (!confirm(`Add ${tidyName(current.full_name)} to the verified list and check them in?`)) return;
   const id = current.id;
-  $("verify").disabled = true;
   const { error } = await db.rpc("set_verified", { registration_id: id, value: true });
-  $("verify").disabled = false;
   if (current?.id !== id) return;
   if (error) { setMsg("action-msg", `Could not verify: ${error.message}`, "error"); return; }
   current = { ...current, verified: true };
-  checkIn();
-});
+  await checkIn();
+}));
 
-$("undo").addEventListener("click", async () => {
+$("undo").addEventListener("click", () => busy($("undo"), async () => {
   if (!confirm(`Undo the check-in for ${tidyName(current.full_name)}?`)) return;
-  const { error } = await db.rpc("undo_check_in", { registration_id: current.id });
+  const id = current.id;
+  setMsg("action-msg", "Undoing…", "muted");
+  const { error } = await db.rpc("undo_check_in", { registration_id: id });
+  if (current?.id !== id) return;
   if (error) { setMsg("action-msg", `Undo failed: ${error.message}`, "error"); return; }
   current = { ...current, checked_in: false, checked_in_at: null };
   render();
   setMsg("action-msg", "Check-in undone.", "muted");
   refreshCount();
-});
+}));
 
 $("next").addEventListener("click", () => {
   current = null;
@@ -284,3 +298,7 @@ $("next").addEventListener("click", () => {
   $("q").value = "";
   if (scanMode) startScan();
 });
+
+// Phones without a built-in QR reader (iPhone) fetch the fallback decoder now, while nobody waits,
+// so the first scan starts at once. (Network error: the scan button tries again.)
+if (!hasBarcodeDetector()) setTimeout(() => loadJsQR().catch(() => {}), 500);

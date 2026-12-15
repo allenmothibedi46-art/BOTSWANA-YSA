@@ -45,7 +45,7 @@ const ins = await call("/rest/v1/registrations", { key: SERVICE, method: "POST",
 assert.equal(ins.status, 201, JSON.stringify(ins.data));
 
 // ---- static server with the real _headers CSP, Supabase host swapped for the local one ----
-const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n").slice(1)
+const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n\n")[0].split("\n").slice(1)
   .map((l) => l.trim()).filter(Boolean).map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
 headers["Content-Security-Policy"] = headers["Content-Security-Policy"]
   .replaceAll("https://aqgwttwucetkpzceuitx.supabase.co", API).replaceAll("wss://aqgwttwucetkpzceuitx.supabase.co", "ws://127.0.0.1:54321");
@@ -102,7 +102,7 @@ assert.equal(await o.locator("#list li").count(), 1);
 await o.screenshot({ path: path.join(OUT, "verify.png"), fullPage: true });
 
 // ---- Add a person who did not register (gender not confirmed) ----
-await o.click("text=+ Add a person who did not register");
+await o.click("text=Add a person who did not register");
 await o.waitForURL((u) => u.pathname === "/person");
 await o.fill("input[name=full_name]", "Test Walk In");
 await o.selectOption("select[name=gender]", "Female");

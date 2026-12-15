@@ -25,7 +25,17 @@ Registration site for the **Botswana YSA Conference 2026**, "Known by Name, Refi
   + private Sheet for the same registration. [assumption] An alternative/fallback; unclear if used.
 - The database schema and RLS policies are **not** in the repo.
 
-## Goal now (user stated, 2026-12-13)
+## Staff app (as of 2026-12-14 night)
+- `staff/` → Worker `ysa-staff` in the user's Cloudflare account: https://ysa-staff.jmoremong.workers.dev
+  (sign-in, home, check-in desk, verified attendees, add/edit person, name tags, room pairs, pass emails,
+  staff accounts, my password; participant pass page `/pass?t=<token>`). Redesigned (D-029).
+- Page HTML is generated: edit `staff/tools/gen-pages.mjs`, run `node staff/tools/gen-pages.mjs`
+  (pass.html by hand). Styles in `staff/public/css/` (`base.css` = design system).
+- GitHub: the user's fork `juniormore/BOTSWANA-YSA` (cloud sessions push here). In the user's WSL, `origin`
+  is the author's repo: fetch the fork by URL. Deploy from WSL only: `pnpm run deploy:staff`.
+- Edge Functions on live: `send-passes` (Gmail SMTP, secrets GMAIL_USER + GMAIL_APP_PASSWORD), `create-staff`.
+
+## Goal (user stated, 2026-12-13)
 Registration is closed (user stated), but 2 new rows arrived on 2026-12-13 (223 → 225), so the form
 still accepts entries. Participants registered on the Cloudflare site. Main goal: build **check-in**
 for the conference, plus general improvements. The user has several ideas to go through.

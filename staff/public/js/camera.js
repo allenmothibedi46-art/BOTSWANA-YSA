@@ -1,6 +1,26 @@
 // Camera QR scanner. Uses the browser's BarcodeDetector where it exists (Chrome on Android),
-// otherwise jsQR (vendor/jsqr-1.4.0.js, loaded as a classic script) on frames drawn to a canvas.
+// otherwise jsQR (vendor/jsqr-1.4.0.js, a classic script) on frames drawn to a canvas.
 // Needs HTTPS (or localhost) and the camera permission (Permissions-Policy camera=(self)).
+
+// jsQR is 250 KB. Loaded in the page head it held up the whole check-in desk (about 1.5 s on slow
+// wifi, stress test 2026-12-15), so it is fetched only where needed, after the page is ready.
+let jsqrLoading = null;
+export function loadJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  jsqrLoading ??= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "vendor/jsqr-1.4.0.js";
+    s.onload = resolve;
+    s.onerror = () => {
+      jsqrLoading = null;
+      s.remove();
+      reject(new Error("Could not load the QR reader. Check the wifi and try again, or use the search box."));
+    };
+    document.head.append(s);
+  });
+  return jsqrLoading;
+}
+export const hasBarcodeDetector = () => "BarcodeDetector" in window;
 
 export async function startScanner(video, onText) {
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -21,6 +41,13 @@ export async function startScanner(video, onText) {
       const formats = await window.BarcodeDetector.getSupportedFormats();
       if (formats.includes("qr_code")) detector = new window.BarcodeDetector({ formats: ["qr_code"] });
     } catch { detector = null; }
+  }
+  if (!detector) {
+    try { await loadJsQR(); } catch (e) {
+      for (const t of stream.getTracks()) t.stop();
+      video.srcObject = null;
+      throw e;
+    }
   }
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
