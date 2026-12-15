@@ -280,3 +280,14 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Ruled out:** Supabase image resizing (Pro plan only; project is on Free); resizing originals in place
   (user wants them kept); a script with the service-role key (key would have to leave the dashboard).
 - **Decided by:** user (what), agent (how) [agent proposal: the thumbs/ write rule, 480 px size].
+
+### D-032 · 2026-12-15 · A press before a page is ready is held, never lost
+- **User:** on Pass emails, "nothing happens when I click … sometimes asks for confirmation but that comes
+  after a while". Cause (reproduced in a test): pages draw before their script is ready (D-029); a press in
+  that gap made the browser reload the page, so the press was lost. Also the Send button showed no progress
+  while counting, so repeated presses each produced their own confirm box.
+- **Fix:** `role.js` stops every form from being sent the browser's own way; a press before the page is ready
+  is held (spinner) and passed on when the page script calls `pageReady()` (`ui.js`). Send pass emails shows a
+  spinner from the first press until sending ends; more presses are ignored. Server unchanged: logs showed
+  counts answer in ~0.2 s and each person is claimed once (no duplicate emails).
+- **Decided by:** agent [agent proposal], on the user's report.

@@ -2,7 +2,7 @@
 // role remembered for this tab, so there is no flash; this script confirms it and fills in the details.
 import { db } from "./supabase.js";
 import { currentStaff, signOut, fillShell } from "./auth.js";
-import { busy } from "./ui.js";
+import { busy, pageReady } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
@@ -50,4 +50,5 @@ $("signin").addEventListener("submit", (e) => {
   });
 });
 $("signout").addEventListener("click", signOut);
+pageReady();
 show();

@@ -1,7 +1,7 @@
 // Change my password (any signed-in staff member).
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
-import { busy } from "./ui.js";
+import { busy, pageReady } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const me = await requireRole("organiser", "volunteer");
@@ -11,6 +11,7 @@ $("change").addEventListener("submit", (e) => {
   e.preventDefault();
   busy($("change").querySelector("button[type=submit]"), () => save());
 });
+pageReady();
 async function save() {
   const msg = (t, k) => { $("msg").textContent = t; $("msg").className = `small ${k}`; };
   if ($("pw1").value !== $("pw2").value) { msg("The two passwords are different.", "error"); return; }

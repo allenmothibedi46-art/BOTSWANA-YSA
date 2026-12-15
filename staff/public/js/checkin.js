@@ -6,7 +6,7 @@ import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
 import { parseScan } from "./scan-text.js";
 import { startScanner, loadJsQR, hasBarcodeDetector } from "./camera.js";
-import { setLabel, busy } from "./ui.js";
+import { setLabel, busy, pageReady } from "./ui.js";
 import { signPhoto } from "./photos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -82,6 +82,7 @@ $("q").addEventListener("input", () => {
   typingTimer = setTimeout(() => find(term), 300);
 });
 $("search").addEventListener("submit", (e) => { e.preventDefault(); $("q").blur(); });
+pageReady();
 
 // ---- Camera: stays in scan mode until "Stop camera" ------------------------------------------
 let stopCamera = null;

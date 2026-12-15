@@ -21,3 +21,13 @@ export async function busy(btn, action) {
     btn.removeAttribute("aria-busy");
   }
 }
+
+// The page script has attached its form handlers: pass on a press that came before that (role.js).
+export function pageReady() {
+  document.documentElement.dataset.ready = "1";
+  const held = window.ysaHeldSubmit;
+  window.ysaHeldSubmit = null;
+  if (!held) return;
+  if (held.button) held.button.removeAttribute("aria-busy");
+  held.form.requestSubmit(held.button && held.button.form === held.form ? held.button : undefined);
+}

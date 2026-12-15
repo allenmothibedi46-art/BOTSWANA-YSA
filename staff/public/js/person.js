@@ -2,6 +2,7 @@
 // update_person, which check the role and the values again. ?id=<uuid> edits; no id adds.
 // &back=checkin returns to the check-in desk afterwards.
 import { db } from "./supabase.js";
+import { pageReady } from "./ui.js";
 import { requireRole } from "./auth.js";
 import { UNITS } from "./units.js";
 
@@ -53,3 +54,4 @@ form.addEventListener("submit", async (e) => {
   form.reset();
   void data;
 });
+pageReady();

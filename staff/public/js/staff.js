@@ -2,7 +2,7 @@
 // set_staff_role); creating a sign-in goes through the Edge Function create-staff. The database decides.
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
-import { busy } from "./ui.js";
+import { busy, pageReady } from "./ui.js";
 import { el } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -58,6 +58,7 @@ $("add").addEventListener("submit", (e) => {
   e.preventDefault();
   busy($("add").querySelector("button[type=submit]"), () => addPerson());
 });
+pageReady();
 async function addPerson() {
   const email = $("email").value.trim();
   const role = $("role").value;

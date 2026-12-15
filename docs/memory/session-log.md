@@ -190,3 +190,6 @@
   all undone (live 0 checked in). Copies made in Safari: 181/181 incl. HEIC; photos the right way up.
 - User: opened real passes (OK), set A014 Female (to be verified), deployed bffe750 (verified 48/48 files),
   asked for the PR into the fork's main. Live: 228/230 in rooms (A011 + A014 out).
+- User report: Pass emails send "nothing happens" then late confirm. Logs: server fast (~0.2 s), 2 emails sent
+  05:48–05:49 UTC to 2 different people (no duplicates). Cause: press before page ready reloaded the page.
+  Fixed (D-032) + regression test in e2e-emails. All tests pass. Needs deploy.
