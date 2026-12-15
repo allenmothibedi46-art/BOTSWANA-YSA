@@ -193,3 +193,4 @@
 - User report: Pass emails send "nothing happens" then late confirm. Logs: server fast (~0.2 s), 2 emails sent
   05:48–05:49 UTC to 2 different people (no duplicates). Cause: press before page ready reloaded the page.
   Fixed (D-032) + regression test in e2e-emails. All tests pass. Needs deploy.
+- Tried cloud deploy of 0059afd (user approved): asset upload 401 via proxy again; live unchanged (checked).

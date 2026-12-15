@@ -50,7 +50,8 @@ e) `rls_auto_enable()` callable over the API (draft `20261213190000_revoke_rls_a
 
 ### Q-011c · The Cloudflare token saved on the Default cloud environment reaches BOTH accounts (the author's too)
 Replace with one scoped to the user's account, or delete it (deploys happen from WSL).
-Cloud deploy still fails (proxy vs asset-upload token): deploy from WSL.
+Cloud deploy still fails (proxy vs asset-upload token), re-tried 2026-12-15: 401 on assets/upload, live
+unchanged. Deploy from WSL, or set up a GitHub Actions deploy (user's choice).
 
 ### Q-005 · Which registration flow is real: the web app or the Google Form? (Low priority: registration closed.)
 
