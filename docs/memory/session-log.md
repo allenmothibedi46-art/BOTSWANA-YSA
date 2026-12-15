@@ -188,3 +188,5 @@
   phone screenshots now include Name tags.
 - User tested on a real iPhone (Safari, live): scan of a test QR, search "A014", 4 real check-ins by scan,
   all undone (live 0 checked in). Copies made in Safari: 181/181 incl. HEIC; photos the right way up.
+- User: opened real passes (OK), set A014 Female (to be verified), deployed bffe750 (verified 48/48 files),
+  asked for the PR into the fork's main. Live: 228/230 in rooms (A011 + A014 out).

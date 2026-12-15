@@ -14,14 +14,15 @@ Q-015 (staff accounts page + create-staff function, live), Q-016–Q-018 (D-025�
 ### Q-019 · Redesign follow-up (D-029, live since 2026-12-14 night)
 a) DONE 2026-12-15 (user, iPhone + Safari on live): camera scan (test QR → "no registration found"),
    search "A014", real check-ins of 4 people by scan, all undone (live: 0 checked in afterwards).
-   Not yet seen on a real phone: an attendee's pass page opened from the email.
+   Pass pages: user opened a few real passes, OK.
 b) The redesign is on branch `claude/pensive-davinci-ntxoco` of the fork, deployed from WSL, **not on `main`**.
    Open a PR into the fork's `main` when the user says so (user's go-ahead needed).
 c) User's opinion of the new look not given yet.
 
 ### Q-017 · People added from the verified list
-a) YSA-2026-A014 has no gender, so no room pair (229 of 230 in pairs). Organiser sets gender on the person page,
-   then adds them on Room pairs. 11 verified people still have gender not confirmed.
+a) 2026-12-15: A014 set to Female (not confirmed). NOT in a room, and A011 (Female) dropped out of hers
+   (gender change removes from room, D-028): 228 of 230 in rooms. Organiser adds both on Room pairs
+   (could share). 4 verified people still have gender not confirmed.
 b) No photos for the 20 added people (tags show initials). Capture at the desk? [agent question]
 c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano" (PDF): used the user's.
 
@@ -31,7 +32,7 @@ c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano"
 The 3 staff accounts are the original organisers; none uses the user's address. Add via Staff accounts page.
 
 ### Q-022 · Photo copies: DONE 2026-12-15 (181 of 181 verified with a photo; HEIC done in Safari; photos the
-right way up, user checked). Pending deploy: commit bffe750 (tags filter box on phones, cosmetic).
+right way up, user checked). Commit bffe750 deployed (live = branch, 48 files checked).
 
 ### Q-020 · Pass emails: 21 verified people got no email
 20 have no email address (probably people added from the list [assumption]), 1 has a badly formatted address.
