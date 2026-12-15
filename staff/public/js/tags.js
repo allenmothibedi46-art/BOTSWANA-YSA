@@ -29,10 +29,27 @@ const people = data.map((r) => ({ ...r, ...tagName(r.full_name, r.preferred_name
 const photoUrl = new Map();
 const photoState = new Map(); // path -> "ok" | "failed"
 const paths = people.map((p) => p.profile_photo_path).filter(Boolean);
-for (let i = 0; i < paths.length; i += 100) {
-  const { data: urls, error: e } = await db.storage.from("profile-photos").createSignedUrls(paths.slice(i, i + 100), 4 * 3600);
+// The photos are big (~190 MB in all) and the browser may keep them for an hour (storage sends
+// max-age=3600), but only under the same link. So this tab reuses its links for 50 minutes: reopening
+// the page then shows the photos from the browser's cache instead of downloading them all again.
+// sessionStorage ends with the tab; the links expire after 4 hours anyway.
+const CACHE = "ysa-tag-photos";
+let cachedAt = Date.now();
+try {
+  const c = JSON.parse(sessionStorage.getItem(CACHE) ?? "null");
+  if (c && Date.now() - c.at < 50 * 60 * 1000) {
+    cachedAt = c.at; // new links never extend the old ones' window
+    for (const [k, v] of c.urls) photoUrl.set(k, v);
+  }
+} catch { /* ignore a damaged cache */ }
+const toSign = paths.filter((p) => !photoUrl.has(p));
+for (let i = 0; i < toSign.length; i += 100) {
+  const { data: urls, error: e } = await db.storage.from("profile-photos").createSignedUrls(toSign.slice(i, i + 100), 4 * 3600);
   if (e) { $("status").textContent = `Could not load photos: ${e.message}`; $("status").classList.add("error"); break; }
   for (const u of urls) if (u.signedUrl) photoUrl.set(u.path, u.signedUrl);
+}
+if (toSign.length) {
+  try { sessionStorage.setItem(CACHE, JSON.stringify({ at: cachedAt, urls: [...photoUrl] })); } catch { /* storage full: skip */ }
 }
 function photoStatus() {
   const ok = [...photoState.values()].filter((v) => v === "ok").length;

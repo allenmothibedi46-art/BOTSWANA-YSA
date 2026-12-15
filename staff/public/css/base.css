@@ -135,3 +135,12 @@ html[data-role=organiser] [data-role-only=organiser] { display: flex !important;
 @media print { .topbar, .side, .menu-pop { display: none !important; } .shell { display: block; } body { background: #fff; } }
 html[data-auth=pending] .content { visibility: hidden; }
 html[data-loading] .content { visibility: hidden; }
+
+/* Busy buttons (js/ui.js busy()): a small spinner, the button can't be tapped twice. */
+button[aria-busy=true] { position: relative; color: transparent !important; opacity: 1; }
+button[aria-busy=true] > * { visibility: hidden; }
+button[aria-busy=true]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px;
+  border-radius: 50%; border: 3px solid rgb(255 255 255 / 40%); border-top-color: #fff; animation: spin .7s linear infinite; }
+button.secondary[aria-busy=true]::after, button.danger[aria-busy=true]::after { border-color: var(--line); border-top-color: var(--navy); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button[aria-busy=true]::after { animation-duration: 2s !important; } }

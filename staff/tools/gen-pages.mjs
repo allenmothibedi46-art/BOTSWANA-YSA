@@ -14,6 +14,16 @@ const NAV = [
   ["staff", "staff", "Staff accounts", "organiser"],
   ["account", "key", "My password", null],
 ];
+// Every module a page script imports, directly or not, so the browser fetches them all at once
+// instead of one import level per round trip (modulepreload, see MDN "rel=modulepreload").
+const deps = (file, seen = new Set()) => {
+  const src = fs.readFileSync(OUT + file, "utf8");
+  for (const [, rel] of src.matchAll(/^import[^"]*"(\.{1,2}\/[^"]+)";/gm)) {
+    const f = new URL(rel, "file:///" + file).pathname.slice(1);
+    if (!seen.has(f)) { seen.add(f); deps(f, seen); }
+  }
+  return [...seen];
+};
 const head = (title, css, js, vendor = []) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,7 +39,7 @@ ${css.map((c) => `  <link rel="stylesheet" href="css/${c}.css">`).join("\n")}
   <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
 ${vendor.map((v) => `  <script src="vendor/${v}" defer></script>\n`).join("")}  <script src="config.js" defer></script>
   <script type="module" src="js/${js}.js"></script>
-</head>`;
+${deps(`js/${js}.js`).map((f) => `  <link rel="modulepreload" href="${f}">\n`).join("")}</head>`;
 const shell = ({ current, title, back = "./", backLabel = "Home", extra = "", backId = "" }) => `
   <header class="topbar">
     <a class="back" href="${back}"${backId ? ` id="${backId}"` : ""} aria-label="Back to ${backLabel}">${ic(current === "./" ? "home" : "back")}</a>
@@ -63,7 +73,7 @@ ${main.trim().split("\n").map((l) => "    " + l).join("\n")}
 export { page, ic, NAV, head, shell };
 
 // ------------------------------------------------------------------ pages
-page({ file: "checkin", title: "Check-in", css: ["checkin"], vendor: ["jsqr-1.4.0.js"],
+page({ file: "checkin", title: "Check-in", css: ["checkin"],
   extra: `<span id="counter" class="counter" aria-live="polite"></span>`, main: `
 <section id="find" class="desk">
   <button id="scan" class="scan" type="button">${ic("scan", "i i-lg")} Scan a pass</button>

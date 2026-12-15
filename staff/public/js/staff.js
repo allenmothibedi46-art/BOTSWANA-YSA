@@ -2,6 +2,7 @@
 // set_staff_role); creating a sign-in goes through the Edge Function create-staff. The database decides.
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
+import { busy } from "./ui.js";
 import { el } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,12 +35,12 @@ async function load() {
       for (const r of ["volunteer", "organiser"]) {
         const o = el("option", "", r); o.value = r; o.selected = r === p.role; sel.append(o);
       }
-      sel.addEventListener("change", () => setRole(p.email, sel.value));
+      sel.addEventListener("change", () => { sel.disabled = true; setRole(p.email, sel.value); });
       const rm = el("button", "secondary", "Remove access");
       rm.type = "button";
-      rm.addEventListener("click", () => {
-        if (confirm(`Remove access for ${p.email}? They can no longer use the staff pages.`)) setRole(p.email, null);
-      });
+      rm.addEventListener("click", () => busy(rm, async () => {
+        if (confirm(`Remove access for ${p.email}? They can no longer use the staff pages.`)) await setRole(p.email, null);
+      }));
       li.append(sel, rm);
     }
     li.append(el("span", "meta", `Added ${when(p.added_at)} · last sign-in ${when(p.last_sign_in_at)}`));
@@ -50,11 +51,14 @@ async function load() {
 async function setRole(email, role) {
   const { error } = await db.rpc("set_staff_role", { user_email: email, new_role: role });
   if (error) alert(`Could not change: ${error.message}`);
-  load();
+  await load();
 }
 
-$("add").addEventListener("submit", async (e) => {
+$("add").addEventListener("submit", (e) => {
   e.preventDefault();
+  busy($("add").querySelector("button[type=submit]"), () => addPerson());
+});
+async function addPerson() {
   const email = $("email").value.trim();
   const role = $("role").value;
   const password = $("password").value;
@@ -72,6 +76,6 @@ $("add").addEventListener("submit", async (e) => {
   $("email").value = "";
   $("password").value = tempPassword();
   load();
-});
+}
 
 load();

@@ -56,7 +56,7 @@ console.log("photo upload", photo.status);
 const regs = (await call("/rest/v1/registrations?select=full_name,pass_token&order=registration_number", { key: SERVICE })).data;
 
 // ---- static server with the real _headers CSP, Supabase host swapped for the local one ----
-const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n").slice(1)
+const headers = Object.fromEntries(fs.readFileSync(path.join(ROOT, "_headers"), "utf8").split("\n\n")[0].split("\n").slice(1)
   .map((l) => l.trim()).filter(Boolean).map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
 headers["Content-Security-Policy"] = headers["Content-Security-Policy"]
   .replaceAll("https://aqgwttwucetkpzceuitx.supabase.co", API).replaceAll("wss://aqgwttwucetkpzceuitx.supabase.co", "ws://127.0.0.1:54321");
@@ -172,7 +172,7 @@ await v.waitForFunction(() => /Hand over/.test(document.getElementById("action-m
 await v.waitForFunction(() => document.getElementById("counter").textContent === "2 / 4 checked in");
 assert.ok(await v.isHidden("#checkin"), "no tap needed after a scan");
 await v.screenshot({ path: path.join(OUT, "scan-auto-checkin.png"), fullPage: true });
-assert.equal(await v.textContent("#next"), "Scan next person");
+assert.equal((await v.textContent("#next")).trim(), "Scan next person");
 await v.click("#next");
 await v.waitForSelector("#video:not(.hidden)");
 await v.waitForTimeout(2500);
@@ -197,7 +197,7 @@ await o.fill("#q", "YSA-2026-000002");
 await o.waitForSelector(".result");
 await o.locator(".result").first().click();
 await o.waitForSelector("#dup:not(.hidden)");
-assert.equal(await o.textContent("#checkin"), "Check in anyway");
+assert.equal((await o.textContent("#checkin")).trim(), "Check in anyway");
 await o.click("#checkin");
 await o.waitForFunction(() => document.getElementById("counter").textContent === "3 / 4 checked in");
 o.once("dialog", (d) => d.accept());

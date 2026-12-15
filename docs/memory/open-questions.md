@@ -29,8 +29,17 @@ c) Spelling "Caiphus" (user) vs "Caphus" (PDF); "Pitlagano" (user) vs "Pitagano"
 ### Q-010d · The user has no organiser account of their own
 The 3 staff accounts are the original organisers; none uses the user's address. Add via Staff accounts page.
 
-### Q-013c · Check-in search is not whitespace-tolerant
-A name stored with a double space is not found by "first last" (one name works). Fix in `staff_find` if it matters.
+### Q-013c · Check-in search: part of a YSA number, and double spaces (draft ready, needs approval)
+Today typing "A014" at the desk does not find YSA-2026-A014 and instead lists other people whose phone
+contains "014"; "first last" misses names stored with a double space. Draft fix (search function only,
+no data change): `supabase/drafts/staff_find_partial_number.sql`, tested locally in a rolled-back
+transaction. User to decide: apply before Thursday, or tell volunteers to type full numbers / one name.
+
+### Q-021 · Photos are big: name tags page downloads ~190 MB (live: 297 files, 28 over 2 MB, 8 HEIC)
+On slow venue wifi all tag photos took ~11 min (simulated 2 Mbit/s). Free plan: no image resizing in Supabase.
+Options: print tags on a fast connection (no change); or make small copies of the photos once (a script
+writes resized copies to storage: a live write, needs approval). The check-in card loads one full photo
+(up to 4.4 MB, ~18 s on slow wifi) but no longer holds up the check-in.
 
 ### Q-020 · Pass emails: 21 verified people got no email
 20 have no email address (probably people added from the list [assumption]), 1 has a badly formatted address.

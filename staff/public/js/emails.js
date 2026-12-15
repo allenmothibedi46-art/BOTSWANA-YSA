@@ -2,6 +2,7 @@
 // batches and shows progress. Counts come from the database function pass_email_counts.
 import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
+import { busy } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const me = await requireRole("organiser");
@@ -24,11 +25,13 @@ async function call(body) {
   throw new Error(text);
 }
 
-$("test").addEventListener("submit", async (e) => {
+$("test").addEventListener("submit", (e) => {
   e.preventDefault();
-  setMsg("test-msg", "Sending…", "muted");
-  try { await call({ mode: "test", to: $("test-to").value.trim() }); setMsg("test-msg", "Sent. Check that inbox (and spam).", "ok"); }
-  catch (err) { setMsg("test-msg", err.message, "error"); }
+  busy($("test").querySelector("button[type=submit]"), async () => {
+    setMsg("test-msg", "Sending…", "muted");
+    try { await call({ mode: "test", to: $("test-to").value.trim() }); setMsg("test-msg", "Sent. Check that inbox (and spam).", "ok"); }
+    catch (err) { setMsg("test-msg", err.message, "error"); }
+  });
 });
 
 let stopping = false;

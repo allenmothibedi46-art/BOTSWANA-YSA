@@ -246,3 +246,21 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Unchanged on purpose:** printed name tag (pinned to its old styles; layout verified identical to before
   by measurement), room-pair printout, all element IDs, every database call.
 - **Decided by:** user (scope, direction), agent (design).
+
+### D-030 · 2026-12-15 · Overnight stress test: speed and double-tap fixes (staff app)
+- **Why:** user: "Some actions take time to load or complete. Fix whatever you can." Tested on the local stack
+  with 250 fake people and ~180 MB of fake photos, simulated venue wifi (250 ms latency, 2 Mbit/s).
+- **Changed (front end only, no database change, NOT deployed):**
+  - QR decoder (jsQR, 250 KB) no longer in the check-in page head; fetched in the background only on phones
+    without a built-in QR reader (iPhone). Check-in desk ready 2.2 s → 1.1 s.
+  - Pages list every module they import (`modulepreload`, generated) and `_headers` lets browsers keep
+    `vendor/` and `fonts/` for a year (versioned names; a changed file needs a new name) and `img/` for an hour.
+    Other pages ~0.25 s faster (~20%).
+  - Name tags: the tab reuses its photo links for 50 min, so reopening the page shows photos from the browser
+    cache (1.5 s instead of ~11 min on slow wifi). Links cleared on sign-out.
+  - Busy state on every action button (spinner, can't be pressed twice): sign in, check in, verify, undo,
+    test email, add staff, change role, remove access, password, room swaps. Undo double tap gave two
+    confirm boxes and two calls; now one. Icons no longer wiped when button text changes.
+  - Duplicate-guard check (function not on live, D-022): asked on the first card only, not every card.
+- **Not changed (needs the user):** search draft (`supabase/drafts/staff_find_partial_number.sql`, Q-013c);
+  photo size (Q-021). **Decided by:** agent [agent proposal, user to review before deploying].

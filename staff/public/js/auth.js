@@ -66,6 +66,7 @@ export function fillShell(staff) {
 
 export async function signOut() {
   write(null);
+  try { sessionStorage.removeItem("ysa-tag-photos"); } catch { /* ignore */ } // photo links (tags.js)
   await db.auth.signOut();
   location.replace("./");
 }

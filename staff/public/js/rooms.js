@@ -6,6 +6,7 @@ import { requireRole } from "./auth.js";
 import { tidyName, el } from "./text.js";
 import { unitOf, BLANK } from "./units.js";
 import { makePairs, ageOn, genderKey } from "./pairing.js";
+import { setLabel } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 await requireRole("organiser");
@@ -52,7 +53,7 @@ function render() {
   const total = people.size;
 
   $("make").classList.toggle("hidden", false);
-  $("make").textContent = roomOf.size ? "Start again (new random pairs)" : "Make pairs";
+  setLabel($("make"), roomOf.size ? "Start again (new random pairs)" : "Make pairs");
   $("print").classList.toggle("hidden", !roomOf.size);
   setStatus(total === 0 ? "No verified attendees yet: tick people on the Verified attendees page first."
     : `${total} verified · ${roomOf.size} in ${rooms.size} rooms · ${unpaired.length} without a room`);
@@ -116,14 +117,26 @@ function render() {
   if (p) $("picked-text").textContent = `Selected: ${tidyName(p.full_name)}. Tap someone to swap them, "Move here" on a room with one person, or "Own room".`;
 }
 
+// One change at a time: taps while a swap/move is saving are ignored (slow wifi, stress test 2026-12-14).
+let saving = false;
 async function change(call) {
-  const { error } = await call();
-  picked = null;
-  if (error) alert(`Could not change: ${error.message}`);
-  await load();
+  if (saving) return;
+  saving = true;
+  document.body.classList.add("saving");
+  setStatus("Saving…", "muted");
+  try {
+    const { error } = await call();
+    picked = null;
+    if (error) alert(`Could not change: ${error.message}`);
+    await load();
+  } finally {
+    saving = false;
+    document.body.classList.remove("saving");
+  }
 }
 
 function tap(id) {
+  if (saving) return;
   if (!picked || picked === id) { picked = picked === id ? null : id; render(); return; }
   const a = people.get(picked), b = people.get(id);
   if (genderKey(a.gender) !== genderKey(b.gender)) { alert("Women share with women, men with men."); return; }

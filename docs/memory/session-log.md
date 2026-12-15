@@ -166,3 +166,13 @@
   `staff/public/config.js` from the examples (live URL + publishable key via the Supabase connector).
   Function tests need `pnpm exec supabase functions serve --env-file <file>` (see `staff/tests/e2e-emails.mjs`).
   Tests: `pnpm test` (19), `pnpm test:db`, `node staff/tests/e2e-{checkin,rooms,staff,emails}.mjs`.
+
+### 2026-12-15 (overnight) · Stress test of the staff app (D-030)
+- Local stack, fake data only (250 people, ~180 MB photos), simulated venue wifi. No live changes, no deploy.
+  Read-only live checks: photo sizes (297 files, 192 MB), plan = free (no image resizing).
+- Fixed: check-in desk 2.2 → 1.1 s (QR decoder loaded later), other pages ~20% faster, tag photos reopen
+  from cache, busy/double-tap guards on all actions, undo double confirm. Tests: unit 19/19, browser 4/4,
+  screenshots: no phone overflow. My first baseline overstated the gain (test server difference); numbers
+  in the report are like-for-like.
+- Drafted (not applied): search by part of a YSA number + double spaces (Q-013c). New: Q-021 photo size.
+- Next: user reviews, then deploys from WSL (`pnpm run deploy:staff`) and decides Q-013c / Q-021.

@@ -2,6 +2,7 @@
 // role remembered for this tab, so there is no flash; this script confirms it and fills in the details.
 import { db } from "./supabase.js";
 import { currentStaff, signOut, fillShell } from "./auth.js";
+import { busy } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
@@ -33,13 +34,20 @@ async function show() {
   if (staff.role) counts();
 }
 
-$("signin").addEventListener("submit", async (e) => {
+$("signin").addEventListener("submit", (e) => {
   e.preventDefault();
-  $("signin-error").textContent = "";
-  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-  if (error) { $("signin-error").textContent = "Sign-in failed: check the email and password."; return; }
-  $("password").value = "";
-  show();
+  busy($("signin").querySelector("button[type=submit]"), async () => {
+    $("signin-error").textContent = "";
+    const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    if (error) {
+      $("signin-error").textContent = /fetch|network/i.test(error.message)
+        ? "No connection to the server. Check the wifi and try again."
+        : "Sign-in failed: check the email and password.";
+      return;
+    }
+    $("password").value = "";
+    await show();
+  });
 });
 $("signout").addEventListener("click", signOut);
 show();

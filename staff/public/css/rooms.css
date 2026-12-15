@@ -30,3 +30,4 @@
   .room .write { display: block; color: #000; }
   .who { background: none; padding: 0; min-height: 0; border: 0; }
 }
+body.saving .who, body.saving .alone button, body.saving #alone { pointer-events: none; opacity: .6; }
