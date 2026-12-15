@@ -97,7 +97,7 @@ await page.fill("#email", "organiser@example.test"); await page.fill("#password"
 await page.click("button[type=submit]"); await page.waitForTimeout(2500);
 if (!process.env.TAGS_ONLY) {
   await page.screenshot({ path: path.join(OUT, "01-home.png"), fullPage: true });
-  for (const p of ["checkin", "verify", "rooms", "emails", "staff", "account"]) {
+  for (const p of ["checkin", "verify", "rooms", "emails", "staff", "account", "tags"]) {
     await page.goto(`${BASE}/${p}`); await page.waitForTimeout(2000);
     const wide = await page.evaluate(() => { const W = document.documentElement.clientWidth; return [document.documentElement.scrollWidth, ...[...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1 && e.getClientRects().length).slice(0, 4).map((e) => e.tagName + "#" + e.id + "." + e.className)]; });
     if (wide[0] > 390) console.log("OVERFLOW", p, wide);

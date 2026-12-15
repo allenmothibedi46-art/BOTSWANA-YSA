@@ -183,3 +183,6 @@
   `profile_photo_thumbs` (20261215033435) to live; files renamed to the live versions. Checked read-only:
   A014/a014/full number → 1 hit (A014); "2026" → 0; storage rules = 2 reads + 1 add-only (thumbs/).
   Next: user deploys the staff site from WSL (80bbe29+), makes the copies in Safari (Q-022).
+- User deployed (live matches branch) and pressed "Make small copies" on Android: 174 copies, 5.1 MB;
+  originals 297 intact; 6 HEIC + 1 WebP left (Q-022). Fixed: tags filter box overflowed phones by 15 px;
+  phone screenshots now include Name tags.
