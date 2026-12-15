@@ -52,7 +52,7 @@ const shell = ({ current, title, back = "./", backLabel = "Home", extra = "", ba
     </div>
   </header>
   <aside class="side">
-    <a class="brand" href="./"><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></a>
+    <a class="brand" href="./"><img src="img/logo-emblem-128.png" width="128" height="96" alt=""><div><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></div></a>
     <nav aria-label="Pages">
 ${NAV.map(([href, icon, label, role]) => `      <a href="${href}"${role ? ` data-role-only="${role}"` : ""}${href === current ? ' aria-current="page"' : ""}>${ic(icon)} ${label}</a>`).join("\n")}
     </nav>
@@ -343,8 +343,8 @@ const homeTiles = [
 fs.writeFileSync(OUT + "index.html", `${head("YSA 2026 staff", ["index"], "index")}
 <body>
 <div id="signin-screen" class="signin-screen">
-  <div class="signin-art" aria-hidden="true">
-    <p class="art-title">Known by Name,<br>Refined for Purpose</p>
+  <div class="signin-art">
+    <img class="art-logo" src="img/logo-400.png" width="400" height="490" alt="">
     <p class="art-sub">Botswana YSA Conference 2026<br>Palapye, 17–21 December</p>
   </div>
   <main class="signin-panel">

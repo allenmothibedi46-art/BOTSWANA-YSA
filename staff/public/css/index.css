@@ -7,7 +7,9 @@ html:not([data-role]) #menu { display: none; }
 .signin-screen { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
 .signin-art { position: relative; padding: 40px 24px 60px; background: var(--sky); color: var(--navy); overflow: hidden; }
 .signin-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: var(--stripe); }
-.art-title { margin: 0 0 12px; font: 800 clamp(32px, 9vw, 64px)/0.98 var(--display); letter-spacing: -0.02em; }
+/* conference logo on a white card (its dark lines need a light background) (D-036) */
+.art-logo { position: relative; display: block; width: clamp(120px, 34vw, 300px); height: auto; margin: 0 0 16px;
+  padding: clamp(10px, 2.4vw, 22px); background: #fff; border-radius: 22px; box-shadow: 0 6px 24px rgb(15 43 70 / 14%); }
 .art-sub { margin: 0; font-weight: 500; font-size: 15px; }
 .signin-panel { width: 100%; max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; }
 .signin-panel form { margin-top: 18px; }

@@ -203,3 +203,5 @@
 - Tag redesign D-035 (logo, Johannesburg temple strip, size switch 100×140 / A6). Proof rendered with fake data;
   4 tags per A4 at both sizes. Pushed: deploy waits for the user's approval in GitHub. Logo elsewhere
   (pass page, email, staff site) still to do.
+- Tags D-035 deployed (user approved); organisers test-printing. Logo on pass page + staff site (D-036) pushed,
+  deploy waits for approval. Pass email logo not done (not asked).

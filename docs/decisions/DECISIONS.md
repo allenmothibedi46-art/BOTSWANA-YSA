@@ -326,3 +326,11 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Ruled out:** mockup's temple (not a real temple; Botswana has none); gold/gradient frame; QR; role band.
 - **Check:** print one sheet, test in a holder, then choose the size. [assumption] holders are ~A6.
 - **Decided by:** user (content, temple, no QR/role); agent (layout) [agent proposal].
+
+### D-036 · 2026-12-15 · Conference logo on the pass page and staff site
+- **User:** add the logo to the pass page and staff site (pass email not asked for now).
+- **What:** pass page header shows the full logo on a white-to-soft-blue top (replaces the text title and
+  cloud); staff sidebar shows the emblem in a white tile; sign-in shows the logo on a white card (replaces the
+  big title text). Web copies: `logo-400.png` (24 KB), `logo-emblem-128.png` (3 KB); `logo.png` stays for print.
+- **Tests:** e2e checkin, rooms, staff, emails pass; unit 19/19; screenshots show no sideways scrolling.
+- **Decided by:** user (where); agent (layout) [agent proposal].
