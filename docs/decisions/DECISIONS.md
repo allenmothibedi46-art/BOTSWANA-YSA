@@ -314,3 +314,15 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Limit:** emails corrected BEFORE this went live (2026-12-15 ~07:00 UTC) are not re-queued; no record of who.
 - **Tests:** `supabase/tests/resend-pass.test.mjs` (6); all 37 database tests pass locally.
 - **Decided by:** user (approved); agent (trigger rather than function change) [agent proposal].
+
+### D-035 · 2026-12-15 · Name tag redesign: conference logo, real temple, cleaner look (supersedes D-024 layout)
+- **User:** sent the conference logo art, a tag mockup ("not the biggest fan": gold swirls, busy background,
+  general style) and a photo of the holders (said to be A6, unconfirmed). Temple OK as it is for a Church
+  calling; a real one only. No QR (D-017 stands), no role band (roles not collected). Print today.
+- **What:** logo at top on a soft blue wash; rounded photo; big preferred name + surname in capitals; ward;
+  unit pill; temple strip (Johannesburg South Africa Temple from the Church's site, tinted, fade baked into
+  the image so it prints the same in every PDF) with a navy bar: "Botswana YSA Conference 2026" + number.
+  Size switch: 100 × 140 mm (default) or A6 105 × 148 mm; still 4 per A4. Logo cut out of the JPG.
+- **Ruled out:** mockup's temple (not a real temple; Botswana has none); gold/gradient frame; QR; role band.
+- **Check:** print one sheet, test in a holder, then choose the size. [assumption] holders are ~A6.
+- **Decided by:** user (content, temple, no QR/role); agent (layout) [agent proposal].

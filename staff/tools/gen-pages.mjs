@@ -305,12 +305,20 @@ page({ file: "tags", title: "Name tags", css: ["tags"], mainClass: "wide tags-ma
       <option value="number">Registration number</option>
     </select>
   </label>
+  <label>Size
+    <select id="size">
+      <option value="100">100 × 140 mm</option>
+      <option value="a6">A6 · 105 × 148 mm</option>
+    </select>
+  </label>
   <label class="check"><input id="unit-break" type="checkbox" checked> New sheet per unit</label>
   <input id="filter" type="search" aria-label="Only these" placeholder="Only these: names or YSA numbers, comma-separated">
   <span id="count" class="muted small"></span>
   <span class="spacer"></span>
   <button id="print" type="button">${ic("print")} Print or save as PDF</button>
 </div>
+<p class="help note"><strong>Size:</strong> print <strong>one sheet first</strong> and slide a tag into a holder. If it is loose, choose A6;
+  if A6 is cut off at the edges by the printer or doesn't fit, use 100 × 140 mm.</p>
 <p class="help note">Print on A4 at <strong>100% scale</strong> ("Actual size"), with <strong>background graphics on</strong>.
   Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.
   Unit comes from what people typed as their stake. Units outside Botswana print as typed; answers that say only

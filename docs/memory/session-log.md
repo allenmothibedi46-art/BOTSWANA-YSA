@@ -200,3 +200,6 @@
 - User deployed 96f205b via GitHub Actions (D-033); live role.js/ui.js/emails.js match. Applied D-034 to live
   (user-approved): email change re-queues pass email. Live after: 211 sent, 0 waiting. Next: organisers
   correct emails, then press Send pass emails.
+- Tag redesign D-035 (logo, Johannesburg temple strip, size switch 100×140 / A6). Proof rendered with fake data;
+  4 tags per A4 at both sizes. Pushed: deploy waits for the user's approval in GitHub. Logo elsewhere
+  (pass page, email, staff site) still to do.

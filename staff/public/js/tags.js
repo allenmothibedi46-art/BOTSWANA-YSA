@@ -123,26 +123,28 @@ const compare = (a, b) => {
 
 function tag(p) {
   const t = el("article", "tag");
-  const top = el("img", "cloud top"); top.src = "img/cloud.svg"; top.alt = "";
-  const bottom = el("img", "cloud bottom"); bottom.src = "img/cloud.svg"; bottom.alt = "";
+  // Conference logo artwork (D-035), cut out of the organisers' image.
+  const logo = el("img", "logo"); logo.src = "img/logo.png"; logo.alt = "Botswana YSA Conference: Known by Name, Refined for Purpose";
   const name = el("h2", "name");
-  name.append(el("span", "", p.first));
-  if (p.last) name.append(el("span", "", p.last));
-  // No QR on the tag: it is worn in public, and the pass page will show room numbers.
+  name.append(el("span", "first", p.first));
+  if (p.last) name.append(el("span", "last", p.last));
+  // No QR on the tag: it is worn in public, and the pass page will show room numbers (D-017).
   const ward = el("p", "ward", tidyName(p.branch_ward));
   const unit = el("p", p.unit === BLANK ? "unit blank" : "unit", p.unit);
-  t.append(top, bottom, el("p", "event", "YSA Conference 2026"),
-    el("p", "theme", "Known by Name, Refined for Purpose"), photo(p), name, ward, unit,
-    el("p", "number", p.registration_number ?? ""));
+  const foot = el("div", "foot");
+  const bar = el("p");
+  bar.append(el("b", "", "Botswana YSA Conference 2026"), el("span", "number", p.registration_number ?? ""));
+  foot.append(bar);
+  t.append(logo, photo(p), name, ward, unit, foot);
   return t;
 }
 
 // Shrink each name line until it fits the tag width.
 function fitNames(root) {
   for (const span of root.querySelectorAll(".name span")) {
-    let size = 36;
+    let size = span.classList.contains("last") ? 15 : 32;
     span.style.fontSize = `${size}pt`;
-    while (span.scrollWidth > span.parentElement.clientWidth && size > 14) {
+    while (span.scrollWidth > span.parentElement.clientWidth && size > 11) {
       size -= 1;
       span.style.fontSize = `${size}pt`;
     }
@@ -182,6 +184,12 @@ function render() {
   document.fonts.ready.then(() => fitNames(sheets));
 }
 
+// Tag size (D-035): the holders are said to be A6, unconfirmed. Print one test sheet first.
+const SIZE = "ysa-tag-size";
+$("size").value = localStorage.getItem(SIZE) === "a6" ? "a6" : "100";
+const applySize = () => { $("sheets").classList.toggle("a6", $("size").value === "a6"); localStorage.setItem(SIZE, $("size").value); };
+applySize();
+$("size").addEventListener("change", () => { applySize(); document.fonts.ready.then(() => fitNames($("sheets"))); });
 $("sort").addEventListener("change", render);
 $("filter").addEventListener("input", render);
 $("unit-break").addEventListener("change", render);
