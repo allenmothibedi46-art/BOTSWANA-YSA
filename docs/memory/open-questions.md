@@ -40,10 +40,7 @@ The desk finds them by name. Bounces from the 209 sent arrive in the user's Gmai
 
 ### Q-012 (rest) · Who sorts the "Check unit" tags; tag size vs badge holders (Q-010e): someone else decides.
 
-### Q-023 · Corrected emails are never re-sent
-`update_person` keeps `pass_emailed_at` when an email changes, so a person whose address is corrected after a
-"sent" (bounced) email stays "sent". Organisers will correct emails over the coming days. [agent proposal]
-reset `pass_emailed_at` when the email changes (database only, no deploy). Awaiting user decision.
+### Q-023 · Corrected emails re-sent: DONE 2026-12-15 (D-034). Earlier corrections not re-queued.
 
 ## Security / housekeeping (after the event unless urgent)
 

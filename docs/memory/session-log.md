@@ -197,3 +197,6 @@
 - User: organisers will keep correcting emails over the next days (so re-send after an email change is still
   open, see Q-023). Chose deploy via GitHub Actions (D-033). Workflow pushed; user must add environment,
   token secret and themselves as reviewer, then re-run the job and approve.
+- User deployed 96f205b via GitHub Actions (D-033); live role.js/ui.js/emails.js match. Applied D-034 to live
+  (user-approved): email change re-queues pass email. Live after: 211 sent, 0 waiting. Next: organisers
+  correct emails, then press Send pass emails.

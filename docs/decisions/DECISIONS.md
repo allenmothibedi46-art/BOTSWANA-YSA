@@ -303,3 +303,14 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   dashboard Git link to a repo the author owns) [assumption: not checked in detail].
 - **Risk:** without a required reviewer, a push to the branch deploys straight to live.
 - **Decided by:** user (route); agent (details) [agent proposal].
+
+### D-034 · 2026-12-15 · Changing someone's email re-queues their pass email
+- **User:** organisers will correct emails over the next days; approved the database change.
+- **What:** trigger `registrations_resend_pass` (migration 20261215065858, live): when `email` really changes
+  (ignoring spaces/capitals), `pass_emailed_at` and `pass_email_error` are cleared, so "Send pass emails"
+  sends again, to the new address. Covers the staff site and the Supabase dashboard. Pass link unchanged.
+- **Ruled out:** one-off resets by number (only fixes today's list); per-person "send again" button (needs a
+  site deploy; can be added later).
+- **Limit:** emails corrected BEFORE this went live (2026-12-15 ~07:00 UTC) are not re-queued; no record of who.
+- **Tests:** `supabase/tests/resend-pass.test.mjs` (6); all 37 database tests pass locally.
+- **Decided by:** user (approved); agent (trigger rather than function change) [agent proposal].
