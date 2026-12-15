@@ -205,3 +205,4 @@
   (pass page, email, staff site) still to do.
 - Tags D-035 deployed (user approved); organisers test-printing. Logo on pass page + staff site (D-036) pushed,
   deploy waits for approval. Pass email logo not done (not asked).
+- 2026-12-15: D-036 deployed (user approved). Verified live: pass page, base/index/pass CSS and both logo images match commit 0f5663c; deploy check run "success". Next: user checks logo sharpness on a real phone pass and the 60 px sidebar badge; organisers report tag test print size.
