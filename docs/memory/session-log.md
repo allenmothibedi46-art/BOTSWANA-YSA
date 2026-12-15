@@ -176,3 +176,6 @@
   in the report are like-for-like.
 - Drafted (not applied): search by part of a YSA number + double spaces (Q-013c). New: Q-021 photo size.
 - Next: user reviews, then deploys from WSL (`pnpm run deploy:staff`) and decides Q-013c / Q-021.
+- User answered: volunteers will type short numbers; resize photos but keep originals. Built D-031:
+  two migrations (search, thumbs/ add-only rule) + Name tags "Make small copies" + check-in card uses copies.
+  Tests: DB 31/31 (6 new), unit 19/19, browser checkin/rooms/screenshots pass. Not applied on live yet (Q-022).

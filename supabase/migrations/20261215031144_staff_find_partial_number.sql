@@ -1,5 +1,4 @@
--- DRAFT, not applied (stress test 2026-12-15). Needs the user's approval before it becomes a migration.
--- Check-in search (staff_find), two fixes:
+-- Check-in search (D-031, Q-013c; user 2026-12-15: volunteers will type short numbers like A014).
 --  1. Part of a YSA number finds the person: "A014" or "a014" finds YSA-2026-A014. Before, only the
 --     full number matched, and "A014" fell through to the phone match on the digits "014", which can
 --     list other people.

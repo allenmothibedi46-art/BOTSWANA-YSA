@@ -316,6 +316,10 @@ page({ file: "tags", title: "Name tags", css: ["tags"], mainClass: "wide tags-ma
   Unit comes from what people typed as their stake. Units outside Botswana print as typed; answers that say only
   "District" or "Stake" print a line to write the unit in by hand (last pile).</p>
 <p id="status" class="help" role="status">Loading…</p>
+<div id="copies" class="help copies hidden">
+  <p id="copies-msg" role="status"></p>
+  <button id="make-copies" type="button" class="secondary">${ic("camera")} Make small copies</button>
+</div>
 <div id="sheets" class="sheets"></div>` });
 
 // ---- home + sign-in (index): both in the page; role.js / index.js decide which shows, no flash.

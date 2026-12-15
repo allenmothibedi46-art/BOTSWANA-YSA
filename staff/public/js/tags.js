@@ -2,6 +2,8 @@ import { db } from "./supabase.js";
 import { requireRole } from "./auth.js";
 import { tagName, tidyName, el } from "./text.js";
 import { unitOf, unitRank, BLANK } from "./units.js";
+import { signPhotos, makeCopies } from "./photos.js";
+import { busy } from "./ui.js";
 
 const PER_SHEET = 4;
 const $ = (id) => document.getElementById(id);
@@ -35,22 +37,49 @@ const paths = people.map((p) => p.profile_photo_path).filter(Boolean);
 // sessionStorage ends with the tab; the links expire after 4 hours anyway.
 const CACHE = "ysa-tag-photos";
 let cachedAt = Date.now();
+let missing = []; // photos without a small copy yet (D-031)
 try {
   const c = JSON.parse(sessionStorage.getItem(CACHE) ?? "null");
-  if (c && Date.now() - c.at < 50 * 60 * 1000) {
-    cachedAt = c.at; // new links never extend the old ones' window
+  if (c && Date.now() - c.at < 50 * 60 * 1000 && paths.every((p) => c.urls.some(([k]) => k === p))) {
+    cachedAt = c.at;
     for (const [k, v] of c.urls) photoUrl.set(k, v);
+    missing = c.missing ?? [];
   }
 } catch { /* ignore a damaged cache */ }
-const toSign = paths.filter((p) => !photoUrl.has(p));
-for (let i = 0; i < toSign.length; i += 100) {
-  const { data: urls, error: e } = await db.storage.from("profile-photos").createSignedUrls(toSign.slice(i, i + 100), 4 * 3600);
-  if (e) { $("status").textContent = `Could not load photos: ${e.message}`; $("status").classList.add("error"); break; }
-  for (const u of urls) if (u.signedUrl) photoUrl.set(u.path, u.signedUrl);
+if (!photoUrl.size && paths.length) {
+  try {
+    const signed = await signPhotos(paths, 4 * 3600);
+    for (const [k, v] of signed.urls) photoUrl.set(k, v);
+    missing = signed.missing;
+    try { sessionStorage.setItem(CACHE, JSON.stringify({ at: cachedAt, urls: [...photoUrl], missing })); } catch { /* full: skip */ }
+  } catch (e) {
+    $("status").textContent = `Could not load photos: ${e.message}`;
+    $("status").classList.add("error");
+  }
 }
-if (toSign.length) {
-  try { sessionStorage.setItem(CACHE, JSON.stringify({ at: cachedAt, urls: [...photoUrl] })); } catch { /* storage full: skip */ }
+
+// Small copies (D-031): made once in this browser, then every page loads ~50 KB photos instead of ~1 MB.
+// Originals stay untouched. HEIC photos can only be read by Safari: run it there to convert those too.
+function copiesStatus(text) {
+  $("copies").classList.toggle("hidden", !missing.length && !text);
+  $("copies-msg").textContent = text ?? `${missing.length} of ${paths.length} photos have no small copy yet, so this page `
+    + "downloads the full-size photos (slow on venue wifi). Making the copies takes a few minutes once, on a good connection.";
+  $("make-copies").classList.toggle("hidden", !missing.length);
 }
+$("make-copies").addEventListener("click", () => busy($("make-copies"), async () => {
+  const total = missing.length;
+  const { made, failed } = await makeCopies(missing, photoUrl, (ok, bad) =>
+    copiesStatus(`Making small copies: ${ok + bad} of ${total}… keep this page open.`));
+  sessionStorage.removeItem(CACHE); // the links change to the copies
+  const heic = failed.filter((f) => /\.hei[cf]$/i.test(f.path)).length;
+  missing = failed.map((f) => f.path);
+  copiesStatus(`Made ${made} small copies.` + (failed.length ? ` ${failed.length} not made`
+    + (heic ? ` (${heic} iPhone HEIC: open this page in Safari and press the button again)` : "")
+    + `: ${failed.map((f) => f.reason).filter((r, i, a) => a.indexOf(r) === i).join("; ")}.` : "")
+    + " Reload the page to use them.");
+}));
+copiesStatus();
+
 function photoStatus() {
   const ok = [...photoState.values()].filter((v) => v === "ok").length;
   const failed = people.filter((p) => photoState.get(p.profile_photo_path) === "failed");

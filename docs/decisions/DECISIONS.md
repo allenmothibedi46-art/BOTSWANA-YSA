@@ -264,3 +264,19 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   - Duplicate-guard check (function not on live, D-022): asked on the first card only, not every card.
 - **Not changed (needs the user):** search draft (`supabase/drafts/staff_find_partial_number.sql`, Q-013c);
   photo size (Q-021). **Decided by:** agent [agent proposal, user to review before deploying].
+
+### D-031 · 2026-12-15 · Search by part of a YSA number; small photo copies (originals kept)
+- **User:** "Volunteers will type short numbers like A014, we can resize images but keeping the original ones
+  as backup." (Resolves Q-013c and Q-021.)
+- **Search** (migration `20261215031144_staff_find_partial_number`): a search with a letter in it also matches
+  part of the YSA number ("A014", "a014"); digits alone stay a phone search; spacing in names ignored; typed
+  % and _ are plain characters. Before, "A014" listed other people whose phone contains "014".
+- **Photos** (migration `20261215031200_profile_photo_thumbs` + Name tags page): an organiser presses
+  "Make small copies" once (good connection); the browser shrinks each photo to 480 px JPEG and stores it as
+  `thumbs/<original name>.jpg` in the same private bucket. Pages use the copy, else the original.
+  Storage rule: organisers may only ADD files under `thumbs/`; no update/delete, so originals can't be
+  overwritten or removed from the browser. Local test: 170 MB → 5.6 MB; tags page on slow wifi ~11 min → 27 s.
+  HEIC photos can only be converted in Safari (Chrome can't read them).
+- **Ruled out:** Supabase image resizing (Pro plan only; project is on Free); resizing originals in place
+  (user wants them kept); a script with the service-role key (key would have to leave the dashboard).
+- **Decided by:** user (what), agent (how) [agent proposal: the thumbs/ write rule, 480 px size].

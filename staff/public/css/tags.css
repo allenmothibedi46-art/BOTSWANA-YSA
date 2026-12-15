@@ -50,3 +50,7 @@
   .sheets { padding: 0; gap: 0; display: block; }
   .sheet { box-shadow: none; break-after: page; }
 }
+
+/* "Make small copies" strip (D-031) */
+.copies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.copies p { margin: 0; flex: 1 1 22rem; }

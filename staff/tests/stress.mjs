@@ -193,6 +193,22 @@ if (allPhotos !== null) {
   console.log(`        reopened: photo download ${(await photoMB()).toFixed(1)} MB`);
 }
 
+if (process.env.COPIES) {
+  // Small copies (D-031): made once on a good connection, then the tags page on venue wifi again.
+  const setNet = (n) => t.cdp?.send("Network.emulateNetworkConditions", n
+    ? { offline: false, latency: n.latency, downloadThroughput: n.down / 8, uploadThroughput: n.up / 8 }
+    : { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await setNet(null);
+  await t.waitForFunction(() => !document.getElementById("make-copies").classList.contains("hidden"));
+  console.log("        " + (await t.textContent("#copies-msg")));
+  await measure(t, "make small copies (good connection)", () => t.click("#make-copies"), has("copies-msg", /^Made \d+/), { timeout: 15 * 60000 });
+  console.log("        " + (await t.textContent("#copies-msg")));
+  if (NET) await setNet(NET);
+  await measure(t, "name tags with small copies: all photos shown", () => t.goto(BASE + "/tags"), has("status", /Photos: \d+ shown/), { timeout: 15 * 60000, soft: true });
+  console.log("        copies used: " + await t.evaluate(() => [...document.querySelectorAll(".tag img")].filter((i) => /thumbs%2F|thumbs\//.test(i.src)).length
+    + " of " + document.querySelectorAll(".tag img").length + " tag photos; strip hidden: " + document.getElementById("copies").classList.contains("hidden")));
+}
+
 // ---------------------------------------------------------------- 2. volunteer at the desk (phone)
 const v = await newPage();
 await v.goto(BASE + "/?next=/checkin"); await v.fill("#email", "volunteer@example.test"); await v.fill("#password", PW);

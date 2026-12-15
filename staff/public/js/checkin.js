@@ -7,6 +7,7 @@ import { tagName, tidyName, el } from "./text.js";
 import { parseScan } from "./scan-text.js";
 import { startScanner, loadJsQR, hasBarcodeDetector } from "./camera.js";
 import { setLabel, busy } from "./ui.js";
+import { signPhoto } from "./photos.js";
 
 const $ = (id) => document.getElementById(id);
 const staff = await requireRole("organiser", "volunteer");
@@ -173,11 +174,11 @@ async function open(card, { fromScan }) {
   window.scrollTo(0, 0);
 
   const id = card.id;
-  // The photo loads on its own; it never holds up the check-in.
+  // The photo loads on its own; it never holds up the check-in. Small copy if there is one (D-031).
   if (card.profile_photo_path) {
-    db.storage.from("profile-photos").createSignedUrl(card.profile_photo_path, 300).then(({ data }) => {
-      if (current?.id !== id || !data?.signedUrl) return;
-      $("photo").src = data.signedUrl;
+    signPhoto(card.profile_photo_path, 300).then((url) => {
+      if (current?.id !== id || !url) return;
+      $("photo").src = url;
       $("photo").classList.remove("hidden");
     });
   }
