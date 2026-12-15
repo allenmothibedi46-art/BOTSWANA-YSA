@@ -337,7 +337,7 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 
 ### D-037 · 2026-12-15 · Staff site deploys automatically when a change is merged into `main`
 - **User:** chose "deploy automatically on merge to main" (over deploying from a work branch or manual only),
-  and asked to delete the old merged branch `claude/confident-bohr-1mlaou` (0 own commits, all in `main`).
+  and asked to delete the old merged branch (user deletes it in GitHub; proxy blocks it here) `claude/confident-bohr-1mlaou` (0 own commits, all in `main`).
 - **What:** `deploy-staff.yml` now runs on a push to `main` that touches `staff/` (a PR merge is such a push),
   plus "Run workflow" by hand. The `staff-production` approval step stays. Supersedes the branch in D-033.
 - **Ruled out:** deploying from each work branch (branch name had to be edited each time; live could differ
