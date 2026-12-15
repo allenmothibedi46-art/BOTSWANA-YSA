@@ -15,8 +15,7 @@ Q-015 (staff accounts page + create-staff function, live), Q-016–Q-018 (D-025�
 a) DONE 2026-12-15 (user, iPhone + Safari on live): camera scan (test QR → "no registration found"),
    search "A014", real check-ins of 4 people by scan, all undone (live: 0 checked in afterwards).
    Pass pages: user opened a few real passes, OK.
-b) The redesign is on branch `claude/pensive-davinci-ntxoco` of the fork, deployed from WSL, **not on `main`**.
-   Open a PR into the fork's `main` when the user says so (user's go-ahead needed).
+b) DONE 2026-12-15: PR #2 merged into the fork's `main`; `main` now holds everything that is live.
 c) User's opinion of the new look not given yet.
 
 ### Q-017 · People added from the verified list
