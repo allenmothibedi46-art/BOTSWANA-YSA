@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2b46">
+  <title>Check-in · YSA 2026 staff</title>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/checkin.css">
+  <script src="js/role.js"></script>
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/checkin.js"></script>
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/auth.js">
+  <link rel="modulepreload" href="js/text.js">
+  <link rel="modulepreload" href="js/scan-text.js">
+  <link rel="modulepreload" href="js/camera.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/photos.js">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="back" href="./" aria-label="Back to Home"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-back"/></svg></a>
+    <p class="title">Check-in</p>
+    <div class="extra"><span id="counter" class="counter" aria-live="polite"></span></div>
+    <button class="me" id="me" type="button" aria-label="Account" aria-expanded="false" aria-controls="me-menu"><span data-me-initial></span></button>
+    <div id="me-menu" class="menu-pop hidden">
+      <p data-me-email></p>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+      <button type="button" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button>
+    </div>
+  </header>
+  <aside class="side">
+    <a class="brand" href="./"><img src="img/logo-emblem-128.png" width="128" height="96" alt=""><div><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></div></a>
+    <nav aria-label="Pages">
+      <a href="./"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-home"/></svg> Home</a>
+      <a href="checkin" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Check-in desk</a>
+      <a href="verify" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-verify"/></svg> Verified attendees</a>
+      <a href="tags" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-tags"/></svg> Name tags</a>
+      <a href="rooms" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-rooms"/></svg> Room pairs</a>
+      <a href="emails" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-mail"/></svg> Pass emails</a>
+      <a href="staff" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-staff"/></svg> Staff accounts</a>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+    </nav>
+    <div class="foot"><span data-me-email></span><button type="button" class="small" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button></div>
+  </aside>
+  <main class="content">
+    <section id="find" class="desk">
+      <button id="scan" class="scan" type="button"><svg class="i i-lg" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Scan a pass</button>
+      <button id="stop" class="secondary hidden" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-x"/></svg> Stop camera</button>
+      <video id="video" class="hidden" muted playsinline></video>
+      <p id="scan-msg" class="small" role="status"></p>
+      <form id="search" class="search">
+        <input id="q" type="search" placeholder="Or type a name, phone or YSA number" aria-label="Search" autocomplete="off" enterkeyhint="search">
+      </form>
+      <p id="results-msg" class="muted small" role="status"></p>
+      <ul id="results" class="results"></ul>
+    </section>
+    
+    <section id="person" class="card person hidden" aria-live="polite">
+      <div class="head">
+        <img id="photo" class="photo hidden" alt="Profile photo">
+        <div class="who-block">
+          <h1 id="name"></h1>
+          <p id="full" class="muted"></p>
+          <p id="unit"></p>
+          <p class="small ids">Registration <strong id="number"></strong><span class="sep"></span>Phone <span id="phone"></span></p>
+        </div>
+      </div>
+      <p id="state" class="state"></p>
+      <p id="action-msg" class="small" role="alert"></p>
+      <p id="details-note" class="note hidden"></p>
+      <div id="dup" class="warn hidden">
+        <strong>Possible duplicate registration.</strong>
+        <span id="dup-text"></span>
+        <ul id="dup-list"></ul>
+      </div>
+      <dl class="facts">
+        <div><dt>Allergies</dt><dd id="allergy"></dd></div>
+        <div><dt>Dietary needs</dt><dd id="diet"></dd></div>
+        <div><dt>Emergency contact</dt><dd id="emergency"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="checkin" class="success big-btn" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg> Check in</button>
+        <button id="verify" class="big-btn hidden" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-verify"/></svg> Verify and check in</button>
+        <button id="undo" class="danger hidden" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-undo"/></svg> Undo check-in</button>
+        <a id="edit" class="button secondary hidden" href="#"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg> Edit details</a>
+        <button id="next" class="secondary" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Next person</button>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

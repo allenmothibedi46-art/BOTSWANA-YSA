@@ -2,38 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>YSA 2026 · Name tags</title>
+  <meta name="theme-color" content="#0f2b46">
+  <title>Name tags · YSA 2026 staff</title>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/tags.css">
+  <script src="js/role.js"></script>
   <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
   <script src="config.js" defer></script>
   <script type="module" src="js/tags.js"></script>
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/auth.js">
+  <link rel="modulepreload" href="js/text.js">
+  <link rel="modulepreload" href="js/units.js">
+  <link rel="modulepreload" href="js/photos.js">
+  <link rel="modulepreload" href="js/ui.js">
 </head>
 <body>
-  <div class="toolbar">
-    <strong>Name tags</strong>
-    <label>Sort
-      <select id="sort">
-        <option value="unit">Unit, ward, then surname</option>
-        <option value="surname">Surname</option>
-        <option value="number">Registration number</option>
-      </select>
-    </label>
-    <label><input id="unit-break" type="checkbox" checked> New sheet per unit</label>
-    <label>Help line <input id="helpline" type="tel" placeholder="e.g. 71 234 567" size="12"></label>
-    <input id="filter" type="search" placeholder="Only these: names or YSA numbers, comma-separated">
-    <span id="count" class="muted"></span>
-    <span class="spacer"></span>
-    <button id="print" type="button">Print / save as PDF</button>
-    <a href="./">Back</a>
-  </div>
-  <p class="help muted">Print on A4 at <strong>100% scale</strong> ("Actual size"), with <strong>background graphics on</strong>.
-    Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.
-    Unit comes from what people typed as their stake; unclear ones print last as <strong>Check unit</strong> for a person to sort.
-    The help line number is printed on every tag and is not saved.</p>
-  <p id="status" class="help" role="status">Loading…</p>
-  <div id="sheets" class="sheets"></div>
+<div class="shell">
+  <header class="topbar">
+    <a class="back" href="./" aria-label="Back to Home"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-back"/></svg></a>
+    <p class="title">Name tags</p>
+    <button class="me" id="me" type="button" aria-label="Account" aria-expanded="false" aria-controls="me-menu"><span data-me-initial></span></button>
+    <div id="me-menu" class="menu-pop hidden">
+      <p data-me-email></p>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+      <button type="button" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button>
+    </div>
+  </header>
+  <aside class="side">
+    <a class="brand" href="./"><img src="img/logo-emblem-128.png" width="128" height="96" alt=""><div><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></div></a>
+    <nav aria-label="Pages">
+      <a href="./"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-home"/></svg> Home</a>
+      <a href="checkin"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Check-in desk</a>
+      <a href="verify" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-verify"/></svg> Verified attendees</a>
+      <a href="tags" data-role-only="organiser" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-tags"/></svg> Name tags</a>
+      <a href="rooms" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-rooms"/></svg> Room pairs</a>
+      <a href="emails" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-mail"/></svg> Pass emails</a>
+      <a href="staff" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-staff"/></svg> Staff accounts</a>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+    </nav>
+    <div class="foot"><span data-me-email></span><button type="button" class="small" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button></div>
+  </aside>
+  <main class="content wide tags-main">
+    <div class="toolbar">
+      <label>Sort
+        <select id="sort">
+          <option value="unit">Unit, ward, then surname</option>
+          <option value="surname">Surname</option>
+          <option value="number">Registration number</option>
+        </select>
+      </label>
+      <label>Size
+        <select id="size">
+          <option value="100">100 × 140 mm</option>
+          <option value="a6">A6 · 105 × 148 mm</option>
+        </select>
+      </label>
+      <label class="check"><input id="unit-break" type="checkbox" checked> New sheet per unit</label>
+      <input id="filter" type="search" aria-label="Only these" placeholder="Only these: names or YSA numbers, comma-separated">
+      <span id="count" class="muted small"></span>
+      <span class="spacer"></span>
+      <button id="print" type="button"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-print"/></svg> Print or save as PDF</button>
+    </div>
+    <p class="help note"><strong>Size:</strong> print <strong>one sheet first</strong> and slide a tag into a holder. If it is loose, choose A6;
+      if A6 is cut off at the edges by the printer or doesn't fit, use 100 × 140 mm.</p>
+    <p class="help note">Print on A4 at <strong>100% scale</strong> ("Actual size"), with <strong>background graphics on</strong>.
+      Cut along the dashed lines. Check the names on screen first: line 1 is the preferred name (or first name), line 2 the surname.
+      Unit comes from what people typed as their stake. Units outside Botswana print as typed; answers that say only
+      "District" or "Stake" print a line to write the unit in by hand (last pile).</p>
+    <p id="status" class="help" role="status">Loading…</p>
+    <div id="copies" class="help copies hidden">
+      <p id="copies-msg" role="status"></p>
+      <button id="make-copies" type="button" class="secondary"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-camera"/></svg> Make small copies</button>
+    </div>
+    <div id="sheets" class="sheets"></div>
+  </main>
+</div>
 </body>
 </html>

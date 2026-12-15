@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2b46">
+  <title>Person details · YSA 2026 staff</title>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script src="js/role.js"></script>
+  <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
+  <script src="config.js" defer></script>
+  <script type="module" src="js/person.js"></script>
+  <link rel="modulepreload" href="js/supabase.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/auth.js">
+  <link rel="modulepreload" href="js/units.js">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="back" href="verify" id="back" aria-label="Back to Verified attendees"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-back"/></svg></a>
+    <p class="title">Person details</p>
+    <button class="me" id="me" type="button" aria-label="Account" aria-expanded="false" aria-controls="me-menu"><span data-me-initial></span></button>
+    <div id="me-menu" class="menu-pop hidden">
+      <p data-me-email></p>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+      <button type="button" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button>
+    </div>
+  </header>
+  <aside class="side">
+    <a class="brand" href="./"><img src="img/logo-emblem-128.png" width="128" height="96" alt=""><div><strong>YSA 2026</strong><span>Staff desk, Palapye, 17–21 Dec</span></div></a>
+    <nav aria-label="Pages">
+      <a href="./"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-home"/></svg> Home</a>
+      <a href="checkin"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-scan"/></svg> Check-in desk</a>
+      <a href="verify" data-role-only="organiser" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-verify"/></svg> Verified attendees</a>
+      <a href="tags" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-tags"/></svg> Name tags</a>
+      <a href="rooms" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-rooms"/></svg> Room pairs</a>
+      <a href="emails" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-mail"/></svg> Pass emails</a>
+      <a href="staff" data-role-only="organiser"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-staff"/></svg> Staff accounts</a>
+      <a href="account"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-key"/></svg> My password</a>
+    </nav>
+    <div class="foot"><span data-me-email></span><button type="button" class="small" data-signout><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-logout"/></svg> Sign out</button></div>
+  </aside>
+  <main class="content">
+    <header class="page-head">
+      <h1 id="title">Add a person</h1>
+      <p id="intro">For confirmed attendees who did not register. They are added as verified.
+        Fill in what you know now; the rest can be captured when they arrive.</p>
+      <p id="number" class="small"></p>
+    </header>
+    <section class="card">
+      <form id="form" class="grid-form">
+        <fieldset>
+          <legend>Who they are</legend>
+          <label>Full name <input name="full_name" required autocomplete="off"></label>
+          <label>Name for the tag (optional) <input name="preferred_name" autocomplete="off"></label>
+          <label>Gender
+            <select name="gender">
+              <option value="">Not known</option>
+              <option>Female</option>
+              <option>Male</option>
+            </select>
+          </label>
+          <label class="check"><input name="gender_confirmed" type="checkbox"> Gender confirmed with the person</label>
+        </fieldset>
+        <fieldset>
+          <legend>Unit</legend>
+          <label>Stake / district / mission <input name="stake" list="units" autocomplete="off"></label>
+          <datalist id="units"></datalist>
+          <label>Ward / branch <input name="branch_ward" autocomplete="off"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Contact</legend>
+          <label>Phone <input name="phone" type="tel" autocomplete="off"></label>
+          <label>Email <input name="email" type="email" autocomplete="off"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Emergency and care</legend>
+          <label>Emergency contact name <input name="emergency_name" autocomplete="off"></label>
+          <label>Emergency contact phone <input name="emergency_phone" type="tel" autocomplete="off"></label>
+          <label>Relationship <input name="relationship" autocomplete="off"></label>
+          <label>Allergies <input name="allergy" autocomplete="off"></label>
+          <label>Dietary needs <input name="diet" autocomplete="off"></label>
+        </fieldset>
+        <div class="form-end">
+          <button type="submit"><svg class="i" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg> Save</button>
+          <p id="msg" class="small" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

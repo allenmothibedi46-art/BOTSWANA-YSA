@@ -1,0 +1,33 @@
+/* Room pairs. Screen: panels per group. Print: one plain list per group (unchanged layout). */
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px 20px; }
+.group:empty { display: none; }
+.rooms { list-style: none; margin: 0; padding: 0; }
+.room { display: grid; grid-template-columns: 64px 120px 1fr 1fr; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.room .no { font: 800 20px/1 var(--display); color: var(--sky-ink); }
+.room .write { color: var(--muted); font-size: 14px; }
+.who { min-height: 52px; justify-content: flex-start; text-align: left; display: block; background: var(--bg); color: var(--ink);
+  border: 1px solid transparent; padding: 8px 12px; font-weight: 500; line-height: 1.25; }
+.who:hover { background: var(--sky-soft); border-color: var(--sky); }
+.who small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.who.sel { outline: 3px solid var(--navy); outline-offset: 1px; background: var(--sky-soft); }
+.alone { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.alone button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.picked { position: sticky; top: 88px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--sand-soft); color: var(--sand-ink); border-left: 4px solid var(--sand); border-radius: var(--r-ctl); padding: 10px 12px; }
+@media (min-width: 960px) { .picked { top: 12px; } }
+.picked span { flex: 1 1 240px; font-weight: 500; }
+.unpaired { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.warn .who-flag, .who .flag { color: var(--sand-ink); font-weight: 500; }
+.who.unsure { border: 2px dashed var(--sand); }
+@media (max-width: 600px) { .room { grid-template-columns: 48px 1fr 1fr; gap: 8px; } .room .write { display: none; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; }
+  .content { max-width: none; margin: 0; padding: 0; display: block; }
+  .screen-only, .alone button { display: none !important; }
+  .group { border: 0; border-radius: 0; padding: 0; break-after: page; }
+  .room { grid-template-columns: 22mm 38mm 1fr 1fr; break-inside: avoid; padding: 2.5mm 0; }
+  .room .write { display: block; color: #000; }
+  .who { background: none; padding: 0; min-height: 0; border: 0; }
+}
+body.saving .who, body.saving .alone button, body.saving #alone { pointer-events: none; opacity: .6; }

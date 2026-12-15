@@ -79,3 +79,132 @@
   branch was deleted. The live DB and deployed staff app were not affected (repo files only).
 - User chose to restore. Branch `restore/staff-app` reverts the revert (`78b093f`); its files are
   identical to the original branch tip `a330994`. Next: push and open a PR (needs the user's go-ahead).
+
+## 2026-12-14 (cloud session) · Cloud environment set up
+- Repo is now the user's fork `juniormore/BOTSWANA-YSA` (parent: allenmothibedi46-art); GitHub push
+  access from the cloud session works (dry-run OK). Resolves the push part of Q-011a/d.
+- Set up by hand: `pnpm install --frozen-lockfile`, `dockerd` in the background, `pnpm exec supabase start`
+  (all 4 migrations apply locally), `public/config.js` + `staff/public/config.js` from the examples with
+  the live URL + publishable key (git-ignored). Tests: `pnpm test` 5/5, `pnpm test:db` 12/12.
+- User chose: keep the Default environment, no saved setup script (redo the steps above each session).
+- Note: after a worker restart, Docker stops; rerun `dockerd` and `supabase start`.
+- Built pass page + check-in page (D-018) and the draft duplicate-guard migration (not applied).
+  Read-only live count: 227 registrations. Next: user reviews, approves migration (Q-013a), deploys from WSL,
+  tests the camera on real phones.
+- User approved: 3 fake rows added to LIVE for a phone test (YSA-TEST-0001..0003, stake "TEST",
+  0002/0003 share a name). **Delete them before tags are printed** (user approval needed for the delete).
+- Android phone test OK (user deployed the branch from WSL via the fork remote). Changes from feedback
+  in D-019. Next: user redeploys + retests; confirm the search-tap rule; delete the 3 live TEST rows.
+- User retested on Android: all good; keep the tap for search (D-019 confirmed). The 3 live TEST rows were
+  deleted (user-approved with the insert); live back to 227 rows, 0 checked in.
+- Tags updated (D-020). Registration closed on live (D-021). Duplicate guard skipped (D-022). Emails from the
+  conference Gmail (D-023), waiting for the app password. Next: duplicates (Q-014), staff page (Q-015), emails.
+
+## 2026-12-14 (later)
+- Checked: no confirmation emails were sent at registration (no mail code, no Edge Functions on live).
+- DB tests 17/17 after backup table switched to JSON; pass-email work committed (not live).
+- New backlog from the user: send from own email (Q-016), verified-attendee list + organiser toggle (Q-017),
+  room pairs printout (Q-018). Email wording shown to the user for review.
+- Built (local only, not live): verified switch (migration 20261214215000, Verified attendees page, check-in
+  card), pass emails/tags/check-in limited to verified people, room pairs (migration 20261214230000, Room
+  pairs page with swap/move/print, pairing.js). Tests: unit 19, DB 22, 4 browser tests all pass.
+- Next: user sends the verified list; then approvals for live (migrations, merge, functions, secrets).
+- Verified list matched (scratchpad only, no names committed). Built: add/edit person page, gender-confirmed
+  flag shown on rooms page and check-in card (migration 20261214240000). Tests: unit 19, DB 25, browser 4.
+- LIVE (user-approved 2026-12-14): 6 migrations applied (files renamed to live versions 20261214192559…193303);
+  verified list loaded (216 registrations ticked, 2 names corrected, 20 people added with gender unconfirmed);
+  6 duplicate pairs merged (backups in private.removed_registrations): 241 people, 230 verified.
+  Functions create-staff and send-passes deployed. GMAIL_USER secret NOT set yet (Supabase's key form paused):
+  user sets it in the dashboard. Security advisor: nothing new; old items rls_auto_enable + leaked-password
+  protection still open (Q-011e).
+- Next: user sets GMAIL_USER, deploys staff site from WSL, sends a test email to themselves.
+- User set GMAIL_USER and deployed the staff site, but from their WSL's local `phone-test` branch: the live
+  staff site may be OLD code. First thing next session: confirm the deploy came from commit f9cf4d3 or later
+  (branch claude/confident-bohr-1mlaou); redeploy if not. Then: test email to self, then batches.
+- Still open: photos for the 20 added people (Q-017b); spellings Caiphus/Pitlagano (Q-017c); pairing rule
+  check (Q-018a); iPhone test (Wed); rooms printout; rls_auto_enable + leaked-password protection; PR to the
+  author's repo when done.
+
+## 2026-12-14 (night, cloud session) · Deploy check
+- Live staff site (ysa-staff.jmoremong.workers.dev) checked file by file against `staff/public` at
+  `main` (ee7af50): all HTML, JS and CSS identical. The handoff worry (old `phone-test` deploy) is cleared.
+- Live DB (read-only): 241 people, 230 verified, 0 emails sent, 0 checked in, 20 gender unconfirmed,
+  229 people in room pairs, 3 staff.
+- Next: test pass email to the user's own address, then the batches.
+- Pushed `claude/pensive-davinci-ntxoco` (user-approved). User: send all pass emails in one batch run.
+- Room pairs 229 vs 230 verified: the missing person is YSA-2026-A014 (added by organisers, gender empty,
+  not confirmed). Organiser sets the gender on the person page, then adds them on Room pairs.
+- Test email: can't be sent by the agent (send-passes needs a signed-in organiser). The user sends it from
+  the Emails page. None of the 3 staff accounts uses the user's Hotmail address (Q-010d still open).
+- User's test email OK: sender "YSA Conference 2026", inbox (not spam), wording fine, fake pass link
+  shows "not found" as expected.
+- Pre-send check (read-only): of 230 verified, 209 will get an email; 20 have no email (probably the people
+  added by organisers [assumption]) and 1 has a badly formatted address. The batch skips these 21. 8 addresses
+  are shared by more than one person (each person gets their own email).
+- User sent the pass emails: live shows 209 sent, 0 failed, 0 left (20:38–20:41 UTC). Bounces would arrive
+  in the user's Gmail inbox.
+- Redesign of the staff app + pass page (D-029), on branch `claude/pensive-davinci-ntxoco`, NOT deployed.
+  Fixed along the way: sideways scrolling on phones (verify, emails, check-in), sticky search bar covering
+  list rows, empty-form flash on Edit details. Tests: unit 19/19, browser 4/4 (local stack, fake data).
+- Next: user reviews screenshots; if happy, deploys from WSL (`pnpm run deploy:staff` from this branch)
+  and checks on a real phone (iPhone too) before Thursday.
+- User deployed the redesign from WSL: live staff site matches branch commit 0f285b8 (checked file by file).
+  In WSL `origin` is the author's repo, so `git fetch origin <branch>` failed; fetch the fork by URL instead.
+- Saved this session's tools into the repo: `staff/tools/gen-pages.mjs` (page shells) and
+  `staff/tests/screenshots.mjs` (screenshots + phone overflow check). Cleaned up `open-questions.md`.
+
+### HANDOVER (2026-12-14 night) · read this first
+- **Live:** 241 people, 230 verified, 209 pass emails sent (0 failed), 0 checked in, 229 in room pairs
+  (missing: YSA-2026-A014, no gender), 11 verified with gender not confirmed, 3 staff accounts.
+  Registration closed. Redesigned staff app live. Conference Thu 17 – Mon 21 Dec.
+- **Branch:** `claude/pensive-davinci-ntxoco` holds the redesign + docs; NOT merged into the fork's `main`
+  (PR needs the user's go-ahead, Q-019b).
+- **Next:** user's real-phone checks (Q-019a, iPhone camera!), user's verdict on the look, A014's gender
+  (Q-017a), then on Thu: check-in support. Open items in `open-questions.md`.
+- **Cloud session setup** (not saved in the environment): `pnpm install --frozen-lockfile`; run `dockerd` in
+  the background; `pnpm exec supabase start`; recreate git-ignored `public/config.js` and
+  `staff/public/config.js` from the examples (live URL + publishable key via the Supabase connector).
+  Function tests need `pnpm exec supabase functions serve --env-file <file>` (see `staff/tests/e2e-emails.mjs`).
+  Tests: `pnpm test` (19), `pnpm test:db`, `node staff/tests/e2e-{checkin,rooms,staff,emails}.mjs`.
+
+### 2026-12-15 (overnight) · Stress test of the staff app (D-030)
+- Local stack, fake data only (250 people, ~180 MB photos), simulated venue wifi. No live changes, no deploy.
+  Read-only live checks: photo sizes (297 files, 192 MB), plan = free (no image resizing).
+- Fixed: check-in desk 2.2 → 1.1 s (QR decoder loaded later), other pages ~20% faster, tag photos reopen
+  from cache, busy/double-tap guards on all actions, undo double confirm. Tests: unit 19/19, browser 4/4,
+  screenshots: no phone overflow. My first baseline overstated the gain (test server difference); numbers
+  in the report are like-for-like.
+- Drafted (not applied): search by part of a YSA number + double spaces (Q-013c). New: Q-021 photo size.
+- Next: user reviews, then deploys from WSL (`pnpm run deploy:staff`) and decides Q-013c / Q-021.
+- User answered: volunteers will type short numbers; resize photos but keep originals. Built D-031:
+  two migrations (search, thumbs/ add-only rule) + Name tags "Make small copies" + check-in card uses copies.
+  Tests: DB 31/31 (6 new), unit 19/19, browser checkin/rooms/screenshots pass. Not applied on live yet (Q-022).
+- User said "Yes, apply the database changes": applied `staff_find_partial_number` (20261215033426) and
+  `profile_photo_thumbs` (20261215033435) to live; files renamed to the live versions. Checked read-only:
+  A014/a014/full number → 1 hit (A014); "2026" → 0; storage rules = 2 reads + 1 add-only (thumbs/).
+  Next: user deploys the staff site from WSL (80bbe29+), makes the copies in Safari (Q-022).
+- User deployed (live matches branch) and pressed "Make small copies" on Android: 174 copies, 5.1 MB;
+  originals 297 intact; 6 HEIC + 1 WebP left (Q-022). Fixed: tags filter box overflowed phones by 15 px;
+  phone screenshots now include Name tags.
+- User tested on a real iPhone (Safari, live): scan of a test QR, search "A014", 4 real check-ins by scan,
+  all undone (live 0 checked in). Copies made in Safari: 181/181 incl. HEIC; photos the right way up.
+- User: opened real passes (OK), set A014 Female (to be verified), deployed bffe750 (verified 48/48 files),
+  asked for the PR into the fork's main. Live: 228/230 in rooms (A011 + A014 out).
+- User report: Pass emails send "nothing happens" then late confirm. Logs: server fast (~0.2 s), 2 emails sent
+  05:48–05:49 UTC to 2 different people (no duplicates). Cause: press before page ready reloaded the page.
+  Fixed (D-032) + regression test in e2e-emails. All tests pass. Needs deploy.
+- Tried cloud deploy of 0059afd (user approved): asset upload 401 via proxy again; live unchanged (checked).
+- User: organisers will keep correcting emails over the next days (so re-send after an email change is still
+  open, see Q-023). Chose deploy via GitHub Actions (D-033). Workflow pushed; user must add environment,
+  token secret and themselves as reviewer, then re-run the job and approve.
+- User deployed 96f205b via GitHub Actions (D-033); live role.js/ui.js/emails.js match. Applied D-034 to live
+  (user-approved): email change re-queues pass email. Live after: 211 sent, 0 waiting. Next: organisers
+  correct emails, then press Send pass emails.
+- Tag redesign D-035 (logo, Johannesburg temple strip, size switch 100×140 / A6). Proof rendered with fake data;
+  4 tags per A4 at both sizes. Pushed: deploy waits for the user's approval in GitHub. Logo elsewhere
+  (pass page, email, staff site) still to do.
+- Tags D-035 deployed (user approved); organisers test-printing. Logo on pass page + staff site (D-036) pushed,
+  deploy waits for approval. Pass email logo not done (not asked).
+- 2026-12-15: D-036 deployed (user approved). Verified live: pass page, base/index/pass CSS and both logo images match commit 0f5663c; deploy check run "success". Next: user checks logo sharpness on a real phone pass and the 60 px sidebar badge; organisers report tag test print size.
+- 2026-12-15: User confirmed logo on live is fine; merged PR #2. D-037: deploy on merge to `main` (workflow
+  trigger changed on a new PR); merged branch `claude/confident-bohr-1mlaou` to be deleted by the user (proxy blocks branch delete).

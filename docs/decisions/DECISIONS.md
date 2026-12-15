@@ -141,3 +141,206 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Duplicates on check-in (user accepted default):** volunteer sees "possible duplicate, call an
   organiser"; only organisers can check that person in. Organisers clear duplicates before the day.
 - **Decided by:** user (choices), agent (proposal and mechanism).
+
+### D-018 · 2026-12-14 · Pass page and check-in page built (not deployed)
+- **Pass page** `staff/public/pass.html?t=<token>`: no sign-in; shows name, ward · stake, registration
+  number, checked-in state and a QR = `YSA26:` + token (no personal data in the QR). Uses `get_pass` (live).
+- **Check-in page** `staff/public/checkin.html` (volunteers + organisers): scan QR or search name /
+  phone / YSA number; card with photo, allergies, diet, emergency contact; check in once; live counter;
+  organisers can undo. Scanner reads the pass QR, a pass link, or the old success-page QR (uses only the
+  registration number in it, Q-008c). Camera: BarcodeDetector where available, else jsQR 1.4.0 (vendored).
+- **Duplicate rule (D-017) moved into the database** [agent proposal]: draft migration
+  `20261214090000_checkin_duplicate_guard.sql`: same name (case/spaces ignored) = possible duplicate;
+  `check_in` refuses volunteers, organisers can override; `checkin_duplicates()` lists the other records.
+  Not applied to live. Without it the page shows no duplicate warning and volunteers can check duplicates in.
+- **Ruled out:** duplicate check only in the page (bypassable, breaks security rule 1); matching on phone
+  (26 rows share a phone vs 12 by name on live, families share phones).
+- Tests: `pnpm test` 8/8, `pnpm test:db` 13/13, `node staff/tests/e2e-checkin.mjs` (browser, fake camera) OK.
+- **Decided by:** user (build these two pages), agent (design).
+
+### D-019 · 2026-12-14 · Check-in desk: scan mode, live search, auto check-in on scan
+- User tested on Android (pass on laptop screen, phone camera): scanning fast. User asked:
+  scan mode stays on for the next person; search without pressing Search; no Check in tap when there
+  are no duplicates. User will clean up duplicates.
+- **Decision:** after a scan the person is checked in automatically (unless already checked in or a
+  possible duplicate); "Scan next person" reopens the camera; the same pass is ignored for 10 s.
+  Results appear while typing (3+ characters). **From a search list, staff still tap Check in** (user confirmed 2026-12-14)
+  : a wrong tap on a similar name can't be undone by a volunteer.
+- Tests: e2e (scan auto check-in, camera returns, no re-read, duplicate not auto-checked-in) OK.
+- **Decided by:** user (behaviour), agent (search-tap exception).
+
+### D-020 · 2026-12-14 · Tags: no help line; outside units as typed; write-in box
+- Help line dropped (number unknown). Stakes outside the 4 Botswana units print as typed (tidied case),
+  e.g. "Pretoria South Africa Mission", and share one pile after the official units. Answers that are only
+  "District" / "Stake" (9 on live) print a "Unit:" box to fill in by hand, last pile. "Stake" treated like
+  "District" [assumption]. Tag size: someone else decides. **Decided by:** user; agent (layout).
+
+### D-021 · 2026-12-14 · Public registration closed in the database (applied to live)
+- Migration 20261214174849: trigger refuses inserts from anon/authenticated with "Registration for the YSA
+  Conference 2026 is closed. Please contact the organisers."; anon insert policy and the 7 anonymous upload
+  policies dropped (closes Q-002d). The author's registration page is unchanged (we can't deploy it): a
+  visitor sees an upload error or the closed message. Walk-ins: added by the agent on request (database role).
+- Verified on live: public insert → 401 with the message; anonymous upload → refused; 227 rows.
+- **Decided by:** user (close it), agent (mechanism).
+
+### D-022 · 2026-12-14 · No database duplicate guard; duplicates are cleaned up instead
+- User skipped the guard; draft kept in `supabase/drafts/` (not a migration). The page still shows a warning
+  if the function ever exists. Supersedes the database part of D-018. **Decided by:** user.
+
+### D-023 · 2026-12-14 · Pass emails sent from the conference Gmail (supersedes D-011)
+- A conference Gmail account sends the pass emails; its owner will send the app password (to be stored as a
+  Supabase secret, never in the repo or chat). **Decided by:** user.
+
+### D-024 · 2026-12-14 · Photos on name tags (supersedes "no photos" in D-008)
+- User: the form asked for a badge photo, so tags include it. Round photo above the name; people without a
+  photo (32 of 227) get their initials in the circle. Clouds made smaller to fit. Photos load with
+  short-lived signed links (organisers only). 7 photos are iPhone HEIC: Chrome/Edge can't show them, the page
+  lists those people (Safari on a Mac/iPhone can). ~130 MB to load: print on wifi.
+- **Decided by:** user (photos), agent (layout, fallbacks).
+
+### D-025 · 2026-12-14 · Pass emails from the user's own Gmail; wording approved (supersedes D-023's sender)
+- The conference Gmail owner can't produce an app password; the user's own Gmail sends instead (address kept
+  in the Supabase secret GMAIL_USER, not in the repo). Sender name stays "YSA Conference 2026".
+- Wording approved, plus a line "Your place at the conference is confirmed." (emails go to verified people
+  only). Ruled out: Outlook/Hotmail (port 587 blocked in Edge Functions). **Decided by:** user.
+
+### D-026 · 2026-12-14 · Verified attendees
+- Organisers keep a "verified" switch per registration (Verified attendees page; also "Verify and check in" on
+  the check-in card, organisers only). Only verified people get the pass email, a name tag, a room pair and
+  check-in; the desk still finds unverified people and tells volunteers to call an organiser.
+- First list: a PDF + text messages from the user, full names only; matched by name by the agent, unmatched
+  names reported back. Anyone missed is handled on the day. Unticking someone always asks first (user).
+  **Decided by:** user (rules), agent (design).
+
+### D-027 · 2026-12-14 · Room pairs printed, room numbers written in by hand
+- No hotel room data. Verified women with women, men with men; one person may be alone (odd count).
+  Organisers can swap people, move someone into a room with space, or give someone their own room, then print.
+- Pairing rule (user): random, but people more likely not to know each other and to get along.
+  [agent proposal, user to confirm] read as: avoid same ward (strong) and same stake/district (weaker), prefer
+  age within 3 years; random order breaks ties. **Decided by:** user (rules), agent (scoring).
+
+### D-028 · 2026-12-14 · People added by organisers; gender confirmation before rooms
+- Organisers can add confirmed attendees who never registered (Verified attendees → "Add a person"; numbers
+  YSA-2026-A001…) and edit anyone's details (also from the check-in card). Details are captured on arrival;
+  the check-in card says what's missing.
+- "Gender not confirmed" flag: all 20 people added from the 2026-12-14 list start unconfirmed (genders given by
+  the user, some guessed; one unknown). The room pairs page lists and marks them, and asks before pairing.
+  Changing someone's gender takes them out of their room pair.
+- List answers (user): Boikanyo Antonio Kgotlaetsile is kept (the other "Antonio Kgotlaetsile" record stays
+  unverified); Katlo/Charity Katso Bokitla, Angelina Mabe (registered ward), Kristine, Thato are the same
+  people; two names corrected to the official names. Registered people not on the list stay unverified.
+- **Decided by:** user (rules and answers), agent (design).
+
+### D-029 · 2026-12-14 · Staff app and pass page redesign; no sign-in flash
+- **Why:** user: "plain, not modern, dull colours, no icons, doesn't seem responsive"; pages flashed the
+  sign-in page between pages. User chose the bigger scope (full redesign).
+- **Design** [agent proposal, user to judge on screenshots]: colours from the Botswana flag (sky blue, black
+  band edged in white as the signature stripe, navy for actions), sand for "needs attention", green for
+  checked in. Bricolage Grotesque headings + Poppins text, Lucide icons (sprite in `img/icons.svg`, ISC),
+  all copied into the repo (D-015, no CDN). Phone: navy top bar with back + account button; laptop: sidebar.
+  Flat bordered panels, no shadows. Page shell generated identically on every page.
+- **Flash fix:** `js/role.js` (runs before drawing) reads the role remembered for the browser tab
+  (sessionStorage) so the page draws in the right state at once; auth.js still checks the role with the
+  database every load and reloads if it changed. Display only: the database rules (RLS/functions) are unchanged.
+  Pages that open one record stay blank until it is loaded (no empty-form flash).
+- **Unchanged on purpose:** printed name tag (pinned to its old styles; layout verified identical to before
+  by measurement), room-pair printout, all element IDs, every database call.
+- **Decided by:** user (scope, direction), agent (design).
+
+### D-030 · 2026-12-15 · Overnight stress test: speed and double-tap fixes (staff app)
+- **Why:** user: "Some actions take time to load or complete. Fix whatever you can." Tested on the local stack
+  with 250 fake people and ~180 MB of fake photos, simulated venue wifi (250 ms latency, 2 Mbit/s).
+- **Changed (front end only, no database change, NOT deployed):**
+  - QR decoder (jsQR, 250 KB) no longer in the check-in page head; fetched in the background only on phones
+    without a built-in QR reader (iPhone). Check-in desk ready 2.2 s → 1.1 s.
+  - Pages list every module they import (`modulepreload`, generated) and `_headers` lets browsers keep
+    `vendor/` and `fonts/` for a year (versioned names; a changed file needs a new name) and `img/` for an hour.
+    Other pages ~0.25 s faster (~20%).
+  - Name tags: the tab reuses its photo links for 50 min, so reopening the page shows photos from the browser
+    cache (1.5 s instead of ~11 min on slow wifi). Links cleared on sign-out.
+  - Busy state on every action button (spinner, can't be pressed twice): sign in, check in, verify, undo,
+    test email, add staff, change role, remove access, password, room swaps. Undo double tap gave two
+    confirm boxes and two calls; now one. Icons no longer wiped when button text changes.
+  - Duplicate-guard check (function not on live, D-022): asked on the first card only, not every card.
+- **Not changed (needs the user):** search draft (`supabase/drafts/staff_find_partial_number.sql`, Q-013c);
+  photo size (Q-021). **Decided by:** agent [agent proposal, user to review before deploying].
+
+### D-031 · 2026-12-15 · Search by part of a YSA number; small photo copies (originals kept)
+- **User:** "Volunteers will type short numbers like A014, we can resize images but keeping the original ones
+  as backup." (Resolves Q-013c and Q-021.)
+- **Search** (migration `20261215033426_staff_find_partial_number`): a search with a letter in it also matches
+  part of the YSA number ("A014", "a014"); digits alone stay a phone search; spacing in names ignored; typed
+  % and _ are plain characters. Before, "A014" listed other people whose phone contains "014".
+- **Photos** (migration `20261215033435_profile_photo_thumbs` + Name tags page): an organiser presses
+  "Make small copies" once (good connection); the browser shrinks each photo to 480 px JPEG and stores it as
+  `thumbs/<original name>.jpg` in the same private bucket. Pages use the copy, else the original.
+  Storage rule: organisers may only ADD files under `thumbs/`; no update/delete, so originals can't be
+  overwritten or removed from the browser. Local test: 170 MB → 5.6 MB; tags page on slow wifi ~11 min → 27 s.
+  HEIC photos can only be converted in Safari (Chrome can't read them).
+- **Ruled out:** Supabase image resizing (Pro plan only; project is on Free); resizing originals in place
+  (user wants them kept); a script with the service-role key (key would have to leave the dashboard).
+- **Decided by:** user (what), agent (how) [agent proposal: the thumbs/ write rule, 480 px size].
+
+### D-032 · 2026-12-15 · A press before a page is ready is held, never lost
+- **User:** on Pass emails, "nothing happens when I click … sometimes asks for confirmation but that comes
+  after a while". Cause (reproduced in a test): pages draw before their script is ready (D-029); a press in
+  that gap made the browser reload the page, so the press was lost. Also the Send button showed no progress
+  while counting, so repeated presses each produced their own confirm box.
+- **Fix:** `role.js` stops every form from being sent the browser's own way; a press before the page is ready
+  is held (spinner) and passed on when the page script calls `pageReady()` (`ui.js`). Send pass emails shows a
+  spinner from the first press until sending ends; more presses are ignored. Server unchanged: logs showed
+  counts answer in ~0.2 s and each person is claimed once (no duplicate emails).
+- **Decided by:** agent [agent proposal], on the user's report.
+
+### D-033 · 2026-12-15 · Staff site can be deployed from GitHub, with an approval step
+- **User:** away from the WSL machine; deploy is urgent; chose "the GitHub way" over waiting.
+- **What:** `.github/workflows/deploy-staff.yml` runs `wrangler deploy --config staff/wrangler.jsonc` on a push
+  to `claude/pensive-davinci-ntxoco` that touches `staff/`. The job uses GitHub environment
+  `staff-production`; the Cloudflare token is a secret of that environment only. With the user as required
+  reviewer, each deploy waits for "Approve" in GitHub. `config.js` (git-ignored) is built from repo variables
+  if set, else copied from the live site; the job refuses anything but URL + publishable key.
+- **Ruled out:** cloud-session deploy (proxy 401 on asset upload, Q-011c); Cloudflare Workers Builds (needs
+  dashboard Git link to a repo the author owns) [assumption: not checked in detail].
+- **Risk:** without a required reviewer, a push to the branch deploys straight to live.
+- **Decided by:** user (route); agent (details) [agent proposal].
+
+### D-034 · 2026-12-15 · Changing someone's email re-queues their pass email
+- **User:** organisers will correct emails over the next days; approved the database change.
+- **What:** trigger `registrations_resend_pass` (migration 20261215065858, live): when `email` really changes
+  (ignoring spaces/capitals), `pass_emailed_at` and `pass_email_error` are cleared, so "Send pass emails"
+  sends again, to the new address. Covers the staff site and the Supabase dashboard. Pass link unchanged.
+- **Ruled out:** one-off resets by number (only fixes today's list); per-person "send again" button (needs a
+  site deploy; can be added later).
+- **Limit:** emails corrected BEFORE this went live (2026-12-15 ~07:00 UTC) are not re-queued; no record of who.
+- **Tests:** `supabase/tests/resend-pass.test.mjs` (6); all 37 database tests pass locally.
+- **Decided by:** user (approved); agent (trigger rather than function change) [agent proposal].
+
+### D-035 · 2026-12-15 · Name tag redesign: conference logo, real temple, cleaner look (supersedes D-024 layout)
+- **User:** sent the conference logo art, a tag mockup ("not the biggest fan": gold swirls, busy background,
+  general style) and a photo of the holders (said to be A6, unconfirmed). Temple OK as it is for a Church
+  calling; a real one only. No QR (D-017 stands), no role band (roles not collected). Print today.
+- **What:** logo at top on a soft blue wash; rounded photo; big preferred name + surname in capitals; ward;
+  unit pill; temple strip (Johannesburg South Africa Temple from the Church's site, tinted, fade baked into
+  the image so it prints the same in every PDF) with a navy bar: "Botswana YSA Conference 2026" + number.
+  Size switch: 100 × 140 mm (default) or A6 105 × 148 mm; still 4 per A4. Logo cut out of the JPG.
+- **Ruled out:** mockup's temple (not a real temple; Botswana has none); gold/gradient frame; QR; role band.
+- **Check:** print one sheet, test in a holder, then choose the size. [assumption] holders are ~A6.
+- **Decided by:** user (content, temple, no QR/role); agent (layout) [agent proposal].
+
+### D-036 · 2026-12-15 · Conference logo on the pass page and staff site
+- **User:** add the logo to the pass page and staff site (pass email not asked for now).
+- **What:** pass page header shows the full logo on a white-to-soft-blue top (replaces the text title and
+  cloud); staff sidebar shows the emblem in a white tile; sign-in shows the logo on a white card (replaces the
+  big title text). Web copies: `logo-400.png` (24 KB), `logo-emblem-128.png` (3 KB); `logo.png` stays for print.
+- **Tests:** e2e checkin, rooms, staff, emails pass; unit 19/19; screenshots show no sideways scrolling.
+- **Decided by:** user (where); agent (layout) [agent proposal].
+
+### D-037 · 2026-12-15 · Staff site deploys automatically when a change is merged into `main`
+- **User:** chose "deploy automatically on merge to main" (over deploying from a work branch or manual only),
+  and asked to delete the old merged branch (user deletes it in GitHub; proxy blocks it here) `claude/confident-bohr-1mlaou` (0 own commits, all in `main`).
+- **What:** `deploy-staff.yml` now runs on a push to `main` that touches `staff/` (a PR merge is such a push),
+  plus "Run workflow" by hand. The `staff-production` approval step stays. Supersedes the branch in D-033.
+- **Ruled out:** deploying from each work branch (branch name had to be edited each time; live could differ
+  from `main`); manual only (easy to forget).
+- **Trade-off:** an urgent fix goes live only after its PR is merged (or by "Run workflow" on its branch).
+- **Decided by:** user.

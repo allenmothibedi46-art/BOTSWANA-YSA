@@ -60,25 +60,47 @@ before(async () => {
     body: { user_id: org.user.id, role: "organiser" },
   });
   assert.equal(ins.status, 201, JSON.stringify(ins.data));
-  // Fake participants, inserted the way the public form does (anon INSERT).
+  // Fake participants. Public registration is closed (migration 20261214120000): added as service role.
   for (const [i, name] of ["Test Kagiso Molefe", "Test Neo Dube", "Test Lesedi Phiri"].entries()) {
     const r = await call("/rest/v1/registrations", {
+      key: SERVICE,
       method: "POST",
       body: {
         full_name: name, registration_number: `YSA-2026-00000${i}`, phone: `+267 71 000 00${i}`,
         dob: "2000-01-01", email: `p${i}@example.test`, payment_reference: "FAKE",
         branch_ward: "Test Ward", stake: "Test Stake", allergy: "None", diet: "None",
       },
-      prefer: "return=minimal", // anon cannot read rows back, like the live form
+      prefer: "return=minimal",
     });
     assert.equal(r.status, 201, JSON.stringify(r.data));
   }
+  // Only verified attendees can be checked in (migration 20261214192654): these three are verified.
+  const v = await asService("/rest/v1/registrations?full_name=like.Test*", { method: "PATCH", body: { verified: true }, prefer: "return=minimal" });
+  assert.equal(v.status, 204, JSON.stringify(v.data));
   const all = await asService("/rest/v1/registrations?select=*&order=registration_number");
   regs = all.data;
 });
 
-test("public form can still register (anon insert)", () => {
-  assert.equal(regs.length, 3, "3 fake registrations inserted by anon");
+test("registration is closed: visitors and signed-in accounts cannot register or upload", async () => {
+  const body = { full_name: "Test Late Person", registration_number: "YSA-2026-999999" };
+  const anon = await call("/rest/v1/registrations", { method: "POST", body, prefer: "return=minimal" });
+  assert.equal(anon.status, 401, JSON.stringify(anon.data));
+  assert.match(anon.data.message, /Registration for the YSA Conference 2026 is closed/);
+  const org = await call("/rest/v1/registrations", { method: "POST", body, token: tok.org, prefer: "return=minimal" });
+  assert.equal(org.status, 403);
+  for (const bucket of ["profile-photos", "payment-proofs", "bishop-endorsements"]) {
+    const up = await fetch(`${API}/storage/v1/object/${bucket}/test/late.png`, {
+      method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "image/png" },
+      body: new Uint8Array([137, 80, 78, 71]),
+    });
+    assert.ok(up.status >= 400, `${bucket} upload refused (${up.status})`);
+  }
+  const count = await asService("/rest/v1/registrations?select=id");
+  assert.equal(count.data.length, 3, "nothing was added");
+});
+
+test("pass tokens exist and are distinct", () => {
+  assert.equal(regs.length, 3);
   for (const r of regs) assert.match(r.pass_token, /^[0-9a-f]{32}$/);
   assert.equal(new Set(regs.map((r) => r.pass_token)).size, 3, "tokens are distinct");
 });

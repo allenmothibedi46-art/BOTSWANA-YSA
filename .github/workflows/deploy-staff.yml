@@ -1,0 +1,87 @@
+# Deploys the staff site (Worker "ysa-staff") from GitHub, so it can be done from a phone (D-033).
+# Runs when a PR that touches the staff site is merged into main (D-037), or by hand (Run workflow).
+# Safety: the job uses the "staff-production" environment. Give that environment a required
+# reviewer (the user) so every deploy waits for an explicit "Approve" in GitHub first.
+# The Cloudflare token lives only in that environment's secrets, never in the repo.
+name: Deploy staff site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "staff/public/**"
+      - "staff/wrangler.jsonc"
+      - ".github/workflows/deploy-staff.yml"
+  workflow_dispatch: # appears in the Actions tab once this file is on the default branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staff
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: staff-production
+      url: https://ysa-staff.jmoremong.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the Cloudflare token is set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN secret to the staff-production environment, then re-run."
+            exit 1
+          fi
+
+      # config.js is git-ignored (it holds the Supabase URL and the PUBLISHABLE key only).
+      # Use repository variables if set; otherwise reuse the copy the live site already serves.
+      - name: Create config.js
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          f=staff/public/config.js
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            printf 'window.APP_CONFIG = {\n  SUPABASE_URL: "%s",\n  SUPABASE_PUBLISHABLE_KEY: "%s"\n};\n' \
+              "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > "$f"
+          else
+            curl -fsS https://ysa-staff.jmoremong.workers.dev/config.js -o "$f"
+          fi
+          # Refuse anything but a publishable key (CLAUDE.md §5).
+          if grep -qiE 'sb_secret_|service_role' "$f" || ! grep -qE '"sb_publishable_[A-Za-z0-9_-]+"' "$f" \
+             || ! grep -qE '"https://[a-z0-9]+\.supabase\.co"' "$f"; then
+            echo "::error::config.js does not look like URL + publishable key only. Not deploying."
+            exit 1
+          fi
+          echo "config.js OK ($(wc -l < "$f") lines)"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec wrangler deploy --config staff/wrangler.jsonc
+
+      - name: Check the live site serves this commit's files
+        run: |
+          sleep 10
+          for p in js/role.js js/ui.js js/emails.js; do
+            if curl -fsS "https://ysa-staff.jmoremong.workers.dev/$p" | cmp -s - "staff/public/$p"; then
+              echo "live $p matches"
+            else
+              echo "::warning::live $p differs (cache may lag; check again in a minute)"
+            fi
+          done

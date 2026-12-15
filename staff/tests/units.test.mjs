@@ -1,7 +1,7 @@
 // Unit mapping against the stake spellings found on live (2026-12-13; spellings only, no personal data).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { unitOf, CHECK } from "../public/js/units.js";
+import { unitOf, unitRank, BLANK } from "../public/js/units.js";
 
 const expected = {
   "Gaborone Botswana Stake": ["Botswana Gaborone Stake", "GABORONE", "Gaborone", "Gaborone  Botswana",
@@ -14,8 +14,11 @@ const expected = {
   "Francistown Botswana District": ["Francistown", "FRANCISTOWN", "Francistown district", "Francistown District"],
   "Botswana/Namibia Mission": ["Botswana Namibia Mission", "Botswana Namibia mission", "Botswana/ Namibia Mission",
     "Botswana/Namibia", "Botswana/Namibia mission", "Botswana/Namibia stake"],
-  [CHECK]: ["District", "Stake", "Southern", "Kgatleng", "Lobatse", "Maun", "Serowe", "Pretoria",
-    "Pretoria South africa Mission", "Johannesburg south stake", "Klerksdorp District", "", null],
+  [BLANK]: ["District", "Stake", "  district ", "", null],
+  "Klerksdorp District": ["Klerksdorp District", "klerksdorp district"],
+  "Johannesburg South Stake": ["Johannesburg South Stake", "JOHANNESBURG SOUTH STAKE"],
+  "Pretoria South Africa Mission": ["Pretoria South Africa Mission", "Pretoria  South Africa Mission"],
+  "Pretoria": ["Pretoria"],
 };
 
 for (const [unit, spellings] of Object.entries(expected)) {
@@ -23,3 +26,8 @@ for (const [unit, spellings] of Object.entries(expected)) {
     for (const s of spellings) assert.equal(unitOf(s), unit, JSON.stringify(s));
   });
 }
+
+test("sort: official units first, then other units, write-ins last", () => {
+  assert.ok(unitRank("Botswana/Namibia Mission") < unitRank("Pretoria"));
+  assert.ok(unitRank("Pretoria") < unitRank(BLANK));
+});
