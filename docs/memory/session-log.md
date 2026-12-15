@@ -194,3 +194,6 @@
   05:48–05:49 UTC to 2 different people (no duplicates). Cause: press before page ready reloaded the page.
   Fixed (D-032) + regression test in e2e-emails. All tests pass. Needs deploy.
 - Tried cloud deploy of 0059afd (user approved): asset upload 401 via proxy again; live unchanged (checked).
+- User: organisers will keep correcting emails over the next days (so re-send after an email change is still
+  open, see Q-023). Chose deploy via GitHub Actions (D-033). Workflow pushed; user must add environment,
+  token secret and themselves as reviewer, then re-run the job and approve.

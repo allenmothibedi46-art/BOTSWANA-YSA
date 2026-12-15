@@ -291,3 +291,15 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   spinner from the first press until sending ends; more presses are ignored. Server unchanged: logs showed
   counts answer in ~0.2 s and each person is claimed once (no duplicate emails).
 - **Decided by:** agent [agent proposal], on the user's report.
+
+### D-033 · 2026-12-15 · Staff site can be deployed from GitHub, with an approval step
+- **User:** away from the WSL machine; deploy is urgent; chose "the GitHub way" over waiting.
+- **What:** `.github/workflows/deploy-staff.yml` runs `wrangler deploy --config staff/wrangler.jsonc` on a push
+  to `claude/pensive-davinci-ntxoco` that touches `staff/`. The job uses GitHub environment
+  `staff-production`; the Cloudflare token is a secret of that environment only. With the user as required
+  reviewer, each deploy waits for "Approve" in GitHub. `config.js` (git-ignored) is built from repo variables
+  if set, else copied from the live site; the job refuses anything but URL + publishable key.
+- **Ruled out:** cloud-session deploy (proxy 401 on asset upload, Q-011c); Cloudflare Workers Builds (needs
+  dashboard Git link to a repo the author owns) [assumption: not checked in detail].
+- **Risk:** without a required reviewer, a push to the branch deploys straight to live.
+- **Decided by:** user (route); agent (details) [agent proposal].
