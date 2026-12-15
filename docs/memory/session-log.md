@@ -206,3 +206,5 @@
 - Tags D-035 deployed (user approved); organisers test-printing. Logo on pass page + staff site (D-036) pushed,
   deploy waits for approval. Pass email logo not done (not asked).
 - 2026-12-15: D-036 deployed (user approved). Verified live: pass page, base/index/pass CSS and both logo images match commit 0f5663c; deploy check run "success". Next: user checks logo sharpness on a real phone pass and the 60 px sidebar badge; organisers report tag test print size.
+- 2026-12-15: User confirmed logo on live is fine; merged PR #2. D-037: deploy on merge to `main` (workflow
+  trigger changed on a new PR); merged branch `claude/confident-bohr-1mlaou` to be deleted by the user (proxy blocks branch delete).

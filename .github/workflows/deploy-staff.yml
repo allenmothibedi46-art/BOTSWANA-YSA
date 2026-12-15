@@ -1,4 +1,5 @@
 # Deploys the staff site (Worker "ysa-staff") from GitHub, so it can be done from a phone (D-033).
+# Runs when a PR that touches the staff site is merged into main (D-037), or by hand (Run workflow).
 # Safety: the job uses the "staff-production" environment. Give that environment a required
 # reviewer (the user) so every deploy waits for an explicit "Approve" in GitHub first.
 # The Cloudflare token lives only in that environment's secrets, never in the repo.
@@ -6,7 +7,7 @@ name: Deploy staff site
 
 on:
   push:
-    branches: [claude/pensive-davinci-ntxoco]
+    branches: [main]
     paths:
       - "staff/public/**"
       - "staff/wrangler.jsonc"
